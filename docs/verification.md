@@ -47,7 +47,18 @@ Pour régénérer les références : `outils/subsurface/generer.sh <dossier de t
 - Plus profond, plus long ou GF haut plus bas : la DTR ne recule jamais de plus de 8 s. Ces 8 s apparaissent quand on passe du palier de sécurité à 5 m à un palier obligatoire à 3 m, de même durée.
 - Après 12 h en surface, les paliers de 137 plongées types à GF 80/80 sont les mêmes que sans antécédent, même après 6 jours à deux plongées par jour.
 
+## Arrondis
+
+Dans le doute, le moteur arrondit toujours du côté prudent :
+
+- **Vers le haut :** durée des paliers, DTR, durée totale, pressions nécessaires et bars manquants.
+- **Vers le bas :** pressions restantes dans le bloc et minutes de palier en plus.
+
+Un plan est accepté d'après ces valeurs arrondies. Les heures de début et de fin des étapes restent exactes.
+
 ## Choix qui complètent le cahier des charges
+
+Les deux premiers ont été validés le 22 décembre 2026.
 
 - **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire.
 - **Plan de secours au-delà de 60 min de DTR :** tout le plan est refusé, puisque l'appli n'affiche jamais un plan partiel.

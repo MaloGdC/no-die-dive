@@ -26,15 +26,15 @@ describe('contenu du plan', () => {
 
   it('donne une durée totale égale à la fin de la dernière étape', () => {
     const plan = planOuEchec({ profondeur: 40 });
-    expect(plan.dureeTotale).toBeCloseTo(plan.etapes.at(-1)!.fin, 10);
-    expect(plan.dureeTotale).toBeCloseTo(20 + plan.dtr, 10);
+    expect(plan.dureeTotale).toBe(Math.ceil(plan.etapes.at(-1)!.fin));
+    expect(plan.dureeTotale).toBe(20 + plan.dtr);
   });
 
-  it('fait baisser la pression du bloc à chaque étape', () => {
+  it('ne fait jamais remonter la pression du bloc', () => {
     const { etapes, gaz } = planOuEchec({ profondeur: 30, volumeBloc: 18, pressionDepart: 230 });
     let precedente = 230;
     for (const { pressionFin } of etapes) {
-      expect(pressionFin).toBeLessThan(precedente);
+      expect(pressionFin).toBeLessThanOrEqual(precedente);
       precedente = pressionFin;
     }
     expect(gaz.pressionFinFond).toBe(etapes[1]!.pressionFin);
@@ -52,7 +52,7 @@ describe('gaz', () => {
     });
     const attente = 60 * (1.01325 + 20 * 0.1010085) * 2;
     const attendu = pressionBloc(attente + airTotal(segments.slice(2), 60), 15);
-    expect(planOuEchec().gaz.minimumPartage).toBeCloseTo(attendu, 6);
+    expect(planOuEchec().gaz.minimumPartage).toBe(Math.ceil(attendu));
   });
 
   it('retient la règle la plus exigeante pour quitter le fond', () => {
@@ -63,15 +63,28 @@ describe('gaz', () => {
     expect(reserve.pressionQuitterFond).toBeGreaterThan(100);
   });
 
-  it('bascule exactement à la pression annoncée par les bars manquants', () => {
-    const court = planOuEchec({ pressionDepart: 110 });
-    expect(court.statut).toBe('non-realisable');
-    const necessaire = 110 + court.gaz.barsManquants;
-    expect(planOuEchec({ pressionDepart: necessaire - 0.01 }).statut).toBe('non-realisable');
-    const juste = planOuEchec({ pressionDepart: necessaire + 0.01 });
-    expect(juste.statut).toBe('realisable');
-    expect(juste.gaz.barsManquants).toBe(0);
-    expect(juste.gaz.pressionFinFond).toBeCloseTo(juste.gaz.pressionQuitterFond, 1);
+  it('devient réalisable avec les bars manquants annoncés, et pas avec un de moins', () => {
+    for (const volumeBloc of [12, 15, 18]) {
+      const { statut, gaz } = planOuEchec({ volumeBloc, pressionDepart: 110 });
+      expect(statut).toBe('non-realisable');
+      const necessaire = 110 + gaz.barsManquants;
+      expect(planOuEchec({ volumeBloc, pressionDepart: necessaire - 1 }).statut).toBe('non-realisable');
+      const juste = planOuEchec({ volumeBloc, pressionDepart: necessaire });
+      expect(juste.statut).toBe('realisable');
+      expect(juste.gaz.barsManquants).toBe(0);
+    }
+  });
+
+  it('n’accepte jamais un plan dont les chiffres affichés disent le contraire', () => {
+    for (let pressionDepart = 100; pressionDepart <= 230; pressionDepart++) {
+      const { statut, gaz } = planOuEchec({ pressionDepart });
+      if (statut === 'realisable') {
+        expect(gaz.pressionFinFond).toBeGreaterThanOrEqual(gaz.pressionQuitterFond);
+        expect(gaz.pressionSurface).toBeGreaterThanOrEqual(50);
+      } else {
+        expect(gaz.barsManquants).toBeGreaterThan(0);
+      }
+    }
   });
 
   it('refuse aussi un plan qui entame seulement la réserve', () => {
@@ -82,13 +95,43 @@ describe('gaz', () => {
   });
 
   it('donne les minutes de palier en plus sans entamer la réserve', () => {
-    const { gaz, paliers } = planOuEchec({ profondeur: 40, volumeBloc: 24, limitePersonnelle: 40 });
+    const { gaz, paliers, etapes } = planOuEchec({ profondeur: 40, volumeBloc: 24 });
     const parMinute = 20 * (1.01325 + paliers[0]!.profondeur * 0.1010085);
-    const enPlus = contenu(gaz.pressionSurface, 24) - contenu(50, 24);
+    const enPlus = contenu(200, 24) - airTotal(etapes, 20) - contenu(50, 24);
     expect(gaz.minutesPalierEnPlus).toBeGreaterThan(0);
-    expect(gaz.minutesPalierEnPlus * parMinute).toBeLessThanOrEqual(enPlus);
-    expect((gaz.minutesPalierEnPlus + 1) * parMinute).toBeGreaterThan(enPlus);
+    expect(gaz.minutesPalierEnPlus).toBe(Math.floor(enPlus / parMinute));
     expect(planOuEchec({ pressionDepart: 100 }).gaz.minutesPalierEnPlus).toBe(0);
+  });
+});
+
+describe('arrondis', () => {
+  it('vont toujours du côté prudent', () => {
+    for (const profondeur of [12, 25, 38, 47]) {
+      const modifs = { profondeur, tempsFond: 12, volumeBloc: 18, limitePersonnelle: 60 };
+      const plan = planOuEchec(modifs);
+      const exacte = calculerRemontee({
+        profondeur,
+        tempsFond: 12,
+        gradients: { bas: 0.8, haut: 0.8 },
+        vitesseRemontee: 10,
+      });
+      expect(plan.dtr).toBe(Math.ceil(exacte.dtr - 1e-9));
+      let reste = contenu(200, 18);
+      plan.etapes.forEach(({ pressionFin }, i) => {
+        reste -= airTotal([exacte.segments[i]!], 20);
+        expect(pressionFin).toBe(Math.floor(pressionBloc(reste, 18)));
+      });
+      for (const { dtr, pressionSurface } of plan.secours) {
+        expect(Number.isInteger(dtr) && Number.isInteger(pressionSurface)).toBe(true);
+      }
+      for (const duree of plan.paliers.map((p) => p.duree)) expect(Number.isInteger(duree)).toBe(true);
+    }
+  });
+
+  it('n’ajoutent pas une minute pour un bruit de calcul', () => {
+    // 42 m à 6 m/min partout, soit 7 min de trajet : la DTR tombe sur une minute entière dès qu'il y a un palier à 3 m.
+    const { dtr, etapes } = planOuEchec({ profondeur: 42, tempsFond: 12, vitesseRemontee: 6 });
+    expect(dtr).toBe(Math.round(etapes.at(-1)!.fin - 12));
   });
 });
 

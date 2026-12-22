@@ -12,7 +12,7 @@ it('signale le moindre écart de palier, de DTR ou de gaz', () => {
   const faux = [
     { ...profil!, paliers: [[profondeur, duree + 1]] as const },
     { ...profil!, dtr: profil!.dtr + 1 },
-    { ...profil!, pressionSurface: profil!.pressionSurface + 0.1 },
+    { ...profil!, pressionSurface: profil!.pressionSurface + 1 },
   ];
   expect(autotest(faux)).toHaveLength(3);
 });

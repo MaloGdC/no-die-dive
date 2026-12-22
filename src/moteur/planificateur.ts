@@ -24,7 +24,7 @@ import { type MotifRefus, type Saisie, verifierSaisie } from './saisie.ts';
 class DtrTropLongue extends Error {}
 
 export interface Etape extends Segment {
-  /** Pression attendue dans le bloc à la fin de l'étape (bar). */
+  /** Pression attendue dans le bloc à la fin de l'étape, en bars entiers, arrondie vers le bas. */
   readonly pressionFin: number;
 }
 
@@ -39,6 +39,7 @@ export interface PlanSecours {
   readonly tempsFond: number;
   readonly paliers: readonly Palier[];
   readonly etapes: readonly Etape[];
+  /** Minutes entières. */
   readonly dtr: number;
   readonly pressionSurface: number;
   /** Vrai si la réserve est encore intacte à la sortie, avec 50 % de consommation en plus. */
@@ -47,11 +48,17 @@ export interface PlanSecours {
   readonly depassementAccidentel: boolean;
 }
 
+/**
+ * Tout arrondi va du côté prudent : ce dont tu disposes vers le bas, ce qu'il te faut vers le haut.
+ * Les écrans affichent ces valeurs telles quelles. Seules les heures des étapes restent exactes.
+ */
 export interface Plan {
   readonly statut: 'realisable' | 'non-realisable';
   readonly paliers: readonly Palier[];
   readonly etapes: readonly Etape[];
+  /** Minutes entières. */
   readonly dtr: number;
+  /** Minutes entières. */
   readonly dureeTotale: number;
   readonly gaz: {
     readonly pressionFinFond: number;
@@ -94,6 +101,13 @@ const VARIANTES = [
   },
 ] as const;
 
+/** Évite qu'un bruit de calcul (10,000000000000002) ajoute ou retire une unité. */
+const BRUIT = 1e-9;
+/** Pour ce dont on dispose : pression restante. */
+const versLeBas = (valeur: number) => Math.floor(valeur + BRUIT);
+/** Pour ce qu'il faut : durées, pression nécessaire. */
+const versLeHaut = (valeur: number) => Math.ceil(valeur - BRUIT);
+
 export function ppO2(profondeur: number): number {
   return pressionAmbiante(profondeur) * FRACTION_O2_AIR;
 }
@@ -120,7 +134,7 @@ function suivreLeBloc(saisie: Saisie, segments: readonly Segment[], consommation
   let quantite = contenu(saisie.pressionDepart, saisie.volumeBloc);
   return segments.map((segment) => {
     quantite -= airRespire(segment, consommation);
-    return { ...segment, pressionFin: pressionBloc(quantite, saisie.volumeBloc) };
+    return { ...segment, pressionFin: versLeBas(pressionBloc(quantite, saisie.volumeBloc)) };
   });
 }
 
@@ -157,7 +171,7 @@ function calculerSecours(saisie: Saisie): PlanSecours[] {
       tempsFond,
       paliers: remontee.paliers,
       etapes,
-      dtr: remontee.dtr,
+      dtr: versLeHaut(remontee.dtr),
       pressionSurface,
       gazSuffisant: pressionSurface >= saisie.reserve,
       depassementAccidentel: profondeur > PROFONDEUR_MAX,
@@ -226,30 +240,33 @@ function construirePlan(saisie: Saisie): Plan {
   const secours = calculerSecours(saisie);
   const etapes = suivreLeBloc(saisie, remontee.segments, consommation);
 
-  const airDepart = contenu(pressionDepart, volumeBloc);
   const airReserve = contenu(reserve, volumeBloc);
   const airTotalRespire = airTotal(remontee.segments, consommation);
   const airRemontee = airTotal(partieRemontee(remontee), consommation);
   const minimumPartage = airPartage(saisie);
-  const airQuitterFond = Math.max(minimumPartage, airRemontee + airReserve);
-  const airNecessaire = airTotalRespire - airRemontee + airQuitterFond;
-  const realisable = airDepart >= airNecessaire;
+  const pressionQuitterFond = versLeHaut(
+    pressionBloc(Math.max(minimumPartage, airRemontee + airReserve), volumeBloc),
+  );
+  // À partir de la pression arrondie : le plan ne peut pas être accepté avec des chiffres
+  // affichés qui disent le contraire.
+  const airNecessaire = airTotalRespire - airRemontee + contenu(pressionQuitterFond, volumeBloc);
+  const barsManquants = Math.max(0, versLeHaut(pressionBloc(airNecessaire, volumeBloc) - pressionDepart));
   const pressionPalierProfond = pressionAmbiante(remontee.paliers[0]!.profondeur);
-  const airEnPlus = airDepart - airTotalRespire - airReserve;
+  const airEnPlus = contenu(pressionDepart, volumeBloc) - airTotalRespire - airReserve;
 
   return {
-    statut: realisable ? 'realisable' : 'non-realisable',
+    statut: barsManquants === 0 ? 'realisable' : 'non-realisable',
     paliers: remontee.paliers,
     etapes,
-    dtr: remontee.dtr,
-    dureeTotale: saisie.tempsFond + remontee.dtr,
+    dtr: versLeHaut(remontee.dtr),
+    dureeTotale: versLeHaut(saisie.tempsFond + remontee.dtr),
     gaz: {
       pressionFinFond: etapes[1]!.pressionFin,
       pressionSurface: etapes.at(-1)!.pressionFin,
-      minimumPartage: pressionBloc(minimumPartage, volumeBloc),
-      pressionQuitterFond: pressionBloc(airQuitterFond, volumeBloc),
-      barsManquants: realisable ? 0 : pressionBloc(airNecessaire, volumeBloc) - pressionDepart,
-      minutesPalierEnPlus: Math.max(0, Math.floor(airEnPlus / (consommation * pressionPalierProfond))),
+      minimumPartage: versLeHaut(pressionBloc(minimumPartage, volumeBloc)),
+      pressionQuitterFond,
+      barsManquants,
+      minutesPalierEnPlus: Math.max(0, versLeBas(airEnPlus / (consommation * pressionPalierProfond))),
     },
     alertes: listerAlertes(saisie, secours),
     secours,
