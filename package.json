@@ -7,16 +7,34 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "vite",
+    "construire": "vite build",
+    "start": "vite build && vite preview --open",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:unitaires": "vitest run tests/unitaires",
-    "test:integration": "vitest run tests/integration",
-    "test:couverture": "vitest run --coverage"
+    "test:unitaires": "vitest run tests/unitaires tests/app/unitaires",
+    "test:integration": "vitest run tests/integration tests/app/integration",
+    "test:couverture": "vitest run --coverage",
+    "test:navigateur": "vite build && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Sur main, une mise en ligne commencée va jusqu'au bout.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -40,6 +41,23 @@ jobs:
           path: coverage
           if-no-files-found: ignore
 
+  navigateur:
+    name: Appli dans WebKit et Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Parcours complet, sans réseau, accessibilité
+        run: npm run test:navigateur
+
   vulnerabilites:
     name: Vulnérabilités
     runs-on: ubuntu-latest
@@ -61,3 +79,33 @@ jobs:
           pipx install semgrep==1.190.0
           semgrep scan --metrics=off --error --severity ERROR \
             --config p/typescript --config p/security-audit --config p/secrets --config p/github-actions
+
+  mise-en-ligne:
+    name: Mise en ligne
+    # Seulement depuis main, et seulement si tous les contrôles sont passés.
+    needs: [tests, navigateur, vulnerabilites]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sans cache npm : rien de ce qu'une autre branche a pu y écrire n'est mis en ligne.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run construire
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deploiement
