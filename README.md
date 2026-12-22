@@ -2,12 +2,24 @@
 
 Planification de plongées à l'air, hors ligne, sur iPhone.
 
-> **Ne pas utiliser pour plonger.** Le moteur de calcul est vérifié par des tests, mais l'appli n'a pas encore d'écrans et les vérifications humaines ne sont pas faites.
+> **Ne pas utiliser pour plonger.** L'appli est en test : le calcul est vérifié par des tests automatiques, mais les essais sur téléphone et les vérifications humaines ne sont pas faits.
 
 - `src/moteur` : le calcul de décompression et de gaz, sans dépendance. Point d'entrée : `planifier`.
+- `src/app` : les écrans (React). Ils affichent les valeurs du moteur sans les arrondir de nouveau.
+- `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
-- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli.
+- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `construction.ts` prépare le mode sans réseau.
 - [`docs/verification.md`](docs/verification.md) : ce qui a été vérifié, les écarts et les limites.
+
+## Installer sur iPhone
+
+1. Ouvrir <https://malogdc.github.io/no-die-dive/> dans Safari.
+2. Toucher Partager, puis « Sur l'écran d'accueil ».
+3. Ouvrir l'appli une fois avec du réseau et attendre « Prête à marcher sans réseau ».
+
+Les plans restent sur le téléphone. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
+
+Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent.
 
 ## Commandes
 
@@ -15,8 +27,11 @@ Node 22 ou plus récent.
 
 ```sh
 npm ci
+npm start                 # construit l'appli et l'ouvre dans le navigateur
+npm run dev               # pour développer, sans mode hors ligne
 npm run typecheck
 npm test                  # tous les tests
 npm run test:couverture   # avec la couverture, 100 % exigés
+npm run test:navigateur   # l'appli dans WebKit et Chromium (npx playwright install)
 npm audit                 # failles connues dans les dépendances
 ```
