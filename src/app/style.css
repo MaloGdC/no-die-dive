@@ -449,6 +449,17 @@ dd {
   line-height: 1.2;
 }
 
+@media (max-width: 360px) {
+  .etapes {
+    font-size: 15px;
+  }
+
+  .etapes th,
+  .etapes td {
+    padding-left: 6px;
+  }
+}
+
 .mention {
   margin: 16px 0 0;
   padding: 12px;
