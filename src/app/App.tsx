@@ -7,11 +7,13 @@ import {
   nouvellePlongee,
   versSaisie,
 } from './champs.ts';
+import type { Bibliotheque } from './cours/bibliotheque.ts';
 import { type Depot, nouvelId } from './depot.ts';
 import { FondMarin, Surface } from './Ocean.tsx';
 import { Avant } from './ecrans/Avant.tsx';
 import { MesPlans, PlanOuvert } from './ecrans/MesPlans.tsx';
 import { PlanCalcule } from './ecrans/PlanCalcule.tsx';
+import { Reviser } from './ecrans/Reviser.tsx';
 import { Saisie } from './ecrans/Saisie.tsx';
 import type { EtatHorsLigne } from './horsLigne.ts';
 import { aller, lireRoute, useHash } from './route.ts';
@@ -34,10 +36,11 @@ function moteurFiable(): boolean {
 
 interface Props {
   readonly depot: Depot;
+  readonly bibliotheque: Bibliotheque;
   readonly horsLigne: Promise<EtatHorsLigne>;
 }
 
-export function App({ depot, horsLigne }: Props) {
+export function App({ depot, bibliotheque, horsLigne }: Props) {
   const [fiable] = useState(moteurFiable);
   const [reseau, setReseau] = useState<EtatHorsLigne>('en-cours');
   const [reponses, setReponses] = useState<Reponses>({});
@@ -73,6 +76,9 @@ export function App({ depot, horsLigne }: Props) {
   }
 
   function ecran() {
+    const route = lireRoute(hash);
+    // Les cours ne dépendent pas du moteur : ils restent lisibles même si le calcul est bloqué.
+    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} chemin={route.chemin} />;
     if (!fiable) {
       return (
         <>
@@ -86,7 +92,6 @@ export function App({ depot, horsLigne }: Props) {
       );
     }
 
-    const route = lireRoute(hash);
     if (route.ecran === 'plans') return <MesPlans contenu={contenu} />;
     if (route.ecran === 'enregistre') {
       const enregistre = contenu.plans.find(({ id }) => id === route.id);
@@ -143,6 +148,7 @@ export function App({ depot, horsLigne }: Props) {
   }
 
   const dansMesPlans = hash.startsWith('#/plans');
+  const dansReviser = hash.startsWith('#/reviser');
   return (
     <>
       <header className="avertissement">{AVERTISSEMENT}</header>
@@ -156,7 +162,7 @@ export function App({ depot, horsLigne }: Props) {
       <nav aria-label="Écrans">
         <a
           href="#/"
-          aria-current={dansMesPlans ? undefined : 'page'}
+          aria-current={dansMesPlans || dansReviser ? undefined : 'page'}
           onClick={(e) => {
             e.preventDefault();
             // Un nouveau plan repose toujours les deux questions.
@@ -167,6 +173,9 @@ export function App({ depot, horsLigne }: Props) {
         </a>
         <a href="#/plans" aria-current={dansMesPlans ? 'page' : undefined}>
           Mes plans
+        </a>
+        <a href="#/reviser" aria-current={dansReviser ? 'page' : undefined}>
+          Réviser
         </a>
       </nav>
     </>

@@ -15,6 +15,9 @@ it.each([false, true])('démarre dans la page (production : %s)', async (product
   await titre('Avant de commencer');
   // Les plans passent bien par le stockage du navigateur.
   expect(screen.queryByText(/refuse l’accès/)).toBeNull();
+  // jsdom n'a pas de cache : la partie « Réviser » s'ouvre quand même.
+  await act(async () => void (window.location.hash = '#/reviser'));
+  await titre('Réviser');
 });
 
 it('après une erreur d’affichage, ne laisse rien du plan à l’écran', () => {

@@ -3,13 +3,16 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
-/** Aucun appel vers un autre site, aucun script ajouté : les plans restent sur l'appareil. */
+/**
+ * Aucun script ajouté, et un seul autre site joignable : GitHub, pour lire les cours du répo privé.
+ * « blob: » sert aux images de ces cours, gardées sur l'appareil.
+ */
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
-  "img-src 'self'",
-  "connect-src 'self'",
+  "img-src 'self' blob:",
+  "connect-src 'self' https://api.github.com",
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

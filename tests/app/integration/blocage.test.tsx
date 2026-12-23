@@ -26,5 +26,9 @@ it.each([
     expect(screen.queryByText(/Donator/)).toBeNull();
     document.body.innerHTML = '';
   }
+  // Les cours ne dépendent pas du moteur.
+  window.location.hash = '#/reviser';
+  ouvrir();
+  await titre('Réviser');
   expect(depotReel().lister().plans).toHaveLength(1);
 });

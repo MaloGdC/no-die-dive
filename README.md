@@ -6,6 +6,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 
 - `src/moteur` : le calcul de décompression et de gaz, sans dépendance. Point d'entrée : `planifier`.
 - `src/app` : les écrans (React). Ils affichent les valeurs du moteur sans les arrondir de nouveau.
+- `src/app/cours` : les cours et QCM, lus dans un répo privé. Voir [`docs/cours.md`](docs/cours.md).
 - `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
 - `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `construction.ts` prépare le mode sans réseau.
@@ -17,7 +18,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 2. Toucher Partager, puis « Sur l'écran d'accueil ».
 3. Ouvrir l'appli une fois avec du réseau et attendre « Prête à marcher sans réseau ».
 
-Les plans restent sur le téléphone. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
+Les plans restent sur le téléphone. La partie « Réviser » est la seule à contacter un autre site, GitHub, et seulement avec ta clé. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
 
 Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent.
 
