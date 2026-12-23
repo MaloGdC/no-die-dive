@@ -37,10 +37,12 @@ def calculer(profondeur, temps_fond, gf_bas, gf_haut):
     moteur.descent_rate = 20
     moteur.ascent_rate = 6
     moteur.add_gas(0, O2_AIR)
-    etapes = list(moteur.calculate(profondeur, temps_fond))
+    # decotengu compte la descente dans le temps au fond, pas le moteur.
+    quitter_le_fond = profondeur / moteur.descent_rate + temps_fond
+    etapes = list(moteur.calculate(profondeur, quitter_le_fond))
     paliers = [[round(p.depth), round(p.time)] for p in moteur.deco_table]
     fond = next(e for e in etapes if e.phase == "const")
-    return etapes[-1].time - temps_fond, paliers, [round(n2, 6) for n2, _ in fond.data.tissues]
+    return etapes[-1].time - quitter_le_fond, paliers, [round(n2, 6) for n2, _ in fond.data.tissues]
 
 
 def main():

@@ -27,7 +27,9 @@ describe('contenu du plan', () => {
   it('donne une durée totale égale à la fin de la dernière étape', () => {
     const plan = planOuEchec({ profondeur: 40 });
     expect(plan.dureeTotale).toBe(Math.ceil(plan.etapes.at(-1)!.fin));
-    expect(plan.dureeTotale).toBe(20 + plan.dtr);
+    // 2 min de descente à 40 m, 20 min au fond.
+    expect(plan.etapes[1]!.fin).toBeCloseTo(22, 10);
+    expect(plan.dureeTotale).toBe(22 + plan.dtr);
   });
 
   it('ne fait jamais remonter la pression du bloc', () => {
@@ -131,7 +133,7 @@ describe('arrondis', () => {
   it('n’ajoutent pas une minute pour un bruit de calcul', () => {
     // 42 m à 6 m/min partout, soit 7 min de trajet : la DTR tombe sur une minute entière dès qu'il y a un palier à 3 m.
     const { dtr, etapes } = planOuEchec({ profondeur: 42, tempsFond: 12, vitesseRemontee: 6 });
-    expect(dtr).toBe(Math.round(etapes.at(-1)!.fin - 12));
+    expect(dtr).toBe(Math.round(etapes.at(-1)!.fin - etapes[1]!.fin));
   });
 });
 

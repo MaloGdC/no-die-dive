@@ -41,7 +41,7 @@ describe('calculerRemontee', () => {
   });
 
   it('complète à 3 min des paliers obligatoires plus courts', () => {
-    const court = profil({ profondeur: 30, tempsFond: 15 });
+    const court = profil({ profondeur: 30, tempsFond: 14 });
     expect(paliersObligatoires(court)).toEqual([[3, 1]]);
     expect(calculerRemontee(court).paliers).toEqual([
       { type: 'obligatoire', profondeur: 3, duree: 3, complement: 2 },
@@ -58,14 +58,16 @@ describe('calculerRemontee', () => {
   it('enchaîne les étapes sans trou, du départ à la surface', () => {
     const { segments, dtr } = calculerRemontee(profil({ profondeur: 38 }));
     expect(segments.slice(0, 2).map((s) => s.type)).toEqual(['descente', 'fond']);
-    expect(segments[1]!.fin).toBe(20);
+    // 38 m à 20 m/min, puis les 20 min demandées, entières, au fond.
+    expect(segments[0]!.fin).toBeCloseTo(1.9, 10);
+    expect(segments[1]!.fin - segments[1]!.debut).toBeCloseTo(20, 10);
     expect(segments[0]!.profondeurDebut).toBe(0);
     expect(segments.at(-1)!.profondeurFin).toBe(0);
     for (let i = 1; i < segments.length; i++) {
       expect(segments[i]!.debut).toBe(segments[i - 1]!.fin);
       expect(segments[i]!.profondeurDebut).toBe(segments[i - 1]!.profondeurFin);
     }
-    expect(segments.at(-1)!.fin - 20).toBeCloseTo(dtr, 10);
+    expect(segments.at(-1)!.fin - 21.9).toBeCloseTo(dtr, 10);
   });
 
   it('remonte à la vitesse choisie jusqu’au premier palier, puis à 6 m/min', () => {
@@ -78,8 +80,8 @@ describe('calculerRemontee', () => {
     for (const vitesse of vitesses.slice(1)) expect(vitesse).toBeCloseTo(6, 8);
   });
 
-  it('refuse un temps fond plus court que la descente, ou invalide', () => {
-    expect(() => calculerRemontee(profil({ tempsFond: 1 }))).toThrow(RangeError);
+  it('refuse un temps au fond nul ou invalide', () => {
+    expect(() => calculerRemontee(profil({ tempsFond: 0 }))).toThrow(RangeError);
     expect(() => calculerRemontee(profil({ tempsFond: Number.NaN }))).toThrow(RangeError);
   });
 
@@ -96,7 +98,7 @@ describe('respecteLesLimites', () => {
     expect(respecteLesLimites(segments, gradients)).toBe(true);
     const directe = [
       ...segments.slice(0, 2),
-      { type: 'remontee', profondeurDebut: 40, profondeurFin: 0, debut: 20, fin: 24 },
+      { type: 'remontee', profondeurDebut: 40, profondeurFin: 0, debut: 22, fin: 26 },
     ] as const;
     expect(respecteLesLimites(directe, gradients)).toBe(false);
   });

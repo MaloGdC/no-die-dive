@@ -4,30 +4,32 @@ Le moteur est dans `src/moteur`. Il ne dépend de rien d'autre que TypeScript. L
 
 ## Modèle
 
+- Le temps au fond va de l'arrivée au fond au départ du fond. La descente, à 20 m/min, s'y ajoute, dans tous les calculs et toutes les comparaisons.
 - Bühlmann ZHL-16C, 16 compartiments, le premier en variante « 1b » (5 min).
 - Mer à 1,03 kg/L, 1,01325 bar en surface, vapeur d'eau 0,0627 bar, air à 79,1 % d'azote et d'argon.
-- Équation de Schreiner pour les déplacements, avec un contrôle des 16 compartiments chaque seconde de la remontée.
+- Équation de Schreiner pour les déplacements, avec un contrôle des 16 compartiments toutes les 2 s de la remontée. L'azote éliminé pendant ces 2 s ne compte qu'au contrôle suivant, du côté prudent.
 - Le GF bas s'applique au plafond en quittant le fond, ou à environ 10 m si ce plafond est moins profond. Entre cette profondeur et la surface, la tension maximale varie en ligne droite. C'est la convention de Subsurface. Celle de Baker, plus répandue, fait varier le GF et donne des paliers profonds un peu plus courts. Avec GF bas = GF haut, le réglage par défaut, les deux sont identiques.
 
 ## Comparaison avec Subsurface
 
 Subsurface est compilé depuis ses sources (commit `e6ebf3c`), et son vrai planificateur est interrogé. Une seule ligne est modifiée : la règle de vitesse de remontée, pour appliquer celle du cahier des charges. Aucune ligne de son code n'est reprise dans l'appli.
 
-1 769 profils de 10 à 63 m et de 5 à 65 min, avec 7 réglages de GF, 4 vitesses et une DTR de 60 min au plus. Écarts « moteur moins Subsurface » :
+1 698 profils de 10 à 63 m et de 5 à 65 min, avec 7 réglages de GF, 4 vitesses et une DTR de 60 min au plus. Écarts « moteur moins Subsurface » :
 
 | Comparaison | Paliers | DTR | Paliers manquants |
 | --- | --- | --- | --- |
-| Paliers calculés à la seconde, 6 à 10 m/min | −6 à +46 s | −12 à +56 s | aucun |
-| Paliers calculés à la seconde, 12 m/min | −11 à +41 s | −35 à +45 s | un, de 4 s |
-| Chacun avec son arrondi à la minute | −102 à +90 s | −60 à +132 s | 27, compensés |
+| Paliers calculés à la seconde, 6 à 10 m/min | −9 à +42 s | −3 à +56 s | un, de 2 s |
+| Paliers calculés à la seconde, 12 m/min | −8 à +44 s | −35 à +28 s | aucun |
+| Chacun avec son arrondi à la minute | −90 à +90 s | −69 à +117 s | 29, compensés |
 
-La première ligne est celle qui compare les modèles à hypothèses égales. Elle respecte tous les critères du cahier des charges.
+La première ligne est celle qui compare les modèles à hypothèses égales. Elle respecte les écarts de durée du cahier des charges. Elle respecte aussi le critère « mêmes paliers », sauf pour un profil, expliqué ci-dessous.
 
 Écarts expliqués :
 
+- **Palier manquant :** à 50 m, 5 min, GF 30/85, Subsurface s'arrête 2 s à 9 m, soit un seul de ses pas de calcul. Le moteur s'arrête 4 s à 12 m, un cran plus profond. Les paliers suivants sont les mêmes à 1 s près.
 - **Plus long que Subsurface :** le moteur suppose 79,1 % d'azote dans les tissus au départ, comme dans l'air respiré. Subsurface suppose 78,1 %.
-- **12 m/min :** Subsurface avance par pas de 2 s et met 16 s au lieu de 15 pour monter de 3 m. Sa remontée depuis 57 m dure 19 s de plus, d'où un palier de 4 s que le moteur ne demande pas (57 m, 5 min, GF 80/80).
-- **Arrondis :** le moteur arrondit chaque palier à la minute supérieure. Subsurface termine chaque palier sur une minute entière depuis le début de la plongée. Un palier profond allongé par l'arrondi peut raccourcir ou supprimer le suivant. La DTR arrondie du moteur n'est jamais inférieure de plus de 2 s à la DTR exacte de Subsurface.
+- **12 m/min :** Subsurface avance par pas de 2 s et met 16 s au lieu de 15 pour monter de 3 m. Sa remontée depuis 57 m dure 19 s de plus, d'où une DTR plus longue que celle du moteur.
+- **Arrondis :** le moteur arrondit chaque palier à la minute supérieure. Subsurface termine chaque palier sur une minute entière depuis le début de la plongée. Un palier profond allongé par l'arrondi peut raccourcir ou supprimer le suivant. La DTR arrondie du moteur n'est jamais inférieure de plus de 2 s à la DTR exacte de Subsurface, ou de 14 s à 12 m/min, à cause du temps de trajet.
 
 Les limites sans palier concordent à 1 min près jusqu'à 65 min. À 10 m, au-delà de 200 min, le moteur est jusqu'à 2 min plus prudent.
 
@@ -35,17 +37,17 @@ Pour régénérer les références : `outils/subsurface/generer.sh <dossier de t
 
 ## Seconde référence : decotengu
 
-[decotengu](https://pypi.org/project/decotengu/) 0.14.1 est un autre calculateur Bühlmann, écrit en Python. Le compartiment 1 et les hypothèses physiques sont alignés sur ceux du moteur. Sur 713 profils :
+[decotengu](https://pypi.org/project/decotengu/) 0.14.1 est un autre calculateur Bühlmann, écrit en Python. Le compartiment 1 et les hypothèses physiques sont alignés sur ceux du moteur. Sur 700 profils :
 
 - Les tensions en fin de fond sont identiques à 0,000002 bar près.
 - Avec GF bas = GF haut, les paliers concordent à 1 min près et leur total à 2 min près. decotengu est le plus long des deux, car il ne compte pas l'azote éliminé pendant le trajet vers le palier suivant.
 - Avec GF bas < GF haut, le total des paliers concorde à 3 min près (convention de Baker).
-- 20 profils de 5 min entre 48 et 63 m manquent : decotengu rejette lui-même son plan.
+- Un profil manque (45 m, 5 min, GF 20/70) : decotengu rejette lui-même son plan.
 
 ## Cohérence
 
 - Plus profond, plus long ou GF haut plus bas : la DTR ne recule jamais de plus de 8 s. Ces 8 s apparaissent quand on passe du palier de sécurité à 5 m à un palier obligatoire à 3 m, de même durée.
-- Après 12 h en surface, les paliers de 137 plongées types à GF 80/80 sont les mêmes que sans antécédent, même après 6 jours à deux plongées par jour.
+- Après 12 h en surface, les paliers de 131 plongées types à GF 80/80 sont les mêmes que sans antécédent, même après 6 jours à deux plongées par jour.
 
 ## Arrondis
 

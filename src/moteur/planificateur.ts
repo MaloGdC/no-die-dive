@@ -138,7 +138,7 @@ function suivreLeBloc(saisie: Saisie, segments: readonly Segment[], consommation
   });
 }
 
-/** Segments après la fin du temps fond. */
+/** Segments après la fin du temps au fond. */
 function partieRemontee({ segments }: Remontee): readonly Segment[] {
   return segments.slice(2);
 }
@@ -259,7 +259,7 @@ function construirePlan(saisie: Saisie): Plan {
     paliers: remontee.paliers,
     etapes,
     dtr: versLeHaut(remontee.dtr),
-    dureeTotale: versLeHaut(saisie.tempsFond + remontee.dtr),
+    dureeTotale: versLeHaut(remontee.segments.at(-1)!.fin),
     gaz: {
       pressionFinFond: etapes[1]!.pressionFin,
       pressionSurface: etapes.at(-1)!.pressionFin,

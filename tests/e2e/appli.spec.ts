@@ -19,7 +19,7 @@ async function saisir(page: Page) {
   await page.getByRole('group', { name: /en mer/ }).getByText('Oui', { exact: true }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByLabel('Profondeur max').fill('42,5');
-  await page.getByLabel('Temps fond').fill('15');
+  await page.getByLabel('Temps au fond').fill('15');
   await page.getByLabel('Volume du bloc').fill('24');
   await page.getByLabel('Pression de départ').fill('230');
   await page.getByLabel('Limite de profondeur personnelle').fill('40');
@@ -89,11 +89,11 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(site.adresse);
     await controler();
     await saisir(page);
-    await page.getByLabel('Temps fond').fill('90');
+    await page.getByLabel('Temps au fond').fill('90');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByText('De 5 à 60 min', { exact: true })).toBeVisible();
     await controler();
-    await page.getByLabel('Temps fond').fill('15');
+    await page.getByLabel('Temps au fond').fill('15');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByRole('list', { name: 'Paliers' })).toBeVisible();
     await controler();

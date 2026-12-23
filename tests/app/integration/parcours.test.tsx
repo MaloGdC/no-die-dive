@@ -84,7 +84,7 @@ describe('saisie', () => {
 
   it('retire un refus dès que son champ change', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Temps fond': '4' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Temps au fond': '4' });
     expect(page()).toContain('De 10 à 60 m');
     expect(page()).toContain('De 5 à 60 min');
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
@@ -129,7 +129,7 @@ describe('saisie', () => {
 
   it('refuse une remontée trop longue sans rien afficher du plan', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '40', 'Temps fond': '60' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '40', 'Temps au fond': '60' });
     expect(page()).toContain('Remontée de plus de 60 min');
     expect(screen.queryByRole('table')).toBeNull();
     // Changer la profondeur suffit à rendre ce refus périmé.
@@ -144,7 +144,7 @@ describe('plan', () => {
     await calculer(utilisateur, {
       ...PLONGEE,
       'Profondeur max': '42,5',
-      'Temps fond': '15',
+      'Temps au fond': '15',
       'Volume du bloc': '24',
       'Pression de départ': '230',
     });
@@ -160,9 +160,10 @@ describe('plan', () => {
     expect(paliers).toEqual(plan.paliers.map((p) => `Palier à ${p.profondeur}\u00a0m${p.duree} min`));
 
     for (const texte of [
-      `ou ${plan.gaz.pressionQuitterFond} bar`,
+      // 42,5 m à 20 m/min, soit 2 min 7 s de descente, puis 15 min au fond.
+      `Quitter le fond, depuis l’immersion17 min ou ${plan.gaz.pressionQuitterFond} bar`,
       `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
-      `En fin de temps fond${plan.gaz.pressionFinFond} bar`,
+      `En quittant le fond${plan.gaz.pressionFinFond} bar`,
       `Pour remonter à deux sur ce bloc${plan.gaz.minimumPartage} bar`,
       `Palier en plus possible, réserve intacte${plan.gaz.minutesPalierEnPlus} min`,
       `En surface${plan.gaz.pressionSurface} bar`,
@@ -178,7 +179,7 @@ describe('plan', () => {
 
   it('montre l’essentiel, les alertes et chaque problème sans rien déplier', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Temps fond': '15' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Temps au fond': '15' });
     await titre('42 m, 15 min');
     const plan = planOuEchec({ profondeur: 42, tempsFond: 15 });
     // Ce qui reste à l'écran quand tout est replié.
@@ -231,7 +232,7 @@ describe('plan', () => {
     expect(page()).not.toContain('Alertes');
     await utilisateur.click(bouton('Modifier la saisie'));
     await titre('La plongée');
-    await remplir(utilisateur, { 'Profondeur max': '60', 'Temps fond': '5' });
+    await remplir(utilisateur, { 'Profondeur max': '60', 'Temps au fond': '5' });
     await utilisateur.click(bouton('Calculer le plan'));
     await titre('60 m, 5 min');
     expect(screen.getAllByText('Dépassement accidentel')).toHaveLength(2);
