@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { Exercices } from '../../../src/app/ecrans/Exercices.tsx';
@@ -89,4 +89,14 @@ it.each([
   await titre(nom);
   await utilisateur.click(bouton('Terminer'));
   await titre('Réviser');
+});
+
+it('repart à zéro en passant d’une sorte d’exercices à l’autre', async () => {
+  window.location.hash = '#/reviser/gaz';
+  const utilisateur = ouvrir();
+  await utilisateur.type(screen.getByRole('textbox'), '1{Enter}');
+  await act(async () => void (window.location.hash = '#/reviser/plan'));
+  await titre('Lire un plan');
+  expect(page()).toContain('sur 0');
+  expect(bouton('Valider')).toHaveProperty('disabled', true);
 });

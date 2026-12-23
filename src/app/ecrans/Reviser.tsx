@@ -98,6 +98,7 @@ export function Reviser({ bibliotheque, moteurFiable, chemin }: Props) {
   if (chemin[0] === 'gaz') {
     return (
       <Exercices
+        key={chemin[0]}
         titre="Calculs de gaz"
         aide="Compte 1 bar tous les 10 m, comme en cours. L’appli planifie avec une formule plus précise : ses résultats diffèrent un peu."
         generateurs={EXERCICES_GAZ}
@@ -107,6 +108,7 @@ export function Reviser({ bibliotheque, moteurFiable, chemin }: Props) {
   if (chemin[0] === 'plan' && moteurFiable) {
     return (
       <Exercices
+        key={chemin[0]}
         titre="Lire un plan"
         aide="Plans inventés pour l’exercice, jamais pour plonger."
         generateurs={EXERCICES_PLAN}
