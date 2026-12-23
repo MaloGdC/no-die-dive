@@ -17,7 +17,7 @@ const nouvelle = () => creerBibliotheque(() => window.localStorage, fauxCaches()
 
 function ouvrirReviser(bibliotheque: Bibliotheque = nouvelle(), adresse = '#/reviser') {
   window.location.hash = adresse;
-  return ouvrir(depotReel(), Promise.resolve('pret'), bibliotheque);
+  return ouvrir(depotReel(), Promise.resolve('pret'), undefined, bibliotheque);
 }
 
 /** Un téléphone où les cours ont déjà été téléchargés. */

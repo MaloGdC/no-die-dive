@@ -150,16 +150,20 @@ nav {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  font-size: 15px;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--eau-bas);
 }
 
 nav a {
-  padding: 14px 8px;
+  display: grid;
+  align-content: center;
+  min-height: 54px;
+  padding: 8px 4px;
   border-top: 3px solid transparent;
   color: var(--discret-eau);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
 }
@@ -410,7 +414,10 @@ legend {
 }
 
 input[type='text'],
-input[type='password'] {
+input[type='password'],
+input[type='date'],
+input[type='time'],
+textarea {
   width: 100%;
   height: 50px;
   margin-top: 4px;
@@ -421,6 +428,25 @@ input[type='password'] {
   color: var(--encre);
   font: inherit;
   font-size: 22px;
+}
+
+/* Sans cela, Safari sur iPhone donne à ces champs sa propre taille, qui déborde. */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 17px;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+textarea {
+  height: auto;
+  padding: 10px 12px;
+  font-size: 17px;
+  resize: vertical;
 }
 
 input[aria-invalid='true'] {
@@ -826,11 +852,11 @@ legend {
   background: var(--fond-palier);
 }
 
-legend ~ * {
+.qcm legend ~ * {
   clear: both;
 }
 
-legend + * {
+.qcm legend + * {
   padding-top: 10px;
 }
 
@@ -872,4 +898,31 @@ legend + * {
 
 .actions .refus {
   color: var(--danger);
+}
+
+/* Carnet */
+
+.champ.large {
+  grid-column: 1 / -1;
+}
+
+/* Pas d'unité à droite de ces champs. */
+.champ.large input,
+.champ input[type='date'],
+.champ input[type='time'] {
+  padding-right: 12px;
+}
+
+.champ textarea {
+  grid-column: 1 / -1;
+}
+
+.carnet {
+  margin-top: 24px;
+}
+
+.remarques {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }

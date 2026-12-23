@@ -26,13 +26,15 @@ export function Saisie({ champs, changer, calculer }: Props) {
   const [ouvert, setOuvert] = useState(false);
   // Demandée la première fois, puis rangée avec les réglages : elle change rarement.
   const [limiteConnue] = useState(champs.limitePersonnelle !== '');
+  const [essais, setEssais] = useState(0);
   const formulaire = useRef<HTMLFormElement>(null);
 
   const reglages: readonly NomChamp[] = limiteConnue ? ['limitePersonnelle', ...REGLAGES] : REGLAGES;
 
+  // Seulement après un essai : pendant la frappe, le curseur ne doit pas changer de champ.
   useEffect(() => {
     formulaire.current!.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
-  }, [motifs]);
+  }, [essais]);
 
   function modifier(nom: NomChamp, valeur: string) {
     changer({ ...champs, [nom]: valeur });
@@ -45,6 +47,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
     const refus = calculer();
     if (refus.some(({ champ }) => reglages.some((nom) => nom === champ))) setOuvert(true);
     setMotifs(refus);
+    setEssais(essais + 1);
   }
 
   function champ(nom: NomChamp) {

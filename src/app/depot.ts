@@ -34,11 +34,11 @@ export interface Depot {
 const PREFIXE_PLAN = 'no-die-dive:plan:';
 const CLE_RETENUS = 'no-die-dive:reglages';
 
-function objet(valeur: unknown): Record<string, unknown> {
+export function objet(valeur: unknown): Record<string, unknown> {
   return typeof valeur === 'object' && valeur !== null ? (valeur as Record<string, unknown>) : {};
 }
 
-function lireJson(texte: string | null): Record<string, unknown> {
+export function lireJson(texte: string | null): Record<string, unknown> {
   try {
     return objet(JSON.parse(texte ?? 'null'));
   } catch {

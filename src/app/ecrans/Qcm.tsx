@@ -90,7 +90,7 @@ export function Qcm({ cours, bibliotheque }: Props) {
       <h1 tabIndex={-1} ref={titre}>
         Question {rang + 1} sur {questions.length}
       </h1>
-      <fieldset key={question.id} className="carte" disabled={corrige}>
+      <fieldset key={question.id} className="carte qcm" disabled={corrige}>
         <legend>{question.question}</legend>
         {question.image && (
           <ImageCours
