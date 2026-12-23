@@ -202,5 +202,17 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText(/^(Juste|Faux)$/)).toBeVisible();
     await controler();
+    for (const exercices of ['gaz', 'plan']) {
+      await page.goto(`${site.adresse}#/reviser/${exercices}`);
+      for (let i = 0; i < 7; i++) {
+        await controler();
+        const reponse = page.getByLabel('Ta réponse', { exact: true }).getByRole('textbox');
+        if (await reponse.count()) await reponse.fill('12');
+        else await page.locator('.reponses label').first().click();
+        await page.getByRole('button', { name: 'Valider' }).click();
+        if (i === 0) await controler();
+        await page.getByRole('button', { name: 'Question suivante' }).click();
+      }
+    }
   });
 }

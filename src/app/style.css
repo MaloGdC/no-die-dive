@@ -926,3 +926,12 @@ legend {
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.exercice fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.exercice h2:focus {
+  outline: none;
+}

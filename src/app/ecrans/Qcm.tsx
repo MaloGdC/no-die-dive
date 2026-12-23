@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bibliotheque, Cours } from '../cours/bibliotheque.ts';
 import { type Question, estJuste, tirer } from '../cours/qcm.ts';
 import { aller } from '../route.ts';
+import { Reponses } from './Reponses.tsx';
 import { ImageCours } from './VueCours.tsx';
 
 interface Props {
@@ -79,12 +80,6 @@ export function Qcm({ cours, bibliotheque }: Props) {
     setCorrige(true);
   }
 
-  function avis(texte: string, bon: boolean) {
-    if (!corrige) return '';
-    if (bon) return coches.has(texte) ? 'Bonne réponse, cochée' : 'Bonne réponse, oubliée';
-    return coches.has(texte) ? 'Mauvaise réponse' : '';
-  }
-
   return (
     <>
       <h1 tabIndex={-1} ref={titre}>
@@ -101,25 +96,7 @@ export function Qcm({ cours, bibliotheque }: Props) {
           />
         )}
         <p className="aide">Une ou plusieurs bonnes réponses.</p>
-        <div className="choix reponses">
-          {question.choix.map(({ texte, juste: bon }) => (
-            <label key={texte} className={corrige && bon ? 'bonne' : ''}>
-              <input
-                type="checkbox"
-                checked={coches.has(texte)}
-                onChange={() => {
-                  const suite = new Set(coches);
-                  if (!suite.delete(texte)) suite.add(texte);
-                  setCoches(suite);
-                }}
-              />
-              <span>
-                {texte}
-                {avis(texte, bon) && <small>{avis(texte, bon)}</small>}
-              </span>
-            </label>
-          ))}
-        </div>
+        <Reponses choix={question.choix} coches={coches} corrige={corrige} cocher={setCoches} />
       </fieldset>
       <div role="status">
         {corrige && (

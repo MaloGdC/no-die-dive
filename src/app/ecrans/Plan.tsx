@@ -8,7 +8,7 @@ function insecable(texte: string): string {
   return texte.replace(/(\d) (?=[a-z])/gi, '$1\u00a0');
 }
 
-function Etapes({ plan }: { readonly plan: Plan }) {
+export function Etapes({ plan }: { readonly plan: Plan }) {
   const temps = horaires(plan.etapes);
   let palier = 0;
   return (

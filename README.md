@@ -8,6 +8,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 - `src/app` : les écrans (React). Ils affichent les valeurs du moteur sans les arrondir de nouveau.
 - `src/app/cours` : les cours et QCM, lus dans un répo privé. Voir [`docs/cours.md`](docs/cours.md).
 - `src/app/carnet` : le carnet de plongée. Il ne se sert pas du moteur et ne change pas les réglages des plans.
+- `src/app/exercices` : les exercices de révision, inventés à chaque question.
 - `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
 - `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `construction.ts` prépare le mode sans réseau.

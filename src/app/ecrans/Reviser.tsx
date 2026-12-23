@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import type { Bibliotheque, Contenu, Cours } from '../cours/bibliotheque.ts';
 import { EXEMPLE } from '../cours/exemple.ts';
 import type { Echec, MotifEchec } from '../cours/github.ts';
+import { EXERCICES_GAZ } from '../exercices/gaz.ts';
+import { EXERCICES_PLAN } from '../exercices/plan.ts';
 import { dateLisible } from '../formatage.ts';
 import { aller } from '../route.ts';
 import { AccesCours } from './AccesCours.tsx';
+import { Exercices } from './Exercices.tsx';
 import { Qcm } from './Qcm.tsx';
 import { VueCours } from './VueCours.tsx';
 
@@ -24,11 +27,13 @@ const nomMatiere = (m: string) => MATIERES[m] ?? m.charAt(0).toUpperCase() + m.s
 
 interface Props {
   readonly bibliotheque: Bibliotheque;
+  /** Faux si le moteur ne s'est pas contrôlé : aucun de ses plans ne doit alors servir d'exemple. */
+  readonly moteurFiable: boolean;
   /** Ce qui suit « #/reviser/ » dans l'adresse. */
   readonly chemin: readonly string[];
 }
 
-export function Reviser({ bibliotheque, chemin }: Props) {
+export function Reviser({ bibliotheque, moteurFiable, chemin }: Props) {
   const [acces, setAcces] = useState(() => bibliotheque.lireAcces());
   const [contenu, setContenu] = useState<Contenu>();
   const [pret, setPret] = useState(false);
@@ -90,6 +95,25 @@ export function Reviser({ bibliotheque, chemin }: Props) {
     );
   }
 
+  if (chemin[0] === 'gaz') {
+    return (
+      <Exercices
+        titre="Calculs de gaz"
+        aide="Compte 1 bar tous les 10 m, comme en cours. L’appli planifie avec une formule plus précise : ses résultats diffèrent un peu."
+        generateurs={EXERCICES_GAZ}
+      />
+    );
+  }
+  if (chemin[0] === 'plan' && moteurFiable) {
+    return (
+      <Exercices
+        titre="Lire un plan"
+        aide="Plans inventés pour l’exercice, jamais pour plonger."
+        generateurs={EXERCICES_PLAN}
+      />
+    );
+  }
+
   const cours = acces ? (contenu?.cours ?? []) : [EXEMPLE];
   const ouvert = cours.find(({ cle }) => cle === chemin.slice(1).join('/'));
   if (ouvert && chemin[0] === 'cours') return <VueCours key={ouvert.cle} cours={ouvert} bibliotheque={bibliotheque} />;
@@ -100,6 +124,25 @@ export function Reviser({ bibliotheque, chemin }: Props) {
   return (
     <>
       <h1 tabIndex={-1}>Réviser</h1>
+      <section className="matiere" aria-label="Exercices">
+        <h2>Exercices</h2>
+        <ul className="plans">
+          <li className="carte">
+            <a href="#/reviser/gaz">
+              <strong>Calculs de gaz</strong>
+              <span>Consommation, autonomie, pression</span>
+            </a>
+          </li>
+          {moteurFiable && (
+            <li className="carte">
+              <a href="#/reviser/plan">
+                <strong>Lire un plan</strong>
+                <span>Paliers, DTR, imprévus</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </section>
       {!acces && <p>Tes cours viendront de ton répo privé. En attendant, voici un exemple inventé.</p>}
       <div role="status">{(enCours || !pret) && <p>Recherche des cours…</p>}</div>
       <div role="alert">

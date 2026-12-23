@@ -81,12 +81,12 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
 
   function ecran() {
     const route = lireRoute(hash);
-    // Les cours ne dépendent pas du moteur : ils restent lisibles même si le calcul est bloqué.
-    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} chemin={route.chemin} />;
     // Avant le contrôle du moteur : le carnet ne s'en sert pas, et doit toujours rester lisible.
     if (route.ecran === 'carnet') {
       return <Carnet depot={depotCarnet} id={route.id} modifier={route.modifier} brouillon={brouillon} setBrouillon={setBrouillon} />;
     }
+    // De même pour les cours.
+    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} moteurFiable={fiable} chemin={route.chemin} />;
     if (!fiable) {
       return (
         <>
