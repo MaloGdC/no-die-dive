@@ -58,7 +58,7 @@ describe('exposer', () => {
     expect(decotengu.tensions.length).toBeGreaterThan(100);
     for (const [profondeur, tempsFond, attendues] of decotengu.tensions as [number, number, number[]][]) {
       const enBas = exposer(tissusEnSurface(), 0, profondeur, profondeur / 20);
-      const fin = exposer(enBas, profondeur, profondeur, tempsFond - profondeur / 20);
+      const fin = exposer(enBas, profondeur, profondeur, tempsFond);
       fin.forEach((tension, i) => expect(Math.abs(tension - attendues[i]!)).toBeLessThan(2e-6));
     }
   });

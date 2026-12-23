@@ -4,7 +4,7 @@ import { CHAMPS_PLONGEE, type Champs, type NomChamp, RETENUS_PAR_DEFAUT } from '
 import { nombre } from '../formatage.ts';
 
 const AIDES: Partial<Record<NomChamp, string>> = {
-  tempsFond: 'Descente comprise.',
+  tempsFond: 'À partir de l’arrivée au fond. La descente s’y ajoute.',
   limitePersonnelle: 'Selon ton niveau et ton entraînement. L’appli t’alerte au-delà.',
   consommation: '20 L/min est une moyenne. Remplace-la par la tienne dès que tu l’as mesurée.',
   gfBas: 'Plus il est bas, plus les paliers commencent profond.',

@@ -37,6 +37,15 @@ export function horaires(etapes: readonly Etape[]): { debut: string; fin: string
   });
 }
 
+/**
+ * Moment de quitter le fond, en minutes entières depuis l'immersion, plutôt trop tôt. Tiré des
+ * étapes et non de la saisie : la descente s'ajoute au temps au fond, et c'était l'inverse dans
+ * les plans enregistrés avec la version 0.1.0.
+ */
+export function finDuFond(etapes: readonly Etape[]): string {
+  return `${Math.floor(etapes[1]!.fin + BRUIT)} min de plongée`;
+}
+
 export function nomEtape({ type, profondeurFin }: Etape): string {
   const profondeur = `${nombre(profondeurFin)} m`;
   if (type === 'descente') return `Descente à ${profondeur}`;

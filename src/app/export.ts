@@ -1,5 +1,5 @@
 import type { PlanEnregistre } from './depot.ts';
-import { dateLisible, detailPalier, horaires, nomEtape, nombre, resumePaliers, titreSecours } from './formatage.ts';
+import { dateLisible, detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from './formatage.ts';
 import { AVERTISSEMENT } from './textes.ts';
 
 /** Le plan complet en texte simple : lisible partout, même sans l'appli. */
@@ -27,18 +27,18 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
     plan.mention,
     '',
     'PLONGÉE',
-    `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min de temps fond, à l’air, en mer`,
+    `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min au fond, à l’air, en mer`,
     'Valable seulement sans autre plongée dans les 12 h qui précèdent.',
     `Bloc de ${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`,
     `Consommation ${nombre(saisie.consommation)} L/min, réserve ${nombre(saisie.reserve)} bar`,
-    `Quitter le fond à ${nombre(saisie.tempsFond)} min ou à ${gaz.pressionQuitterFond} bar, au premier des deux`,
+    `Quitter le fond à ${finDuFond(plan.etapes)} ou à ${gaz.pressionQuitterFond} bar, au premier des deux`,
     `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
     '',
     'ÉTAPES (minutes:secondes)',
     ...etapes,
     '',
     'GAZ',
-    `En fin de temps fond : ${gaz.pressionFinFond} bar`,
+    `En quittant le fond : ${gaz.pressionFinFond} bar`,
     `En surface : ${gaz.pressionSurface} bar`,
     `Pour remonter à deux sur ce bloc : ${gaz.minimumPartage} bar`,
     `Palier en plus possible, réserve intacte : ${gaz.minutesPalierEnPlus} min`,

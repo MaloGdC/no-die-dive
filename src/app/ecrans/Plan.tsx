@@ -1,5 +1,5 @@
 import type { Plan, Saisie } from '../../moteur/index.ts';
-import { detailPalier, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
+import { detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
 import { Profil } from './Profil.tsx';
 
 function Etapes({ plan }: { readonly plan: Plan }) {
@@ -58,7 +58,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
       )}
       <Profil saisie={saisie} plan={plan} />
       <dl className="chiffres">
-        <Ligne nom="Quitter le fond" valeur={`${nombre(saisie.tempsFond)} min`} />
+        <Ligne nom="Quitter le fond à" valeur={finDuFond(plan.etapes)} />
         <Ligne nom="ou dès" valeur={`${gaz.pressionQuitterFond} bar`} />
         <Ligne nom="Remontée (DTR)" valeur={`${plan.dtr} min`} />
         <Ligne nom="Plongée" valeur={`${plan.dureeTotale} min`} />
@@ -81,7 +81,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
         <h2>Gaz</h2>
         <dl className="lignes">
           <Ligne nom="Bloc au départ" valeur={`${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`} />
-          <Ligne nom="En fin de temps fond" valeur={`${gaz.pressionFinFond} bar`} />
+          <Ligne nom="En quittant le fond" valeur={`${gaz.pressionFinFond} bar`} />
           <Ligne nom="Pour remonter à deux sur ce bloc" valeur={`${gaz.minimumPartage} bar`} />
           <Ligne
             nom="En surface"

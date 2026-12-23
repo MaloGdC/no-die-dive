@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { VITESSE_DESCENTE } from '../../src/moteur/constantes.ts';
 import { BORNES, type Saisie, VALEURS_PAR_DEFAUT, verifierSaisie } from '../../src/moteur/saisie.ts';
 import { SAISIE } from '../saisieType.ts';
 
@@ -19,10 +18,6 @@ it('a les valeurs par défaut du cahier des charges', () => {
     vitesseRemontee: 10,
     facteurPartage: 3,
   });
-});
-
-it('laisse toujours le temps de descendre', () => {
-  expect(BORNES.profondeur.max / VITESSE_DESCENTE).toBeLessThanOrEqual(BORNES.tempsFond.min);
 });
 
 describe.each(champs)('%s', (champ) => {

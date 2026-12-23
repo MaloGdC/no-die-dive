@@ -76,7 +76,11 @@ describe('comparaison avec Subsurface', () => {
       (ligne) => [ligne[5], ligne[6]],
     );
     console.log('Écarts à la seconde (moteur - Subsurface, en s) :', bilan);
-    expect(bilan.manquants).toEqual([]);
+    // Seule exception : le moteur s'arrête 4 s à 12 m, un cran plus profond, là où Subsurface
+    // s'arrête 2 s à 9 m, son propre pas de calcul.
+    expect(bilan.manquants).toEqual(['50 m, 5 min, GF 30/85, 10 m/min : 9 m, 2 s']);
+    const [exception] = profils.filter(([p, t, bas, , v]) => p === 50 && t === 5 && bas === 30 && v === 10);
+    expect(calculer(exception!, 1).paliers[0]).toEqual([12, 4]);
     expect(bilan.palierMax).toBeLessThanOrEqual(60);
     expect(bilan.dtrMax).toBeLessThanOrEqual(120);
     // Plus strict que le cahier des charges du côté dangereux : jamais 15 s de moins.
@@ -104,7 +108,7 @@ describe('comparaison avec Subsurface', () => {
     expect(bilan.dtrMin).toBeGreaterThanOrEqual(-120);
   });
 
-  it('à 12 m/min : seul manque un palier de 4 s, dû aux pas de 2 s de Subsurface', () => {
+  it('à 12 m/min : aucun palier manquant, malgré une remontée un peu plus rapide', () => {
     const bilan = comparer(
       profilsA12,
       (ligne) => calculer(ligne, 1),
@@ -112,7 +116,7 @@ describe('comparaison avec Subsurface', () => {
     );
     console.log('Écarts à 12 m/min (s) :', bilan);
     expect(profilsA12.length).toBeGreaterThan(100);
-    expect(bilan.manquants).toEqual(['57 m, 5 min, GF 80/80, 12 m/min : 3 m, 4 s']);
+    expect(bilan.manquants).toEqual([]);
     expect(bilan.palierMin).toBeGreaterThan(-15);
     expect(bilan.palierMax).toBeLessThanOrEqual(60);
     // Jusqu'à 19 s de trajet en moins sur 57 m, à quoi s'ajoutent les écarts habituels.
