@@ -702,6 +702,12 @@ dd {
   .etapes td {
     padding-left: 6px;
   }
+
+  /* « ajoutées par prudence » ne doit pas élargir la colonne. */
+  .etapes .palier strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
 }
 
 main > .mention {

@@ -170,6 +170,11 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       await expect(page.getByText('Ne pas utiliser pour plonger')).toBeInViewport();
     };
+    // Toujours les mêmes exercices d'une fois à l'autre : un échec doit pouvoir se rejouer.
+    await page.addInitScript(() => {
+      let graine = 1;
+      Math.random = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+    });
     await page.goto(site.adresse);
     await controler();
     await saisir(page);
@@ -183,6 +188,14 @@ for (const theme of ['light', 'dark'] as const) {
     await controler();
     for (const repli of await page.locator('summary').all()) await repli.click();
     await expect(page.getByRole('table')).toBeVisible();
+    await controler();
+    // Le libellé de palier le plus long.
+    await page.goto(`${site.adresse}#/saisie`);
+    await page.getByLabel('Profondeur max').fill('25');
+    await page.getByLabel('Temps au fond').fill('20');
+    await page.getByRole('button', { name: 'Calculer le plan' }).click();
+    await page.getByRole('heading', { name: 'Étapes' }).click();
+    await expect(page.getByRole('table')).toContainText('ajoutées par prudence');
     await controler();
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await page.getByRole('link', { name: 'Mes plans' }).click();
