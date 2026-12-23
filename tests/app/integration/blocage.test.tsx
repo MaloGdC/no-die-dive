@@ -26,5 +26,15 @@ it.each([
     expect(screen.queryByText(/Donator/)).toBeNull();
     document.body.innerHTML = '';
   }
+  // Les cours ne dépendent pas du moteur.
+  window.location.hash = '#/reviser';
+  ouvrir();
+  await titre('Réviser');
+  // Mais pas d'exercice à partir d'un plan que le moteur aurait pu fausser.
+  expect(screen.queryByRole('link', { name: /Lire un plan/ })).toBeNull();
+  document.body.innerHTML = '';
+  window.location.hash = '#/reviser/plan';
+  ouvrir();
+  await titre('Réviser');
   expect(depotReel().lister().plans).toHaveLength(1);
 });

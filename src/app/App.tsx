@@ -7,6 +7,7 @@ import {
   nouvellePlongee,
   versSaisie,
 } from './champs.ts';
+import type { Bibliotheque } from './cours/bibliotheque.ts';
 import { type Brouillon, Carnet } from './carnet/Carnet.tsx';
 import type { DepotCarnet } from './carnet/depotCarnet.ts';
 import { type Depot, nouvelId } from './depot.ts';
@@ -14,6 +15,7 @@ import { FondMarin, Surface } from './Ocean.tsx';
 import { Avant } from './ecrans/Avant.tsx';
 import { MesPlans, PlanOuvert } from './ecrans/MesPlans.tsx';
 import { PlanCalcule } from './ecrans/PlanCalcule.tsx';
+import { Reviser } from './ecrans/Reviser.tsx';
 import { Saisie } from './ecrans/Saisie.tsx';
 import type { EtatHorsLigne } from './horsLigne.ts';
 import { aller, lireRoute, useHash } from './route.ts';
@@ -36,11 +38,12 @@ function moteurFiable(): boolean {
 
 interface Props {
   readonly depot: Depot;
+  readonly bibliotheque: Bibliotheque;
   readonly depotCarnet: DepotCarnet;
   readonly horsLigne: Promise<EtatHorsLigne>;
 }
 
-export function App({ depot, depotCarnet, horsLigne }: Props) {
+export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
   const [fiable] = useState(moteurFiable);
   const [reseau, setReseau] = useState<EtatHorsLigne>('en-cours');
   const [reponses, setReponses] = useState<Reponses>({});
@@ -82,6 +85,8 @@ export function App({ depot, depotCarnet, horsLigne }: Props) {
     if (route.ecran === 'carnet') {
       return <Carnet depot={depotCarnet} id={route.id} modifier={route.modifier} brouillon={brouillon} setBrouillon={setBrouillon} />;
     }
+    // De même pour les cours.
+    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} moteurFiable={fiable} chemin={route.chemin} />;
     if (!fiable) {
       return (
         <>
@@ -165,7 +170,7 @@ export function App({ depot, depotCarnet, horsLigne }: Props) {
       <nav aria-label="Écrans">
         <a
           href="#/"
-          aria-current={onglet === 'plans' || onglet === 'carnet' ? undefined : 'page'}
+          aria-current={['plans', 'carnet', 'reviser'].includes(onglet) ? undefined : 'page'}
           onClick={(e) => {
             e.preventDefault();
             // Un nouveau plan repose toujours les deux questions.
@@ -179,6 +184,9 @@ export function App({ depot, depotCarnet, horsLigne }: Props) {
         </a>
         <a href="#/carnet" aria-current={onglet === 'carnet' ? 'page' : undefined}>
           Carnet
+        </a>
+        <a href="#/reviser" aria-current={onglet === 'reviser' ? 'page' : undefined}>
+          Réviser
         </a>
       </nav>
     </>
