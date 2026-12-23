@@ -8,6 +8,7 @@ import {
   versSaisie,
 } from './champs.ts';
 import { type Depot, nouvelId } from './depot.ts';
+import { FondMarin, Surface } from './Ocean.tsx';
 import { Avant } from './ecrans/Avant.tsx';
 import { MesPlans, PlanOuvert } from './ecrans/MesPlans.tsx';
 import { PlanCalcule } from './ecrans/PlanCalcule.tsx';
@@ -145,10 +146,13 @@ export function App({ depot, horsLigne }: Props) {
   return (
     <>
       <header className="avertissement">{AVERTISSEMENT}</header>
+      <Surface />
       <main ref={page}>
         {ecran()}
-        <p className="reseau">{HORS_LIGNE[reseau]}</p>
+        {/* Une fois l'appli prête, le premier écran suffit pour le dire. */}
+        {(reseau !== 'pret' || lireRoute(hash).ecran === 'avant') && <p className="reseau">{HORS_LIGNE[reseau]}</p>}
       </main>
+      <FondMarin />
       <nav aria-label="Écrans">
         <a
           href="#/"

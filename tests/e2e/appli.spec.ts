@@ -30,8 +30,8 @@ async function calculer(page: Page) {
   await page.getByRole('button', { name: 'Calculer le plan' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('42,5 m, 15 min');
   if (PLAN.statut === 'refus') throw new Error('Un plan était attendu');
-  const paliers = page.locator('tr.palier th');
-  await expect(paliers).toHaveText(PLAN.paliers.map((p) => `Palier à ${p.profondeur} m${p.duree} min`));
+  const paliers = page.getByRole('list', { name: 'Paliers' }).getByRole('listitem');
+  await expect(paliers).toContainText(PLAN.paliers.map((p) => `${p.profondeur} m${p.duree} min`));
 }
 
 test('marche sans réseau : réouverture, calcul et plans enregistrés', async ({ page, context, site }) => {
@@ -91,10 +91,13 @@ for (const theme of ['light', 'dark'] as const) {
     await saisir(page);
     await page.getByLabel('Temps fond').fill('90');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
-    await expect(page.getByText('Temps fond : entre une valeur').first()).toBeVisible();
+    await expect(page.getByText('De 5 à 60 min', { exact: true })).toBeVisible();
     await controler();
     await page.getByLabel('Temps fond').fill('15');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
+    await expect(page.getByRole('list', { name: 'Paliers' })).toBeVisible();
+    await controler();
+    for (const repli of await page.locator('summary').all()) await repli.click();
     await expect(page.getByRole('table')).toBeVisible();
     await controler();
     await page.getByRole('button', { name: 'Enregistrer' }).click();

@@ -19,13 +19,12 @@ export function MesPlans({ contenu: { plans, illisibles, accessible } }: { reado
       <ul className="plans">
         {plans.map((enregistre) => {
           const { id, nom, creeLe, saisie, plan } = enregistre;
+          const plongee = `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min`;
           return (
-            <li key={id}>
+            <li key={id} className="carte">
               <a href={`#/plans/${id}`}>
                 <strong>{nom}</strong>
-                <span>
-                  {nombre(saisie.profondeur)} m, {nombre(saisie.tempsFond)} min, DTR {plan.dtr} min
-                </span>
+                {nom !== plongee && <span>{plongee}</span>}
                 <span>{dateLisible(creeLe)}</span>
                 {plan.statut === 'non-realisable' && <span className="manque">Non réalisable</span>}
                 {ancien(enregistre) && <span className="manque">Fait avec une ancienne version</span>}

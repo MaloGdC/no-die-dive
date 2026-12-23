@@ -12,7 +12,7 @@ const AIDES: Partial<Record<NomChamp, string>> = {
   facteurPartage: 'Pour deux plongeurs sur ton bloc, stress compris.',
 };
 
-const REGLAGES = ['reserve', 'gfBas', 'gfHaut', 'vitesseRemontee', 'facteurPartage'] as const;
+const REGLAGES = ['consommation', 'reserve', 'gfBas', 'gfHaut', 'vitesseRemontee', 'facteurPartage'] as const;
 
 interface Props {
   readonly champs: Champs;
@@ -24,7 +24,11 @@ interface Props {
 export function Saisie({ champs, changer, calculer }: Props) {
   const [motifs, setMotifs] = useState<readonly MotifRefus[]>([]);
   const [ouvert, setOuvert] = useState(false);
+  // Demandée la première fois, puis rangée avec les réglages : elle change rarement.
+  const [limiteConnue] = useState(champs.limitePersonnelle !== '');
   const formulaire = useRef<HTMLFormElement>(null);
+
+  const reglages: readonly NomChamp[] = limiteConnue ? ['limitePersonnelle', ...REGLAGES] : REGLAGES;
 
   useEffect(() => {
     formulaire.current!.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
@@ -39,7 +43,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
   function valider(evenement: FormEvent) {
     evenement.preventDefault();
     const refus = calculer();
-    if (refus.some(({ champ }) => REGLAGES.some((nom) => nom === champ))) setOuvert(true);
+    if (refus.some(({ champ }) => reglages.some((nom) => nom === champ))) setOuvert(true);
     setMotifs(refus);
   }
 
@@ -50,9 +54,6 @@ export function Saisie({ champs, changer, calculer }: Props) {
     return (
       <div className="champ" key={nom}>
         <label htmlFor={nom}>{libelle}</label>
-        <span className="bornes" id={`${nom}-bornes`}>
-          {min} à {max} {unite}
-        </span>
         <input
           id={nom}
           type="text"
@@ -60,11 +61,16 @@ export function Saisie({ champs, changer, calculer }: Props) {
           autoComplete="off"
           value={champs[nom]}
           aria-invalid={motif !== undefined}
-          aria-describedby={`${nom}-bornes ${nom}-aide`}
+          aria-describedby={`${nom}-unite ${nom}-aide`}
           onChange={(e) => modifier(nom, e.target.value)}
         />
+        <span className="unite" id={`${nom}-unite`}>
+          {/* « × ta consommation » ne tient pas dans le champ, et son aide l'explique. */}
+          {unite.split(' ')[0]}
+        </span>
         <p id={`${nom}-aide`} className={motif ? 'refus' : 'aide'}>
-          {motif?.message ?? aide}
+          {/* Le champ est déjà nommé juste au-dessus : seules ses bornes comptent. */}
+          {motif?.message.startsWith(libelle) ? `De ${nombre(min)} à ${nombre(max)} ${unite}` : (motif?.message ?? aide)}
         </p>
       </div>
     );
@@ -74,20 +80,20 @@ export function Saisie({ champs, changer, calculer }: Props) {
     <>
       <h1 tabIndex={-1}>La plongée</h1>
       <form ref={formulaire} onSubmit={valider} noValidate>
-        <div className="grille">{CHAMPS_PLONGEE.map(champ)}</div>
-        <h2>Toi</h2>
-        <div className="grille">
-          {champ('limitePersonnelle')}
-          {champ('consommation')}
+        <div className="carte grille">
+          {CHAMPS_PLONGEE.map(champ)}
+          {!limiteConnue && champ('limitePersonnelle')}
         </div>
-        <details open={ouvert} onToggle={(e) => setOuvert(e.currentTarget.open)}>
+        <details className="carte" open={ouvert} onToggle={(e) => setOuvert(e.currentTarget.open)}>
           <summary>
-            <span>Réglages</span>
-            <small>
-              GF {champs.gfBas}/{champs.gfHaut}, réserve {champs.reserve} bar, {champs.vitesseRemontee} m/min
-            </small>
+            <h2>Réglages</h2>
+            <span className="aide">
+              {limiteConnue && `Limite ${champs.limitePersonnelle} m, `}
+              {champs.consommation} L/min, réserve {champs.reserve} bar, GF {champs.gfBas}/{champs.gfHaut},{' '}
+              {champs.vitesseRemontee} m/min
+            </span>
           </summary>
-          <div className="grille">{REGLAGES.map(champ)}</div>
+          <div className="grille">{reglages.map(champ)}</div>
           <button
             type="button"
             onClick={() => {
@@ -95,7 +101,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
               setMotifs([]);
             }}
           >
-            Remettre les valeurs par défaut ({nombre(80)}/{nombre(80)}, 50 bar, 10 m/min, 20 L/min)
+            Remettre les valeurs par défaut
           </button>
         </details>
         <div role="alert">

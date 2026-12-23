@@ -12,7 +12,7 @@ interface QuestionProps {
 
 function Question({ nom, titre, aide, reponses, repondre, refus }: QuestionProps) {
   return (
-    <fieldset>
+    <fieldset className="carte">
       <legend>{titre}</legend>
       <p className="aide">{aide}</p>
       <div className="choix">

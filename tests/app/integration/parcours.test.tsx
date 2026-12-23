@@ -85,10 +85,29 @@ describe('saisie', () => {
   it('retire un refus dès que son champ change', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Temps fond': '4' });
-    expect(page()).toContain(motif({ profondeur: 61 }));
+    expect(page()).toContain('De 10 à 60 m');
+    expect(page()).toContain('De 5 à 60 min');
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
-    expect(page()).not.toContain(motif({ profondeur: 61 }));
+    expect(page()).not.toContain('De 10 à 60 m');
+    expect(page()).toContain('De 5 à 60 min');
+    // Le dernier refus restant est écrit en entier au-dessus du bouton.
     expect(page()).toContain(motif({ tempsFond: 4 }));
+  });
+
+  it('ne demande la limite personnelle qu’une fois, puis la range avec les réglages', async () => {
+    const utilisateur = ouvrir();
+    await calculer(utilisateur);
+    await titre('20 m, 20 min');
+    document.body.innerHTML = '';
+    window.location.hash = '';
+    const ensuite = ouvrir();
+    await allerASaisie(ensuite);
+    const limite = screen.getByLabelText('Limite de profondeur personnelle');
+    expect(limite.closest('details')).not.toBeNull();
+    expect(document.querySelector('summary')!.textContent).toContain('Limite 40 m');
+    await remplir(ensuite, { ...PLONGEE, 'Limite de profondeur personnelle': '5' });
+    await ensuite.click(bouton('Calculer le plan'));
+    expect(document.querySelector('details')!.open).toBe(true);
   });
 
   it('ouvre les réglages quand l’un d’eux est refusé, et sait remettre les défauts', async () => {
@@ -138,24 +157,62 @@ describe('plan', () => {
     expect(lignes).toHaveLength(plan.etapes.length);
     lignes.forEach((ligne, i) => expect(ligne.textContent).toContain(`${plan.etapes[i]!.pressionFin} bar`));
     const paliers = lignes.filter((l) => l.className === 'palier').map((l) => l.querySelector('th')!.textContent);
-    expect(paliers).toEqual(plan.paliers.map((p) => `Palier à ${p.profondeur} m${p.duree} min`));
+    expect(paliers).toEqual(plan.paliers.map((p) => `Palier à ${p.profondeur}\u00a0m${p.duree} min`));
 
     for (const texte of [
-      `ou dès${plan.gaz.pressionQuitterFond} bar`,
-      `Remontée (DTR)${plan.dtr} min`,
-      `Plongée${plan.dureeTotale} min`,
+      `ou ${plan.gaz.pressionQuitterFond} bar`,
+      `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
       `En fin de temps fond${plan.gaz.pressionFinFond} bar`,
       `Pour remonter à deux sur ce bloc${plan.gaz.minimumPartage} bar`,
       `Palier en plus possible, réserve intacte${plan.gaz.minutesPalierEnPlus} min`,
       `En surface${plan.gaz.pressionSurface} bar`,
       'Bühlmann ZHL-16C, GF 80/80',
-      `Version de l’appli${plan.reglages.version}`,
+      `version ${plan.reglages.version}`,
       MENTION_PERMANENTE,
       ...plan.alertes.map((a) => a.message),
       ...plan.secours.map((s) => `DTR ${s.dtr} min, sortie à ${s.pressionSurface} bar.`),
     ]) {
       expect(page()).toContain(texte);
     }
+  });
+
+  it('montre l’essentiel, les alertes et chaque problème sans rien déplier', async () => {
+    const utilisateur = ouvrir();
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Temps fond': '15' });
+    await titre('42 m, 15 min');
+    const plan = planOuEchec({ profondeur: 42, tempsFond: 15 });
+    // Ce qui reste à l'écran quand tout est replié.
+    for (const repli of document.querySelectorAll('details')) {
+      expect(repli.open).toBe(false);
+      for (const enfant of repli.querySelectorAll(':scope > :not(summary)')) enfant.remove();
+    }
+    const paliers = screen.getAllByRole('listitem').filter((li) => li.closest('.paliers'));
+    expect(paliers.map((li) => li.querySelector('span')!.textContent)).toEqual(plan.paliers.map((p) => `${p.duree} min`));
+    for (const texte of [
+      `il manque ${plan.gaz.barsManquants} bar`,
+      `ou ${plan.gaz.pressionQuitterFond} bar`,
+      `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
+      MENTION_PERMANENTE,
+      ...plan.alertes.filter((a) => a.code !== 'secours-gaz').map((a) => a.message),
+      'Pas assez de gaz pour tous les plans de secours.',
+      'Gaz insuffisant pour 3 sur 3',
+      `${plan.gaz.minutesPalierEnPlus} min de palier en plus`,
+      `Bühlmann ZHL-16C, GF 80/80, 10 m/min, version ${plan.reglages.version}`,
+    ]) {
+      expect(page()).toContain(texte);
+    }
+  });
+
+  it('nomme les plans de secours sans assez de gaz quand ce ne sont pas tous', async () => {
+    const saisie = { volumeBloc: 18, pressionDepart: 200 };
+    const plan = planOuEchec(saisie);
+    const sansGaz = plan.alertes.filter((a) => a.code === 'secours-gaz');
+    expect([1, 2]).toContain(sansGaz.length);
+    const utilisateur = ouvrir();
+    await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '18' });
+    await titre('20 m, 20 min');
+    for (const { message } of sansGaz) expect(page()).toContain(message);
+    expect(page()).toContain(`Gaz insuffisant pour ${sansGaz.length} sur 3`);
   });
 
   it('marque un plan non réalisable, avec les bars manquants', async () => {
@@ -281,7 +338,7 @@ describe('mes plans', () => {
     await utilisateur.click(screen.getByRole('link', { name: /Donator/ }));
     await titre(/Donator/);
     expect(page()).toContain('Plan fait avec la version 0.0.1');
-    expect(page()).toContain('Remontée (DTR)99 min');
+    expect(page()).toContain('Remontée (DTR) 99 min');
     expect(depotReel().lister().plans).toEqual([ancien]);
   });
 

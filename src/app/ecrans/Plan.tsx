@@ -1,6 +1,12 @@
-import type { Plan, Saisie } from '../../moteur/index.ts';
+import type { Alerte, Plan, Saisie } from '../../moteur/index.ts';
 import { detailPalier, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
+import { Repli } from '../Repli.tsx';
 import { Profil } from './Profil.tsx';
+
+/** Un nombre et son unité restent sur la même ligne. */
+function insecable(texte: string): string {
+  return texte.replace(/(\d) (?=[a-z])/gi, '$1\u00a0');
+}
 
 function Etapes({ plan }: { readonly plan: Plan }) {
   const temps = horaires(plan.etapes);
@@ -20,7 +26,7 @@ function Etapes({ plan }: { readonly plan: Plan }) {
         {plan.etapes.map((etape, i) => (
           <tr key={etape.debut} className={etape.type}>
             <th scope="row">
-              {nomEtape(etape)}
+              {insecable(nomEtape(etape))}
               {etape.type === 'palier' && <strong>{detailPalier(plan.paliers[palier++]!)}</strong>}
             </th>
             <td>{temps[i]!.debut}</td>
@@ -37,15 +43,53 @@ function Ligne({ nom, valeur }: { readonly nom: string; readonly valeur: string 
   return (
     <div>
       <dt>{nom}</dt>
-      {/* Un nombre et son unité restent sur la même ligne. */}
-      <dd>{valeur.replace(/(\d) (?=[a-z])/gi, '$1\u00a0')}</dd>
+      <dd>{insecable(valeur)}</dd>
     </div>
   );
 }
 
-/** Le plan complet, sur une page, sans rien à déplier : il doit tenir en captures d'écran. */
+/** L'essentiel sous l'eau : à quelle profondeur s'arrêter, combien de temps, et quand. */
+function Paliers({ plan }: { readonly plan: Plan }) {
+  const temps = horaires(plan.etapes);
+  const arrets = plan.etapes.flatMap(({ type }, i) => (type === 'palier' ? [temps[i]!] : []));
+  return (
+    <ul className="paliers" aria-label="Paliers">
+      {plan.paliers.map((palier, i) => (
+        <li key={palier.profondeur}>
+          <strong>{nombre(palier.profondeur)} m</strong>
+          <span>{detailPalier(palier)}</span>
+          <small>
+            de {arrets[i]!.debut} à {arrets[i]!.fin}
+          </small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Toutes les alertes, sans rien à déplier. Celles qui répètent la même phrase sont réunies. */
+function Alertes({ alertes, secours }: { readonly alertes: readonly Alerte[]; readonly secours: Plan['secours'] }) {
+  if (alertes.length === 0) return null;
+  const gaz = alertes.filter(({ code }) => code === 'secours-gaz');
+  const messages = alertes.filter((alerte) => !gaz.includes(alerte)).map(({ message }) => message);
+  if (gaz.length === secours.length) messages.push('Pas assez de gaz pour tous les plans de secours.');
+  else messages.push(...gaz.map(({ message }) => message));
+  return (
+    <section className="carte alertes">
+      <h2>Alertes</h2>
+      <ul>
+        {messages.map((message) => (
+          <li key={message}>{message}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** L'essentiel d'abord. Ce qui se déplie garde toujours son résumé visible. */
 export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly plan: Plan }) {
-  const { gaz, reglages } = plan;
+  const { gaz, reglages, secours } = plan;
+  const sansGaz = secours.filter(({ gazSuffisant }) => !gazSuffisant).length;
   return (
     <>
       {plan.statut === 'realisable' ? (
@@ -57,28 +101,45 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
         </div>
       )}
       <Profil saisie={saisie} plan={plan} />
-      <dl className="chiffres">
-        <Ligne nom="Quitter le fond" valeur={`${nombre(saisie.tempsFond)} min`} />
-        <Ligne nom="ou dès" valeur={`${gaz.pressionQuitterFond} bar`} />
-        <Ligne nom="Remontée (DTR)" valeur={`${plan.dtr} min`} />
-        <Ligne nom="Plongée" valeur={`${plan.dureeTotale} min`} />
-      </dl>
-      <Etapes plan={plan} />
+
+      <section className="carte essentiel">
+        <h2>Quitter le fond</h2>
+        <p className="consigne">
+          <strong>{nombre(saisie.tempsFond)} min</strong> ou <strong>{gaz.pressionQuitterFond} bar</strong>
+          <small>au premier des deux</small>
+        </p>
+        <h2>Paliers</h2>
+        <Paliers plan={plan} />
+        <p className="durees">
+          Remontée (DTR) <strong>{plan.dtr} min</strong>, plongée <strong>{plan.dureeTotale} min</strong>
+        </p>
+      </section>
+
+      <Alertes alertes={plan.alertes} secours={secours} />
       <p className="mention">{plan.mention}</p>
 
-      {plan.alertes.length > 0 && (
-        <section className="alertes">
-          <h2>Alertes</h2>
-          <ul>
-            {plan.alertes.map(({ message }) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Repli
+        titre="Plans de secours"
+        resume={sansGaz === 0 ? 'Gaz suffisant pour tous' : `Gaz insuffisant pour ${sansGaz} sur ${secours.length}`}
+        alerte={sansGaz > 0}
+      >
+        <p className="aide">Avec 50 % de consommation en plus.</p>
+        <ul className="secours">
+          {secours.map((variante) => (
+            <li key={variante.nom}>
+              <h3>{insecable(titreSecours(variante))}</h3>
+              {variante.depassementAccidentel && <p className="manque">Dépassement accidentel</p>}
+              <p>{insecable(resumePaliers(variante.paliers))}</p>
+              <p>
+                DTR {variante.dtr} min, sortie à {variante.pressionSurface} bar.{' '}
+                {variante.gazSuffisant ? 'Gaz suffisant.' : <strong className="manque">Gaz insuffisant.</strong>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </Repli>
 
-      <section>
-        <h2>Gaz</h2>
+      <Repli titre="Gaz" resume={`${gaz.pressionSurface} bar en surface, ${gaz.minutesPalierEnPlus} min de palier en plus`}>
         <dl className="lignes">
           <Ligne nom="Bloc au départ" valeur={`${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`} />
           <Ligne nom="En fin de temps fond" valeur={`${gaz.pressionFinFond} bar`} />
@@ -89,34 +150,21 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
           />
           <Ligne nom="Palier en plus possible, réserve intacte" valeur={`${gaz.minutesPalierEnPlus} min`} />
         </dl>
-      </section>
+      </Repli>
 
-      <section>
-        <h2>Plans de secours</h2>
-        <p className="aide">Avec 50 % de consommation en plus.</p>
-        <ul className="secours">
-          {plan.secours.map((secours) => (
-            <li key={secours.nom}>
-              <h3>{titreSecours(secours)}</h3>
-              {secours.depassementAccidentel && <p className="manque">Dépassement accidentel</p>}
-              <p>{resumePaliers(secours.paliers)}</p>
-              <p>
-                DTR {secours.dtr} min, sortie à {secours.pressionSurface} bar.{' '}
-                {secours.gazSuffisant ? 'Gaz suffisant.' : <strong className="manque">Gaz insuffisant.</strong>}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Repli titre="Étapes" resume="Horaires et pression du bloc">
+        <Etapes plan={plan} />
+      </Repli>
 
-      <section>
-        <h2>Calculé avec</h2>
+      <Repli
+        titre="Calculé avec"
+        resume={
+          `${reglages.algorithme}, GF ${nombre(reglages.gfBas)}/${nombre(reglages.gfHaut)}, ` +
+          `${nombre(reglages.vitesseRemontee)} m/min, version ${reglages.version}`
+        }
+      >
         <dl className="lignes">
           <Ligne nom="Conditions" valeur="Air, en mer, aucune plongée dans les 12 h avant" />
-          <Ligne
-            nom="Algorithme"
-            valeur={`${reglages.algorithme}, GF ${nombre(reglages.gfBas)}/${nombre(reglages.gfHaut)}`}
-          />
           <Ligne nom="Descente" valeur={`${nombre(reglages.vitesseDescente)} m/min`} />
           <Ligne
             nom="Remontée"
@@ -127,9 +175,8 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
             valeur={`${nombre(saisie.consommation)} L/min, ${nombre(saisie.consommation * saisie.facteurPartage)} L/min à deux`}
           />
           <Ligne nom="Limite personnelle" valeur={`${nombre(saisie.limitePersonnelle)} m`} />
-          <Ligne nom="Version de l’appli" valeur={reglages.version} />
         </dl>
-      </section>
+      </Repli>
     </>
   );
 }

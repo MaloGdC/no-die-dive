@@ -12,7 +12,6 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
   const y = (metres: number) => HAUT + (metres / saisie.profondeur) * (HAUTEUR - HAUT - BAS);
   const points = plan.etapes.map((e) => `L${x(e.fin)} ${y(e.profondeurFin)}`).join('');
   const trace = `M${x(0)} ${y(0)}${points}`;
-  const dureePaliers = plan.paliers.reduce((somme, { duree }) => somme + duree, 0);
 
   return (
     <svg
@@ -22,7 +21,7 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
       aria-label={`Profil : ${nombre(saisie.profondeur)} m pendant ${nombre(saisie.tempsFond)} min, paliers ${resumePaliers(plan.paliers)}`}
     >
       <path className="eau" d={`${trace}Z`} />
-      <path className="surface" d={`M0 ${y(0)}H${LARGEUR}`} />
+      <path className="niveau" d={`M0 ${y(0)}H${LARGEUR}`} />
       <path className="trace" d={trace} />
       {plan.etapes
         .filter(({ type }) => type === 'palier')
@@ -31,9 +30,6 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
         ))}
       <text x={x(plan.etapes[0]!.fin)} y={HAUTEUR - 6}>
         {nombre(saisie.profondeur)} m, {nombre(saisie.tempsFond)} min
-      </text>
-      <text x={LARGEUR - 4} y={HAUTEUR - 6} textAnchor="end">
-        paliers {dureePaliers} min
       </text>
     </svg>
   );
