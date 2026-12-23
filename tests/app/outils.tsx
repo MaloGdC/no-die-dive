@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { App } from '../../src/app/App.tsx';
+import { creerDepotCarnet } from '../../src/app/carnet/depotCarnet.ts';
 import { type PlanEnregistre, creerDepot } from '../../src/app/depot.ts';
 import type { EtatHorsLigne } from '../../src/app/horsLigne.ts';
 import type { Saisie } from '../../src/moteur/index.ts';
@@ -22,9 +23,14 @@ export function preparer(): void {
 }
 
 export const depotReel = () => creerDepot(() => window.localStorage);
+export const carnetReel = () => creerDepotCarnet(() => window.localStorage);
 
-export function ouvrir(depot = depotReel(), horsLigne: Promise<EtatHorsLigne> = Promise.resolve('pret')) {
-  render(<App depot={depot} horsLigne={horsLigne} />);
+export function ouvrir(
+  depot = depotReel(),
+  horsLigne: Promise<EtatHorsLigne> = Promise.resolve('pret'),
+  depotCarnet = carnetReel(),
+) {
+  render(<App depot={depot} depotCarnet={depotCarnet} horsLigne={horsLigne} />);
   return userEvent.setup();
 }
 
