@@ -92,6 +92,8 @@ async function connecter(page: Page) {
   await page.getByLabel('Répo des cours').fill(ACCES.repo);
   await page.getByLabel('Clé GitHub').fill(ACCES.cle);
   await page.getByRole('button', { name: 'Télécharger les cours' }).click();
+  await expect(page.getByRole('button', { name: 'Téléchargement…' })).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveText('');
   await expect(page.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
 }
 
@@ -119,6 +121,20 @@ test('télécharge les cours privés, puis les relit sans réseau', async ({ pag
   await rouverte.getByText(QCM.questions[0]!.choix[0]!.texte, { exact: true }).click();
   await rouverte.getByRole('button', { name: 'Valider' }).click();
   await expect(rouverte.getByRole('status')).toContainText('Juste');
+});
+
+test.describe('sans service worker', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('garde les cours privés d’une visite à l’autre', async ({ page, site }) => {
+    await imiterGithub(page);
+    await page.goto(site.adresse);
+    await connecter(page);
+    await page.unrouteAll();
+    await page.route('https://api.github.com/**', (route) => route.abort());
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Tu gardes les cours');
+    await expect(page.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
+  });
 });
 
 test('peut s’ajouter à l’écran d’accueil', async ({ page, request, site }) => {
