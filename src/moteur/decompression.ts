@@ -18,7 +18,7 @@ export interface Gradients {
 export interface Profil {
   /** Mètres. */
   readonly profondeur: number;
-  /** Minutes, descente comprise. */
+  /** Minutes, à partir de l'arrivée au fond : la descente s'y ajoute. */
   readonly tempsFond: number;
   readonly gradients: Gradients;
   /** Mètres par minute, jusqu'au premier palier. */
@@ -58,7 +58,7 @@ export interface OptionsCalcul {
 }
 
 /** Pas du contrôle de désaturation pendant un déplacement (min). */
-const PAS_CONTROLE = 1 / 60;
+const PAS_CONTROLE = 2 / 60;
 /** Tolérance d'arrondi numérique (bar), sans effet mesurable sur un plan. */
 const EPSILON = 1e-9;
 /** Le GF bas s'applique au moins à partir de 1 bar au-dessus de la surface (environ 10 m). */
@@ -120,7 +120,7 @@ function monter(
 ): Etat | null {
   const duree = (debut - fin) / vitesse;
   // Raccourci : si l'arrivée dépasse déjà la limite du GF haut, la plus permissive, inutile de
-  // contrôler le trajet seconde par seconde.
+  // contrôler le trajet pas à pas.
   const arrivee = exposer(etat.tensions, debut, fin, duree);
   const p = pressionAmbiante(fin);
   if (COMPARTIMENTS.some((c, i) => arrivee[i]! > tensionMax(c, p, gradients.haut) + EPSILON)) return null;
@@ -130,9 +130,12 @@ function monter(
   for (let i = 0; i < pas; i++) {
     const de = debut + ((fin - debut) * i) / pas;
     const a = debut + ((fin - debut) * (i + 1)) / pas;
+    const avant = courant.tensions;
     courant = avancer(courant, de, a, duree / pas);
     courant = { ...courant, ancre: Math.max(courant.ancre, plafond(courant.tensions, gradients.bas)) };
-    if (!toleree(courant, a, gradients)) return null;
+    // Du côté prudent : l'azote éliminé pendant le pas lui-même ne compte pas encore.
+    const tensions = courant.tensions.map((tension, c) => Math.max(tension, avant[c]!));
+    if (!toleree({ ...courant, tensions }, a, gradients)) return null;
   }
   return { ...courant, ancre: etat.ancre };
 }
@@ -143,10 +146,9 @@ function quitterLeFond(tensions: Tensions, { bas }: Gradients): Etat {
 }
 
 function etatEnFinDeFond({ profondeur, tempsFond, gradients }: Profil, tissus: Tensions): Etat {
-  const descente = profondeur / VITESSE_DESCENTE;
-  if (!(tempsFond >= descente)) throw new RangeError('Temps fond plus court que la descente');
-  const enBas = exposer(tissus, 0, profondeur, descente);
-  return quitterLeFond(exposer(enBas, profondeur, profondeur, tempsFond - descente), gradients);
+  if (!(tempsFond > 0)) throw new RangeError('Temps au fond nul ou invalide');
+  const enBas = exposer(tissus, 0, profondeur, profondeur / VITESSE_DESCENTE);
+  return quitterLeFond(exposer(enBas, profondeur, profondeur, tempsFond), gradients);
 }
 
 /** Note les segments de la plongée au fil de la remontée. */
@@ -167,9 +169,8 @@ class Journal {
 
 function commencer({ profondeur, tempsFond }: Profil): Journal {
   const journal = new Journal();
-  const descente = profondeur / VITESSE_DESCENTE;
-  journal.ajouter('descente', 0, profondeur, descente);
-  journal.ajouter('fond', profondeur, profondeur, tempsFond - descente);
+  journal.ajouter('descente', 0, profondeur, profondeur / VITESSE_DESCENTE);
+  journal.ajouter('fond', profondeur, profondeur, tempsFond);
   return journal;
 }
 
@@ -235,6 +236,7 @@ export function calculerRemontee(profil: Profil, options: OptionsCalcul = {}): R
         });
 
   const journal = commencer(profil);
+  const finDuFond = journal.temps;
   let profondeur = profil.profondeur;
   let vitesse = profil.vitesseRemontee;
   for (const palier of paliers) {
@@ -245,7 +247,7 @@ export function calculerRemontee(profil: Profil, options: OptionsCalcul = {}): R
   }
   journal.ajouter('remontee', profondeur, 0, profondeur / vitesse);
 
-  const dtr = journal.temps - profil.tempsFond;
+  const dtr = journal.temps - finDuFond;
   // Contrôle indépendant de la recherche des paliers. Aucune entrée connue ne le fait échouer.
   /* v8 ignore next -- @preserve */
   if (!respecteLesLimites(journal.segments, profil.gradients, options.tissus)) {
@@ -285,9 +287,9 @@ export function tissusApres(segments: readonly Segment[], tissus: Tensions = tis
   );
 }
 
-/** Temps fond maximal sans palier obligatoire, en minutes entières et plafonné à `max`. */
+/** Temps au fond maximal sans palier obligatoire, en minutes entières et plafonné à `max`. */
 export function limiteSansPalier(profil: Omit<Profil, 'tempsFond'>, max = 400): number {
-  let limite = Math.ceil(profil.profondeur / VITESSE_DESCENTE);
+  let limite = 0;
   while (limite < max && paliersObligatoires({ ...profil, tempsFond: limite + 1 }).length === 0) {
     limite++;
   }

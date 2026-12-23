@@ -41,16 +41,16 @@ function reference(
 
 /** Résultats du moteur validé contre Subsurface (voir docs/verification.md). */
 export const PROFILS_DE_REFERENCE: readonly ProfilDeReference[] = [
-  reference([12, 60, 80, 80, 24], [[5, 3]], 272, 100),
-  reference([20, 40, 80, 80, 15], [[3, 4]], 372, 44),
-  reference([20, 50, 80, 80, 24], [[3, 11]], 792, 76),
-  reference([25, 30, 40, 80, 15], [[6, 2], [3, 4]], 534, 58),
-  reference([30, 20, 80, 80, 15], [[3, 4]], 432, 95),
-  reference([35, 20, 30, 85, 15], [[12, 1], [9, 1], [6, 2], [3, 4]], 738, 68),
-  reference([40, 15, 80, 80, 15], [[6, 1], [3, 6]], 684, 92),
-  reference([45, 10, 20, 70, 18], [[15, 1], [9, 2], [6, 1], [3, 3]], 750, 130),
-  reference([50, 10, 85, 85, 18], [[6, 1], [3, 4]], 624, 130),
-  reference([60, 10, 80, 80, 24], [[9, 1], [6, 3], [3, 8]], 1116, 131),
+  reference([12, 60, 80, 80, 24], [[5, 3]], 272, 99),
+  reference([20, 40, 80, 80, 15], [[3, 4]], 372, 40),
+  reference([20, 50, 80, 80, 24], [[3, 12]], 852, 72),
+  reference([25, 30, 40, 80, 15], [[6, 2], [3, 6]], 654, 49),
+  reference([30, 20, 80, 80, 15], [[3, 6]], 552, 83),
+  reference([35, 20, 30, 85, 15], [[12, 1], [9, 2], [6, 3], [3, 5]], 918, 52),
+  reference([40, 15, 80, 80, 15], [[6, 3], [3, 7]], 864, 72),
+  reference([45, 10, 20, 70, 18], [[18, 1], [12, 2], [9, 1], [6, 3], [3, 6]], 1122, 104),
+  reference([50, 10, 85, 85, 18], [[6, 3], [3, 6]], 864, 106),
+  reference([60, 8, 80, 80, 30], [[9, 2], [6, 4], [3, 9]], 1296, 141),
 ];
 
 /**
@@ -65,7 +65,7 @@ export function autotest(profils: readonly ProfilDeReference[] = PROFILS_DE_REFE
     const obtenus = plan.paliers.map(({ profondeur, duree }) => [profondeur, duree]);
     const conforme =
       JSON.stringify(obtenus) === JSON.stringify(paliers) &&
-      Math.round((plan.etapes.at(-1)!.fin - saisie.tempsFond) * 60) === dtr &&
+      Math.round((plan.etapes.at(-1)!.fin - plan.etapes[1]!.fin) * 60) === dtr &&
       plan.gaz.pressionSurface === pressionSurface;
     return conforme ? [] : [`${nom} : résultat différent de la référence`];
   });

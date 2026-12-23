@@ -1,5 +1,5 @@
 import type { Alerte, Plan, Saisie } from '../../moteur/index.ts';
-import { detailPalier, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
+import { detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
 import { Repli } from '../Repli.tsx';
 import { Profil } from './Profil.tsx';
 
@@ -101,11 +101,10 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
         </div>
       )}
       <Profil saisie={saisie} plan={plan} />
-
       <section className="carte essentiel">
-        <h2>Quitter le fond</h2>
+        <h2>Quitter le fond, depuis l’immersion</h2>
         <p className="consigne">
-          <strong>{nombre(saisie.tempsFond)} min</strong> ou <strong>{gaz.pressionQuitterFond} bar</strong>
+          <strong>{finDuFond(plan.etapes)}</strong> ou <strong>{gaz.pressionQuitterFond} bar</strong>
           <small>au premier des deux</small>
         </p>
         <h2>Paliers</h2>
@@ -142,7 +141,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
       <Repli titre="Gaz" resume={`${gaz.pressionSurface} bar en surface, ${gaz.minutesPalierEnPlus} min de palier en plus`}>
         <dl className="lignes">
           <Ligne nom="Bloc au départ" valeur={`${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`} />
-          <Ligne nom="En fin de temps fond" valeur={`${gaz.pressionFinFond} bar`} />
+          <Ligne nom="En quittant le fond" valeur={`${gaz.pressionFinFond} bar`} />
           <Ligne nom="Pour remonter à deux sur ce bloc" valeur={`${gaz.minimumPartage} bar`} />
           <Ligne
             nom="En surface"

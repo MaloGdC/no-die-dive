@@ -1,5 +1,5 @@
 /** Version de l'appli, inscrite sur chaque plan. Identique à celle de package.json (testé). */
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 /** Pression atmosphérique au niveau de la mer (bar). */
 export const PRESSION_SURFACE = 1.01325;

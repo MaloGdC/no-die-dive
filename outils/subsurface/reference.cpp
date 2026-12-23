@@ -4,7 +4,8 @@
 // Subsurface (GPL) : il reste un outil de vérification, jamais inclus dans l'appli.
 //
 // Entrée : une ligne par profil « profondeur(m) tempsFond(min) gfBas gfHaut vitesse(m/min) pas(s) ».
-// Un temps fond de 0 demande la limite sans palier, en minutes entières.
+// Le temps au fond commence à l'arrivée au fond : la descente s'y ajoute.
+// Un temps de 0 demande la limite sans palier, en minutes entières.
 // Sortie : une ligne JSON par profil, dans le même ordre.
 #include "core/deco.h"
 #include "core/dive.h"
@@ -56,7 +57,7 @@ static resultat une_passe(int prof_m, int fond_min, int gf_bas, int gf_haut, int
 	int descente = prof_m * DESCENTE_S_PAR_M;
 	depth_t prof { .mm = prof_m * 1000 };
 	plan_add_segment(p, descente, prof, 0, 0, true, OC);
-	plan_add_segment(p, fond_min * 60 - descente, prof, 0, 0, true, OC);
+	plan_add_segment(p, fond_min * 60, prof, 0, 0, true, OC);
 
 	struct deco_state etat;
 	deco_state_cache cache;
@@ -66,7 +67,7 @@ static resultat une_passe(int prof_m, int fond_min, int gf_bas, int gf_haut, int
 	for (auto &s: table)
 		if (s.time > 0)
 			r.paliers.push_back(s);
-	r.dtr_s = p.dp.back().time - fond_min * 60;
+	r.dtr_s = p.dp.back().time - descente - fond_min * 60;
 	return r;
 }
 
@@ -93,7 +94,7 @@ int main()
 	while (scanf("%d %d %d %d %d %d", &prof, &fond, &bas, &haut, &vitesse, &pas) == 6) {
 		vitesse_mm_s = (vitesse * 1000 + 59) / 60;
 		if (fond == 0) {
-			int t = (prof * DESCENTE_S_PAR_M + 59) / 60;
+			int t = 0;
 			while (t < 400 && calcule(prof, t + 1, bas, haut, pas).paliers.empty())
 				t++;
 			printf("{\"limite\":%d}\n", t);

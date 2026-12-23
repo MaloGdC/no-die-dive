@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dateLisible,
   detailPalier,
+  finDuFond,
   horaires,
   lireNombre,
   nomEtape,
@@ -65,6 +66,18 @@ describe('horaires', () => {
     );
     expect(durees.length).toBeGreaterThan(1);
     expect(durees).toEqual(paliers.map((p) => p.duree));
+  });
+});
+
+describe('finDuFond', () => {
+  it('ajoute la descente au temps au fond', () => {
+    // 40 m à 20 m/min, puis 15 min au fond.
+    expect(finDuFond(planOuEchec({ profondeur: 40, tempsFond: 15 }).etapes)).toBe('17 min');
+  });
+
+  it('arrondit plutôt trop tôt, sans perdre une minute pour un bruit de calcul', () => {
+    expect(finDuFond([etape('descente', 1.65), etape('fond', 21.65)])).toBe('21 min');
+    expect(finDuFond([etape('descente', 2), etape('fond', 22 - 1e-12)])).toBe('22 min');
   });
 });
 
