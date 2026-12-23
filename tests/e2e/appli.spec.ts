@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, test as base, expect } from '@playwright/test';
 import { planifier } from '../../src/moteur/index.ts';
@@ -97,7 +100,10 @@ async function connecter(page: Page) {
   await expect(page.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
 }
 
-test('télécharge les cours privés, puis les relit sans réseau', async ({ page, context, site }) => {
+test('télécharge les cours privés, puis les relit sans réseau', async ({ page, context, site, browserName }) => {
+  // Dans WebKit, Playwright n'intercepte rien dès qu'un service worker est actif : la demande part au
+  // vrai GitHub, qui refuse la fausse clé. Le test suivant couvre ce navigateur, sans service worker.
+  test.skip(browserName === 'webkit', 'GitHub ne peut pas y être imité');
   const problemes: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') problemes.push(m.text());
@@ -123,18 +129,26 @@ test('télécharge les cours privés, puis les relit sans réseau', async ({ pag
   await expect(rouverte.getByRole('status')).toContainText('Juste');
 });
 
-test.describe('sans service worker', () => {
-  test.use({ serviceWorkers: 'block' });
-  test('garde les cours privés d’une visite à l’autre', async ({ page, site }) => {
-    await imiterGithub(page);
-    await page.goto(site.adresse);
-    await connecter(page);
-    await page.unrouteAll();
-    await page.route('https://api.github.com/**', (route) => route.abort());
-    await page.reload();
-    await expect(page.getByRole('alert')).toContainText('Tu gardes les cours');
-    await expect(page.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
-  });
+test('garde les cours privés après fermeture du navigateur', async ({ playwright, browserName, launchOptions, site }) => {
+  // Un vrai profil sur disque, comme sur le téléphone : le stockage d'un onglet privé s'efface.
+  const profil = await mkdtemp(join(tmpdir(), 'no-die-dive-'));
+  const ouvrir = () =>
+    playwright[browserName].launchPersistentContext(profil, { ...launchOptions, serviceWorkers: 'block' });
+  const premier = await ouvrir();
+  const page = await premier.newPage();
+  await imiterGithub(page);
+  await page.goto(site.adresse);
+  await connecter(page);
+  await premier.close();
+
+  const second = await ouvrir();
+  const rouverte = await second.newPage();
+  await rouverte.route('https://api.github.com/**', (route) => route.abort());
+  await rouverte.goto(`${site.adresse}#/reviser`);
+  await expect(rouverte.getByRole('alert')).toContainText('Tu gardes les cours');
+  await expect(rouverte.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
+  await second.close();
+  await rm(profil, { recursive: true });
 });
 
 test('peut s’ajouter à l’écran d’accueil', async ({ page, request, site }) => {
