@@ -96,6 +96,11 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByLabel('Temps au fond').fill('15');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByRole('table')).toBeVisible();
+    // Un chiffre trop long recouvrirait son voisin sans élargir la page.
+    const debordent = await page
+      .locator('.chiffres dd')
+      .evaluateAll((valeurs) => valeurs.filter((v) => v.scrollWidth > v.clientWidth).map((v) => v.textContent));
+    expect(debordent).toEqual([]);
     await controler();
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await page.getByRole('link', { name: 'Mes plans' }).click();

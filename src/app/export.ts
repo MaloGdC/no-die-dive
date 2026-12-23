@@ -31,7 +31,7 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
     'Valable seulement sans autre plongée dans les 12 h qui précèdent.',
     `Bloc de ${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`,
     `Consommation ${nombre(saisie.consommation)} L/min, réserve ${nombre(saisie.reserve)} bar`,
-    `Quitter le fond à ${finDuFond(plan.etapes)} ou à ${gaz.pressionQuitterFond} bar, au premier des deux`,
+    `Quitter le fond à ${finDuFond(plan.etapes)} de plongée ou à ${gaz.pressionQuitterFond} bar, au premier des deux`,
     `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
     '',
     'ÉTAPES (minutes:secondes)',

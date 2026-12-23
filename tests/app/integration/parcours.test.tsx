@@ -142,7 +142,7 @@ describe('plan', () => {
 
     for (const texte of [
       // 42,5 m à 20 m/min, soit 2 min 7 s de descente, puis 15 min au fond.
-      'Quitter le fond à17 min de plongée',
+      'Quitter le fond, depuis l’immersion17 min',
       `ou dès${plan.gaz.pressionQuitterFond} bar`,
       `Remontée (DTR)${plan.dtr} min`,
       `Plongée${plan.dureeTotale} min`,

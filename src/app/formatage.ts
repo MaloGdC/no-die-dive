@@ -43,7 +43,7 @@ export function horaires(etapes: readonly Etape[]): { debut: string; fin: string
  * les plans enregistrés avec la version 0.1.0.
  */
 export function finDuFond(etapes: readonly Etape[]): string {
-  return `${Math.floor(etapes[1]!.fin + BRUIT)} min de plongée`;
+  return `${Math.floor(etapes[1]!.fin + BRUIT)} min`;
 }
 
 export function nomEtape({ type, profondeurFin }: Etape): string {

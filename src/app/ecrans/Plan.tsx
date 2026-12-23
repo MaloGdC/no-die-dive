@@ -58,7 +58,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
       )}
       <Profil saisie={saisie} plan={plan} />
       <dl className="chiffres">
-        <Ligne nom="Quitter le fond à" valeur={finDuFond(plan.etapes)} />
+        <Ligne nom="Quitter le fond, depuis l’immersion" valeur={finDuFond(plan.etapes)} />
         <Ligne nom="ou dès" valeur={`${gaz.pressionQuitterFond} bar`} />
         <Ligne nom="Remontée (DTR)" valeur={`${plan.dtr} min`} />
         <Ligne nom="Plongée" valeur={`${plan.dureeTotale} min`} />
