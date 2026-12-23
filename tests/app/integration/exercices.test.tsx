@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { Exercices } from '../../../src/app/ecrans/Exercices.tsx';
 import type { Exercice } from '../../../src/app/exercices/exercice.ts';
+import { planOuEchec } from '../../saisieType.ts';
 import { bouton, ouvrir, preparer, titre } from '../outils.tsx';
 
 preparer();
@@ -52,7 +53,9 @@ it('ne garde qu’une réponse quand une seule est possible', async () => {
     { texte: 'Oui', juste: true },
     { texte: 'Non', juste: false },
   ];
-  const utilisateur = montrer(() => ({ type: 'choix', enonce: 'Alors ?', choix, correction: ['Parce que'] }));
+  const plan = planOuEchec();
+  const utilisateur = montrer(() => ({ type: 'choix', enonce: 'Alors ?', plan, choix, correction: ['Parce que'] }));
+  expect(screen.getByRole('table')).toBeTruthy();
   await utilisateur.click(screen.getByLabelText('Non'));
   await utilisateur.click(screen.getByLabelText('Oui'));
   expect(screen.getByLabelText('Non')).toHaveProperty('checked', false);
