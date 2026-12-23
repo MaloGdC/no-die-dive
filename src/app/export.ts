@@ -73,9 +73,12 @@ function nomDeFichier(nom: string): string {
   return `plan-${propre}.txt`;
 }
 
+export function exporter(enregistre: PlanEnregistre): Promise<boolean> {
+  return envoyer(new File([texteDuPlan(enregistre)], nomDeFichier(enregistre.nom), { type: 'text/plain' }));
+}
+
 /** Feuille de partage de l'iPhone si elle existe, sinon téléchargement. Rend faux en cas d'échec. */
-export async function exporter(enregistre: PlanEnregistre): Promise<boolean> {
-  const fichier = new File([texteDuPlan(enregistre)], nomDeFichier(enregistre.nom), { type: 'text/plain' });
+export async function envoyer(fichier: File): Promise<boolean> {
   if (navigator.canShare?.({ files: [fichier] })) {
     try {
       await navigator.share({ files: [fichier] });
