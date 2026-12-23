@@ -2,9 +2,12 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { App } from '../../src/app/App.tsx';
+import { type Bibliotheque, creerBibliotheque } from '../../src/app/cours/bibliotheque.ts';
+import { creerDepotCarnet } from '../../src/app/carnet/depotCarnet.ts';
 import { type PlanEnregistre, creerDepot } from '../../src/app/depot.ts';
 import type { EtatHorsLigne } from '../../src/app/horsLigne.ts';
 import type { Saisie } from '../../src/moteur/index.ts';
+import { fauxCaches } from './fauxGithub.ts';
 import { SAISIE, planOuEchec } from '../saisieType.ts';
 
 /** Repart d'un téléphone vierge avant chaque test. */
@@ -22,9 +25,15 @@ export function preparer(): void {
 }
 
 export const depotReel = () => creerDepot(() => window.localStorage);
+export const carnetReel = () => creerDepotCarnet(() => window.localStorage);
 
-export function ouvrir(depot = depotReel(), horsLigne: Promise<EtatHorsLigne> = Promise.resolve('pret')) {
-  render(<App depot={depot} horsLigne={horsLigne} />);
+export function ouvrir(
+  depot = depotReel(),
+  horsLigne: Promise<EtatHorsLigne> = Promise.resolve('pret'),
+  depotCarnet = carnetReel(),
+  bibliotheque: Bibliotheque = creerBibliotheque(() => window.localStorage, fauxCaches()),
+) {
+  render(<App depot={depot} depotCarnet={depotCarnet} bibliotheque={bibliotheque} horsLigne={horsLigne} />);
   return userEvent.setup();
 }
 

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
   schedule:
     # Chaque lundi : une faille peut être publiée sans que le code change.
@@ -71,8 +71,8 @@ jobs:
           node-version: 22
       - name: Dépendances, liste complète (informative)
         run: npm audit || true
-      - name: Dépendances, bloquant si critique
-        run: npm audit --audit-level=critical
+      - name: Dépendances, bloquant si élevée ou critique
+        run: npm audit --audit-level=high
       - name: Code et workflows, bloquant si erreur de sécurité
         if: always()
         run: |

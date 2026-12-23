@@ -148,16 +148,22 @@ nav {
   position: sticky;
   bottom: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--eau-bas);
 }
 
 nav a {
-  padding: 14px 8px;
+  display: grid;
+  align-content: center;
+  min-height: 54px;
+  padding: 8px 4px;
   border-top: 3px solid transparent;
   color: var(--discret-eau);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
 }
@@ -407,7 +413,11 @@ legend {
   background: var(--carte);
 }
 
-input[type='text'] {
+input[type='text'],
+input[type='password'],
+input[type='date'],
+input[type='time'],
+textarea {
   width: 100%;
   height: 50px;
   margin-top: 4px;
@@ -418,6 +428,25 @@ input[type='text'] {
   color: var(--encre);
   font: inherit;
   font-size: 22px;
+}
+
+/* Sans cela, Safari sur iPhone donne à ces champs sa propre taille, qui déborde. */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 17px;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+textarea {
+  height: auto;
+  padding: 10px 12px;
+  font-size: 17px;
+  resize: vertical;
 }
 
 input[aria-invalid='true'] {
@@ -673,6 +702,12 @@ dd {
   .etapes td {
     padding-left: 6px;
   }
+
+  /* « ajoutées par prudence » ne doit pas élargir la colonne. */
+  .etapes .palier strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
 }
 
 main > .mention {
@@ -754,4 +789,155 @@ main > .mention {
 
 .plans span:not(.manque) {
   color: var(--discret);
+}
+
+/* Réviser */
+
+.matiere h2 {
+  margin: 20px 0 10px;
+  color: var(--sur-eau);
+}
+
+.cours > * {
+  margin: 0 0 12px;
+}
+
+.cours > :last-child {
+  margin-bottom: 0;
+}
+
+.cours h2:not(:first-child),
+.cours h3:not(:first-child) {
+  margin-top: 22px;
+}
+
+.cours ul,
+.cours ol {
+  padding-left: 22px;
+}
+
+.cours li + li {
+  margin-top: 6px;
+}
+
+.cours,
+.reponses,
+legend {
+  overflow-wrap: break-word;
+}
+
+.carte img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.cours table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cours th,
+.cours td {
+  padding: 7px 8px 7px 0;
+  border-top: 1px solid var(--filet);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cours thead th {
+  border: 0;
+  color: var(--discret);
+  font-size: 15px;
+}
+
+.cours blockquote {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--fond-palier);
+}
+
+.qcm legend ~ * {
+  clear: both;
+}
+
+.qcm legend + * {
+  padding-top: 10px;
+}
+
+.reponses {
+  grid-template-columns: 1fr;
+}
+
+.reponses span {
+  font-size: 17px;
+  text-align: left;
+}
+
+.reponses small {
+  display: block;
+  font-size: 15px;
+}
+
+.reponses .bonne span {
+  outline: 3px solid var(--palier);
+  outline-offset: 1px;
+}
+
+.reponses input:disabled + span {
+  cursor: default;
+}
+
+.acces label {
+  font-weight: 600;
+}
+
+.acces input {
+  font-size: 17px;
+}
+
+.acces input + label {
+  display: block;
+  margin-top: 16px;
+}
+
+.actions .refus {
+  color: var(--danger);
+}
+
+/* Carnet */
+
+.champ.large {
+  grid-column: 1 / -1;
+}
+
+/* Pas d'unité à droite de ces champs. */
+.champ.large input,
+.champ input[type='date'],
+.champ input[type='time'] {
+  padding-right: 12px;
+}
+
+.champ textarea {
+  grid-column: 1 / -1;
+}
+
+.carnet {
+  margin-top: 24px;
+}
+
+.remarques {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.exercice fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.exercice h2:focus {
+  outline: none;
 }

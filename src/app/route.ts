@@ -2,11 +2,15 @@ import { useSyncExternalStore } from 'react';
 
 export type Route =
   | { readonly ecran: 'avant' | 'saisie' | 'plan' | 'plans' }
-  | { readonly ecran: 'enregistre'; readonly id: string };
+  | { readonly ecran: 'enregistre'; readonly id: string }
+  | { readonly ecran: 'carnet'; readonly id: string | undefined; readonly modifier: boolean }
+  | { readonly ecran: 'reviser'; readonly chemin: readonly string[] };
 
 export function lireRoute(hash: string): Route {
-  const [ecran, id] = hash.replace(/^#\/?/, '').split('/');
+  const [ecran, id, ...suite] = hash.replace(/^#\/?/, '').split('/');
   if (ecran === 'plans') return id ? { ecran: 'enregistre', id } : { ecran: 'plans' };
+  if (ecran === 'carnet') return { ecran, id, modifier: suite[0] === 'modifier' };
+  if (ecran === 'reviser') return { ecran, chemin: id ? [id, ...suite] : [] };
   if (ecran === 'saisie' || ecran === 'plan') return { ecran };
   return { ecran: 'avant' };
 }

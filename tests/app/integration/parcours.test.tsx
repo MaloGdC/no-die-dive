@@ -82,6 +82,16 @@ describe('saisie', () => {
     await titre('La plongée');
   });
 
+  it('laisse le curseur dans le champ qu’on corrige', async () => {
+    const utilisateur = ouvrir();
+    await allerASaisie(utilisateur);
+    await utilisateur.click(bouton('Calculer le plan'));
+    // Au clavier seul, comme sur le téléphone : la frappe suit le curseur.
+    await utilisateur.keyboard('42');
+    expect(screen.getByLabelText('Profondeur max')).toHaveProperty('value', '42');
+    expect(screen.getByLabelText('Temps au fond')).toHaveProperty('value', '');
+  });
+
   it('retire un refus dès que son champ change', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Temps au fond': '4' });

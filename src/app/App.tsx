@@ -7,11 +7,15 @@ import {
   nouvellePlongee,
   versSaisie,
 } from './champs.ts';
+import type { Bibliotheque } from './cours/bibliotheque.ts';
+import { type Brouillon, Carnet } from './carnet/Carnet.tsx';
+import type { DepotCarnet } from './carnet/depotCarnet.ts';
 import { type Depot, nouvelId } from './depot.ts';
 import { FondMarin, Surface } from './Ocean.tsx';
 import { Avant } from './ecrans/Avant.tsx';
 import { MesPlans, PlanOuvert } from './ecrans/MesPlans.tsx';
 import { PlanCalcule } from './ecrans/PlanCalcule.tsx';
+import { Reviser } from './ecrans/Reviser.tsx';
 import { Saisie } from './ecrans/Saisie.tsx';
 import type { EtatHorsLigne } from './horsLigne.ts';
 import { aller, lireRoute, useHash } from './route.ts';
@@ -34,10 +38,12 @@ function moteurFiable(): boolean {
 
 interface Props {
   readonly depot: Depot;
+  readonly bibliotheque: Bibliotheque;
+  readonly depotCarnet: DepotCarnet;
   readonly horsLigne: Promise<EtatHorsLigne>;
 }
 
-export function App({ depot, horsLigne }: Props) {
+export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
   const [fiable] = useState(moteurFiable);
   const [reseau, setReseau] = useState<EtatHorsLigne>('en-cours');
   const [reponses, setReponses] = useState<Reponses>({});
@@ -45,6 +51,7 @@ export function App({ depot, horsLigne }: Props) {
   const [champs, setChamps] = useState(() => nouvellePlongee(depot.lireRetenus()));
   const [resultat, setResultat] = useState<{ saisie: SaisieMoteur; plan: Plan }>();
   const [contenu, setContenu] = useState(() => depot.lister());
+  const [brouillon, setBrouillon] = useState<Brouillon>();
   const hash = useHash();
   const page = useRef<HTMLElement>(null);
 
@@ -73,6 +80,13 @@ export function App({ depot, horsLigne }: Props) {
   }
 
   function ecran() {
+    const route = lireRoute(hash);
+    // Avant le contrôle du moteur : le carnet ne s'en sert pas, et doit toujours rester lisible.
+    if (route.ecran === 'carnet') {
+      return <Carnet depot={depotCarnet} id={route.id} modifier={route.modifier} brouillon={brouillon} setBrouillon={setBrouillon} />;
+    }
+    // De même pour les cours.
+    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} moteurFiable={fiable} chemin={route.chemin} />;
     if (!fiable) {
       return (
         <>
@@ -86,7 +100,6 @@ export function App({ depot, horsLigne }: Props) {
       );
     }
 
-    const route = lireRoute(hash);
     if (route.ecran === 'plans') return <MesPlans contenu={contenu} />;
     if (route.ecran === 'enregistre') {
       const enregistre = contenu.plans.find(({ id }) => id === route.id);
@@ -142,7 +155,8 @@ export function App({ depot, horsLigne }: Props) {
     );
   }
 
-  const dansMesPlans = hash.startsWith('#/plans');
+  const route = lireRoute(hash);
+  const onglet = route.ecran === 'enregistre' ? 'plans' : route.ecran;
   return (
     <>
       <header className="avertissement">{AVERTISSEMENT}</header>
@@ -150,13 +164,13 @@ export function App({ depot, horsLigne }: Props) {
       <main ref={page}>
         {ecran()}
         {/* Une fois l'appli prête, le premier écran suffit pour le dire. */}
-        {(reseau !== 'pret' || lireRoute(hash).ecran === 'avant') && <p className="reseau">{HORS_LIGNE[reseau]}</p>}
+        {(reseau !== 'pret' || route.ecran === 'avant') && <p className="reseau">{HORS_LIGNE[reseau]}</p>}
       </main>
       <FondMarin />
       <nav aria-label="Écrans">
         <a
           href="#/"
-          aria-current={dansMesPlans ? undefined : 'page'}
+          aria-current={['plans', 'carnet', 'reviser'].includes(onglet) ? undefined : 'page'}
           onClick={(e) => {
             e.preventDefault();
             // Un nouveau plan repose toujours les deux questions.
@@ -165,8 +179,14 @@ export function App({ depot, horsLigne }: Props) {
         >
           Nouveau plan
         </a>
-        <a href="#/plans" aria-current={dansMesPlans ? 'page' : undefined}>
+        <a href="#/plans" aria-current={onglet === 'plans' ? 'page' : undefined}>
           Mes plans
+        </a>
+        <a href="#/carnet" aria-current={onglet === 'carnet' ? 'page' : undefined}>
+          Carnet
+        </a>
+        <a href="#/reviser" aria-current={onglet === 'reviser' ? 'page' : undefined}>
+          Réviser
         </a>
       </nav>
     </>
