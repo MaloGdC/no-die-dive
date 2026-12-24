@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     politiqueDeSecurite(),
     // COURS : le dossier des vrais cours, donné seulement à la mise en ligne. Sinon, l'exemple inventé.
-    coursIntegres(process.env.COURS ?? chemin('./exemples/cours')),
+    coursIntegres(process.env.COURS || chemin('./exemples/cours')),
     listeHorsLigne(chemin('./dist')),
   ],
   build: {
