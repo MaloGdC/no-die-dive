@@ -31,9 +31,10 @@ export function ouvrir(
   horsLigne: Promise<EtatHorsLigne> = Promise.resolve('pret'),
   depotCarnet = carnetReel(),
   sources: readonly SourceCours[] = [],
+  recharger?: () => void,
 ) {
   const bibliotheque = creerBibliotheque(() => window.localStorage, sources);
-  render(<App depot={depot} depotCarnet={depotCarnet} bibliotheque={bibliotheque} horsLigne={horsLigne} />);
+  render(<App depot={depot} depotCarnet={depotCarnet} bibliotheque={bibliotheque} horsLigne={horsLigne} nouvelleVersion={recharger ? Promise.resolve() : new Promise(() => {})} recharger={recharger ?? (() => {})} />);
   return userEvent.setup();
 }
 

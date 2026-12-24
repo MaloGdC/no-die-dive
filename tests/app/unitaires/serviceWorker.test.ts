@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { type EvenementSw, type Portee, installer } from '../../../src/horsligne/sw.ts';
+import { type EvenementSw, type FichierSw, type Portee, installer } from '../../../src/horsligne/sw.ts';
 
 const PORTEE = 'https://exemple.test/no-die-dive/';
 
@@ -10,6 +10,7 @@ function environnement(reseau: (url: string) => Response) {
   const caches = {
     keys: async () => [...contenus.keys()],
     delete: async (nom: string) => contenus.delete(nom),
+    match: async (url: string) => [...contenus.values()].map((c) => c.get(url)).find(Boolean),
     open: async (nom: string) => {
       const contenu = contenus.get(nom) ?? new Map<string, Response>();
       contenus.set(nom, contenu);
@@ -27,6 +28,7 @@ function environnement(reseau: (url: string) => Response) {
     registration: { scope: PORTEE },
     clients: { claim: vi.fn(async () => {}) },
     caches: caches as unknown as CacheStorage,
+    skipWaiting: vi.fn(async () => {}),
     fetch: vi.fn(async (r: Request) => reseau(r.url)),
     addEventListener: (type: string, ecouteur: (e: EvenementSw) => void) => void ecouteurs.set(type, ecouteur),
   } satisfies Portee;
@@ -43,7 +45,10 @@ function environnement(reseau: (url: string) => Response) {
   return { portee, contenus, declencher };
 }
 
-const FICHIERS = ['./', './assets/index.js'];
+const FICHIERS: FichierSw[] = [
+  ['./', 'sha256-a'],
+  ['./assets/index.js', 'sha256-b'],
+];
 const texte = async (reponse: unknown) => (reponse as Response).text();
 
 afterEach(() => vi.unstubAllGlobals());
@@ -79,17 +84,23 @@ it('échoue en entier s’il manque un fichier', async () => {
   installer(portee, 'v2', FICHIERS);
   await expect(declencher('install')).rejects.toThrow('Fichier manquant');
   expect(contenus.get('no-die-dive-v2')!.size).toBe(0);
+  expect(portee.skipWaiting).not.toHaveBeenCalled();
 });
 
-it('efface les anciennes versions au moment de prendre le relais, pas avant', async () => {
+it('prend le relais une fois complète, et ne garde que la version précédente', async () => {
   const { portee, contenus, declencher } = environnement(() => new Response('ok'));
-  contenus.set('no-die-dive-v1', new Map());
+  contenus.set('no-die-dive-v0', new Map());
+  contenus.set('no-die-dive-v1', new Map([[`${PORTEE}assets/image.webp`, new Response('ancienne image')]]));
   contenus.set('un-autre-site', new Map());
   installer(portee, 'v2', FICHIERS);
   await declencher('install');
-  expect([...contenus.keys()]).toContain('no-die-dive-v1');
+  expect(portee.skipWaiting).toHaveBeenCalledOnce();
+  expect([...contenus.keys()]).toContain('no-die-dive-v0');
   await declencher('activate');
-  expect([...contenus.keys()].sort()).toEqual(['no-die-dive-v2', 'un-autre-site']);
+  expect([...contenus.keys()].sort()).toEqual(['no-die-dive-v1', 'no-die-dive-v2', 'un-autre-site']);
+  // Une page de l'ancienne version, encore ouverte, trouve toujours ses images.
+  const image = await declencher('fetch', { method: 'GET', mode: 'no-cors', url: `${PORTEE}assets/image.webp` });
+  expect(await texte(image)).toBe('ancienne image');
 });
 
 it('se branche sur l’environnement du navigateur', async () => {

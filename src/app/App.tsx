@@ -41,11 +41,15 @@ interface Props {
   readonly bibliotheque: Bibliotheque;
   readonly depotCarnet: DepotCarnet;
   readonly horsLigne: Promise<EtatHorsLigne>;
+  /** Aboutit quand une nouvelle version est prête et que la page doit être rechargée. */
+  readonly nouvelleVersion: Promise<void>;
+  readonly recharger: () => void;
 }
 
-export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
+export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersion, recharger }: Props) {
   const [fiable] = useState(moteurFiable);
   const [reseau, setReseau] = useState<EtatHorsLigne>('en-cours');
+  const [perimee, setPerimee] = useState(false);
   const [reponses, setReponses] = useState<Reponses>({});
   const [pret, setPret] = useState(false);
   const [champs, setChamps] = useState(() => nouvellePlongee(depot.lireRetenus()));
@@ -56,6 +60,7 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
   const page = useRef<HTMLElement>(null);
 
   useEffect(() => void horsLigne.then(setReseau), [horsLigne]);
+  useEffect(() => void nouvelleVersion.then(() => setPerimee(true)), [nouvelleVersion]);
 
   // Chaque écran s'ouvre en haut, et un lecteur d'écran annonce son titre.
   useEffect(() => {
@@ -162,6 +167,16 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne }: Props) {
       <header className="avertissement">{AVERTISSEMENT}</header>
       <Surface />
       <main ref={page}>
+        <div aria-live="polite" className="nouvelle-version">
+          {perimee && (
+            <div className="carte">
+              <p>Une nouvelle version est prête. Ce que tu n’as pas enregistré sera perdu.</p>
+              <button type="button" onClick={recharger}>
+                Mettre à jour
+              </button>
+            </div>
+          )}
+        </div>
         {ecran()}
         {/* Une fois l'appli prête, le premier écran suffit pour le dire. */}
         {(reseau !== 'pret' || route.ecran === 'avant') && <p className="reseau">{HORS_LIGNE[reseau]}</p>}

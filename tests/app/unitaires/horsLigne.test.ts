@@ -1,5 +1,6 @@
-import { expect, it, vi } from 'vitest';
-import { preparerHorsLigne } from '../../../src/app/horsLigne.ts';
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { attendreVersion, preparerHorsLigne } from '../../../src/app/horsLigne.ts';
 
 class FauxWorker extends EventTarget {
   state = 'installing';
@@ -39,4 +40,65 @@ it('ne dit jamais « prête » si l’installation échoue', async () => {
   expect(await attente).toBe('indisponible');
   expect(await preparerHorsLigne(conteneur(() => Promise.reject(new Error('réseau'))))).toBe('indisponible');
   expect(await preparerHorsLigne(undefined)).toBe('indisponible');
+});
+
+describe('nouvelle version', () => {
+  function fauxConteneur(controller: unknown, update = vi.fn(async () => {})) {
+    const c = Object.assign(new EventTarget(), { controller, getRegistration: async () => ({ update }) });
+    return { conteneur: c as unknown as ServiceWorkerContainer, relais: () => c.dispatchEvent(new Event('controllerchange')), update };
+  }
+  const attendre = () => new Promise((r) => setTimeout(r));
+
+  it('recharge tout de suite si rien n’a été touché', () => {
+    const { conteneur: c, relais } = fauxConteneur({});
+    const recharger = vi.fn();
+    void attendreVersion(c, recharger);
+    relais();
+    expect(recharger).toHaveBeenCalledOnce();
+  });
+
+  it('propose, sans recharger, dès que la personne a commencé', async () => {
+    const { conteneur: c, relais } = fauxConteneur({});
+    const recharger = vi.fn();
+    const attente = attendreVersion(c, recharger);
+    window.dispatchEvent(new Event('pointerdown'));
+    relais();
+    await attente;
+    expect(recharger).not.toHaveBeenCalled();
+  });
+
+  it('ne recharge pas à la première installation, mais bien à la suivante', () => {
+    const { conteneur: c, relais } = fauxConteneur(null);
+    const recharger = vi.fn();
+    void attendreVersion(c, recharger);
+    relais();
+    expect(recharger).not.toHaveBeenCalled();
+    relais();
+    expect(recharger).toHaveBeenCalledOnce();
+  });
+
+  it('cherche une nouvelle version à chaque retour dans l’appli, sans planter hors réseau', async () => {
+    const update = vi.fn(async () => {
+      throw new TypeError('hors ligne');
+    });
+    const etat = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    void attendreVersion(fauxConteneur({}, update).conteneur, vi.fn());
+    void attendreVersion(undefined, vi.fn());
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre();
+    expect(update).not.toHaveBeenCalled();
+    etat.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre();
+    expect(update).toHaveBeenCalledOnce();
+    etat.mockRestore();
+  });
+
+  it('ne cherche rien tant que rien n’est installé', async () => {
+    const { conteneur: c } = fauxConteneur(null);
+    Object.assign(c, { getRegistration: async () => undefined });
+    void attendreVersion(c, vi.fn());
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre();
+  });
 });

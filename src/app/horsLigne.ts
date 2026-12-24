@@ -18,3 +18,37 @@ export async function preparerHorsLigne(conteneur: ServiceWorkerContainer | unde
     return 'indisponible';
   }
 }
+
+/**
+ * Appelle `prevenir` quand une nouvelle version vient de prendre le relais : il reste à recharger la
+ * page. En cherche une à chaque retour dans l'appli, car l'iPhone la rouvre sans la recharger.
+ */
+export function surveillerVersion(conteneur: ServiceWorkerContainer | undefined, prevenir: () => void): void {
+  if (!conteneur) return;
+  // À la toute première installation, la page est déjà à jour.
+  let dejaInstallee = Boolean(conteneur.controller);
+  conteneur.addEventListener('controllerchange', () => {
+    if (dejaInstallee) prevenir();
+    dejaInstallee = true;
+  });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      await (await conteneur.getRegistration())?.update();
+    } catch {
+      // Sans réseau : la version en place reste.
+    }
+  });
+}
+
+/**
+ * Recharge aussitôt si la personne n'a encore rien touché : elle n'a rien à perdre. Sinon, la
+ * promesse aboutit, et l'appli propose de recharger.
+ */
+export function attendreVersion(conteneur: ServiceWorkerContainer | undefined, recharger: () => void): Promise<void> {
+  let touchee = false;
+  for (const geste of ['pointerdown', 'keydown']) {
+    window.addEventListener(geste, () => void (touchee = true), { capture: true, once: true });
+  }
+  return new Promise((proposer) => surveillerVersion(conteneur, () => (touchee ? proposer() : recharger())));
+}
