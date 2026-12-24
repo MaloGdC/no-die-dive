@@ -1,16 +1,17 @@
 # Cours et QCM
 
-Les cours de la partie « Réviser » sont écrits dans un répo privé, `MaloGdC/dive-lessons`, et ajoutés à l'appli au moment de la mise en ligne. Il n'y a rien à configurer sur le téléphone.
+Les cours de l'onglet « Réviser » et les QCM de l'onglet « Jeux » sont écrits dans un répo privé, `MaloGdC/dive-lessons`, et ajoutés à l'appli au moment de la mise en ligne. Il n'y a rien à configurer sur le téléphone.
 
 **Ce répo-ci est public : aucun vrai cours, extrait ou titre ne doit y entrer**, même dans un test, un commit ou une PR. En revanche, une fois en ligne, les cours sont lisibles par toute personne qui ouvre l'appli.
 
 ## Format
 
-Un dossier par cours, `cours/<matière>/<cours>/`, en minuscules sans accent, chiffres et tirets. L'ordre d'affichage est celui des noms. `exemples/cours` contient un exemple inventé.
+Un dossier par cours, `cours/<matière>/<cours>/`, avec `bio` ou `n3` comme matière, en minuscules sans accent, chiffres et tirets. L'ordre d'affichage est celui des noms. `exemples/cours` contient un exemple inventé.
 
 - `cours.md` : `# Titre` à la première ligne, puis du Markdown simple (`##`, `###`, paragraphes, listes sans sous-liste, citations, tableaux, images seules sur leur ligne, gras, italique). Le reste s'affiche comme du texte, HTML compris.
 - `qcm.json`, facultatif : `{ "format": 1, "questions": [...] }`. Chaque question a `id`, `question`, `choix` (`texte` et `juste`), `explication`, et si besoin `image` avec `descriptionImage`. Une seule question mal formée retire tout le QCM : une correction fausse serait pire.
-- Images jpg, png ou webp. Tout fichier de plus de 1 Mo est ignoré. Toutes les images se téléchargent à l'installation : les garder légères.
+- `support-01.webp`, `support-02.webp`… , facultatif : les pages du PDF d'origine, en images. L'appli affiche alors « Voir le PDF ». L'iPhone n'affiche que la première page d'un vrai PDF dans une appli de l'écran d'accueil.
+- Images jpg, png ou webp. Tout fichier de plus de 1 Mo est ignoré. Toutes les images se téléchargent à l'installation : les garder légères. Une mise à jour ne retélécharge que les nouvelles.
 
 ## Construction
 

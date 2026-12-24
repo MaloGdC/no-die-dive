@@ -31,10 +31,12 @@ it.each([
   ouvrir();
   await titre('Réviser');
   // Mais pas d'exercice à partir d'un plan que le moteur aurait pu fausser.
-  expect(screen.queryByRole('link', { name: /Lire un plan/ })).toBeNull();
-  document.body.innerHTML = '';
-  window.location.hash = '#/reviser/plan';
-  ouvrir();
-  await titre('Réviser');
+  for (const adresse of ['#/jeux', '#/jeux/plan']) {
+    document.body.innerHTML = '';
+    window.location.hash = adresse;
+    ouvrir();
+    await titre('Jeux');
+    expect(screen.queryByRole('link', { name: /Lire un plan/ })).toBeNull();
+  }
   expect(depotReel().lister().plans).toHaveLength(1);
 });

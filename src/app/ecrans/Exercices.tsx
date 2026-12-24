@@ -122,7 +122,7 @@ export function Exercices({ titre, aide, generateurs }: Props) {
       <p className="note">
         {justes} {justes > 1 ? 'justes' : 'juste'} sur {verdict ? rang : rang - 1}
       </p>
-      <button type="button" onClick={() => aller('reviser')}>
+      <button type="button" onClick={() => aller('jeux')}>
         Terminer
       </button>
     </>

@@ -83,8 +83,13 @@ export function VueCours({ cours }: { readonly cours: Cours }) {
     <>
       <h1 tabIndex={-1}>{cours.titre}</h1>
       <article className="carte cours">{cours.blocs.map(afficher)}</article>
+      {cours.support.length > 0 && (
+        <button type="button" onClick={() => aller(`reviser/support/${cours.cle}`)}>
+          Voir le PDF
+        </button>
+      )}
       {cours.questions.length > 0 && (
-        <button type="button" className="principal" onClick={() => aller(`reviser/qcm/${cours.cle}`)}>
+        <button type="button" className="principal" onClick={() => aller(`jeux/qcm/${cours.cle}`)}>
           Faire le QCM
         </button>
       )}

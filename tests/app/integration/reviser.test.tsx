@@ -21,12 +21,29 @@ describe('cours d’exemple', () => {
     await titre('Réviser');
     expect(screen.getByRole('link', { name: 'Réviser' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Nouveau plan' }).getAttribute('aria-current')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Biologie',
+      'Plongée',
+      'Exemple',
+    ]);
+    expect(screen.getAllByText('Pas encore de cours.')).toHaveLength(2);
     await utilisateur.click(await screen.findByRole('link', { name: /zorglub/ }));
     await titre('Le zorglub des sables');
     expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.getByRole('img', { name: /zorglub/ }).getAttribute('src')).toContain('zorglub.png');
 
-    await utilisateur.click(bouton('Faire le QCM'));
+    await utilisateur.click(bouton('Voir le PDF'));
+    expect((await screen.findAllByRole('img', { name: /^Page/ })).map((i) => i.getAttribute('alt'))).toEqual([
+      'Page 1 sur 2',
+      'Page 2 sur 2',
+    ]);
+    await utilisateur.click(bouton('Agrandir les pages'));
+    expect(bouton('Agrandir les pages').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('region').className).toContain('agrandi');
+    await utilisateur.click(bouton('Retour à la fiche'));
+
+    await utilisateur.click(await screen.findByRole('button', { name: 'Faire le QCM' }));
+    expect(screen.getByRole('link', { name: 'Jeux' }).getAttribute('aria-current')).toBe('page');
     for (let i = 1; i <= 3; i++) {
       await titre(`Question ${i} sur 3`);
       expect(bouton('Valider')).toHaveProperty('disabled', true);
@@ -66,21 +83,43 @@ describe('cours d’exemple', () => {
     await titre('Le zorglub des sables');
     await utilisateur.click(bouton('Tous les cours'));
     await titre('Réviser');
+    await utilisateur.click(screen.getByRole('link', { name: 'Jeux' }));
+    await titre('Jeux');
     expect(page()).toContain('À revoir : 1');
+    await utilisateur.click(screen.getByRole('link', { name: /zorglub/ }));
+    await titre('Question 1 sur 3');
+    await utilisateur.click(bouton('Tous les jeux'));
+    await titre('Jeux');
   });
 });
 
-describe('liste', () => {
-  it('range les cours par matière et signale ceux qui sont mal formés', async () => {
-    ouvrirReviser([
-      COURS_INVENTE,
-      { cle: 'bio/02-casse', texte: 'Sans titre', images: {} },
-      { cle: 'ma-matiere/01-qcm', texte: '# QCM cassé', qcm: '{}', images: {} },
-    ]);
+describe('listes', () => {
+  const SOURCES: SourceCours[] = [
+    { cle: 'ma-matiere/01-qcm', texte: '# QCM cassé', qcm: '{}', images: {} },
+    { cle: 'n3/01-gaz', texte: '# Sans QCM', images: { 'support-01.webp': 'a' } },
+    COURS_INVENTE,
+    { cle: 'bio/02-casse', texte: 'Sans titre', images: {} },
+  ];
+  const section = (nom: string) => within(screen.getByRole('region', { name: nom })).getAllByRole('listitem').map((l) => l.textContent);
+
+  it('sépare la biologie et la plongée, et signale un cours mal formé', async () => {
+    ouvrirReviser(SOURCES);
     await titre('Réviser');
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Exercices', 'Bio', 'Ma matiere']);
+    expect(section('Biologie')).toEqual(['Le zorglubFiche']);
+    expect(section('Plongée')).toEqual(['Sans QCMFiche et PDF']);
+    expect(section('Ma matiere')).toEqual(['QCM casséFiche']);
     expect(page()).toContain('impossibles à afficher : bio/02-casse.');
-    expect(page()).toContain('QCM mal formé');
+  });
+
+  it('ne montre dans « Jeux » que les cours avec un QCM', async () => {
+    ouvrirReviser(SOURCES, '#/jeux');
+    await titre('Jeux');
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'QCM : Biologie',
+      'QCM : Ma matiere',
+      'Exercices de plongée',
+    ]);
+    expect(section('QCM : Ma matiere')).toEqual(['QCM casséQCM mal formé, impossible à afficher']);
   });
 });
 
@@ -103,7 +142,7 @@ describe('contenu', () => {
   it('montre l’image d’une question, et « Tout est juste » sans erreur', async () => {
     const question = { ...QCM.questions[0], image: 'zorglub.jpg', descriptionImage: 'Un animal' };
     const cours = { ...COURS_INVENTE, qcm: JSON.stringify({ format: 1, questions: [question] }) };
-    const utilisateur = ouvrirReviser([cours], '#/reviser/qcm/bio/01-animal-invente');
+    const utilisateur = ouvrirReviser([cours], '#/jeux/qcm/bio/01-animal-invente');
     await screen.findByRole('img', { name: 'Un animal' });
     await utilisateur.click(screen.getByLabelText('Sept'));
     await utilisateur.click(bouton('Valider'));
@@ -112,11 +151,13 @@ describe('contenu', () => {
     expect(page()).toContain('Tout est juste');
   });
 
-  it.each(['#/reviser/cours/bio/inconnu', '#/reviser/inconnu/exemple/zorglub'])(
-    'revient à la liste pour une adresse inconnue : %s',
-    async (adresse) => {
-      ouvrirReviser(EXEMPLES, adresse);
-      await titre('Réviser');
-    },
-  );
+  it.each([
+    ['#/reviser/cours/bio/inconnu', 'Réviser'],
+    ['#/reviser/inconnu/exemple/zorglub', 'Réviser'],
+    ['#/reviser/support/bio/01-animal-invente', 'Réviser'],
+    ['#/jeux/inconnu/bio/01-animal-invente', 'Jeux'],
+  ])('revient à la liste pour une adresse sans contenu : %s', async (adresse, attendu) => {
+    ouvrirReviser([...EXEMPLES, COURS_INVENTE], adresse);
+    await titre(attendu);
+  });
 });

@@ -38,6 +38,12 @@ it('signale un cours sans titre et un QCM mal formé, sans perdre les autres', (
   ]);
 });
 
+it('garde les pages du PDF dans l’ordre, à part des autres images', () => {
+  const images = { 'support-02.webp': 'b', 'photo.webp': 'x', 'support-01.webp': 'a' };
+  const { cours } = creerBibliotheque(stockage, [{ cle: 'n3/01-a', texte: '# A', images }]);
+  expect(cours[0]!.support).toEqual(['a', 'b']);
+});
+
 it('compte les bonnes réponses d’affilée et repart de zéro après une erreur', () => {
   const b = creerBibliotheque(stockage, []);
   b.noter('a/b', 'q1', true);
