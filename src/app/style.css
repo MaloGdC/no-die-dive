@@ -795,10 +795,34 @@ main > .mention {
   color: var(--discret);
 }
 
-/* Réviser */
+/* Le PDF d'un cours : pleine largeur, ou agrandi et à faire glisser. */
+.support {
+  overflow-x: auto;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+.support img {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  background: #fff;
+  aspect-ratio: auto 210 / 297;
+}
+
+.support.agrandi img {
+  width: 230%;
+  max-width: none;
+}
+
+/* Réviser et jeux */
 
 .matiere h2 {
   margin: 20px 0 10px;
+  color: var(--sur-eau);
+}
+
+.matiere > p {
   color: var(--sur-eau);
 }
 

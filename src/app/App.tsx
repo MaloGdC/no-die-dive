@@ -13,6 +13,7 @@ import type { DepotCarnet } from './carnet/depotCarnet.ts';
 import { type Depot, nouvelId } from './depot.ts';
 import { FondMarin, Surface } from './Ocean.tsx';
 import { Avant } from './ecrans/Avant.tsx';
+import { Jeux } from './ecrans/Jeux.tsx';
 import { MesPlans, PlanOuvert } from './ecrans/MesPlans.tsx';
 import { PlanCalcule } from './ecrans/PlanCalcule.tsx';
 import { Reviser } from './ecrans/Reviser.tsx';
@@ -90,8 +91,9 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersi
     if (route.ecran === 'carnet') {
       return <Carnet depot={depotCarnet} id={route.id} modifier={route.modifier} brouillon={brouillon} setBrouillon={setBrouillon} />;
     }
-    // De même pour les cours.
-    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} moteurFiable={fiable} chemin={route.chemin} />;
+    // De même pour les cours et les jeux.
+    if (route.ecran === 'reviser') return <Reviser bibliotheque={bibliotheque} chemin={route.chemin} />;
+    if (route.ecran === 'jeux') return <Jeux bibliotheque={bibliotheque} moteurFiable={fiable} chemin={route.chemin} />;
     if (!fiable) {
       return (
         <>
@@ -185,7 +187,7 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersi
       <nav aria-label="Écrans">
         <a
           href="#/"
-          aria-current={['plans', 'carnet', 'reviser'].includes(onglet) ? undefined : 'page'}
+          aria-current={['plans', 'carnet', 'reviser', 'jeux'].includes(onglet) ? undefined : 'page'}
           onClick={(e) => {
             e.preventDefault();
             // Un nouveau plan repose toujours les deux questions.
@@ -202,6 +204,9 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersi
         </a>
         <a href="#/reviser" aria-current={onglet === 'reviser' ? 'page' : undefined}>
           Réviser
+        </a>
+        <a href="#/jeux" aria-current={onglet === 'jeux' ? 'page' : undefined}>
+          Jeux
         </a>
       </nav>
     </>

@@ -29,9 +29,14 @@ export function Qcm({ cours, bibliotheque }: Props) {
   }, [rang]);
 
   const retour = (
-    <button type="button" onClick={() => aller(`reviser/cours/${cours.cle}`)}>
-      Revoir le cours
-    </button>
+    <>
+      <button type="button" onClick={() => aller(`reviser/cours/${cours.cle}`)}>
+        Revoir le cours
+      </button>
+      <button type="button" onClick={() => aller('jeux')}>
+        Tous les jeux
+      </button>
+    </>
   );
 
   const question = questions[rang];

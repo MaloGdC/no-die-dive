@@ -36,9 +36,15 @@ export function installer(portee: Portee, version: string, fichiers: readonly Fi
         const cache = await portee.caches.open(nomCache);
         // Tout ou rien : s'il manque un fichier, l'installation échoue et l'ancienne version reste.
         // L'empreinte écarte aussi un fichier d'une autre version, si l'hébergeur en sert encore un ancien.
-        await cache.addAll(
-          fichiers.map(([chemin, integrity]) => new Request(adresse(chemin), { cache: 'reload', integrity })),
-        );
+        // Le nom d'un fichier d'« assets » change avec son contenu : une copie déjà là est la bonne.
+        const absents: Request[] = [];
+        for (const [chemin, integrity] of fichiers) {
+          const url = adresse(chemin);
+          const copie = chemin.startsWith('./assets/') ? await portee.caches.match(url) : undefined;
+          if (copie) await cache.put(url, copie);
+          else absents.push(new Request(url, { cache: 'reload', integrity }));
+        }
+        await cache.addAll(absents);
         await portee.skipWaiting();
       })(),
     );

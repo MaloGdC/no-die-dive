@@ -21,6 +21,8 @@ export interface Cours {
   readonly questions: readonly Question[];
   readonly qcmIllisible: boolean;
   readonly images: Readonly<Record<string, string>>;
+  /** Adresse de chaque page du PDF d'origine, dans l'ordre. Vide s'il n'est pas dans l'appli. */
+  readonly support: readonly string[];
 }
 
 /** Les cours, et les résultats de QCM gardés sur le téléphone. */
@@ -32,6 +34,7 @@ export interface Bibliotheque {
   noter(cours: string, question: string, juste: boolean): void;
 }
 
+const PAGE_SUPPORT = /^support-\d+\.webp$/;
 const PREFIXE_SERIES = 'no-die-dive:qcm:';
 
 function lireJson(texte: string | null): Record<string, unknown> {
@@ -60,6 +63,10 @@ export function creerBibliotheque(ouvrir: () => Storage, sources: readonly Sourc
       questions: questions ?? [],
       qcmIllisible: questions === undefined,
       images,
+      support: Object.keys(images)
+        .filter((nom) => PAGE_SUPPORT.test(nom))
+        .sort()
+        .map((nom) => images[nom]!),
     });
   }
 
