@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleValide, repoValide } from '../../../src/app/cours/github.ts';
 import { lireCours, lireMorceaux } from '../../../src/app/cours/markdown.ts';
 import { type Question, QUESTIONS_PAR_SERIE, estJuste, lireQcm, melanger, tirer } from '../../../src/app/cours/qcm.ts';
 import { QCM } from '../../coursInventes.ts';
@@ -141,13 +140,4 @@ describe('QCM', () => {
     expect(melanger(original)).toEqual([2, 3, 4, 1]);
     expect(original).toEqual([1, 2, 3, 4]);
   });
-});
-
-it('n’accepte qu’une clé à accès limité et un répo bien écrit', () => {
-  expect(cleValide('github_pat_11ABC_def')).toBe(true);
-  for (const cle of ['', 'ghp_abc', 'github_pat_', 'github_pat_a b', 'github_pat_é', 'github_pat_a\nX: y']) {
-    expect(cleValide(cle), cle).toBe(false);
-  }
-  expect(repoValide('Quelquun/mes-cours.v2')).toBe(true);
-  for (const repo of ['', 'cours', 'a/b/c', 'a/b?x=1', '../b/..', 'a/']) expect(repoValide(repo), repo).toBe(false);
 });

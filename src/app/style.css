@@ -889,19 +889,6 @@ legend {
   cursor: default;
 }
 
-.acces label {
-  font-weight: 600;
-}
-
-.acces input {
-  font-size: 17px;
-}
-
-.acces input + label {
-  display: block;
-  margin-top: 16px;
-}
-
 .actions .refus {
   color: var(--danger);
 }
