@@ -14,7 +14,12 @@
       "nom": "Blipoton rouge",
       "acceptes": ["blipoton"],
       "tropVagues": ["animal"],
-      "photos": ["blipoton.png"]
+      "photos": ["blipoton.png"],
+      "explication": "Rouge, avec un museau pointu.",
+      "fiche": {
+        "reconnaitre": ["Corps rouge vif.", "Museau en pointe."],
+        "particularites": ["Il ronfle quand il dort.", "Il n’existe pas."]
+      }
     }
   ]
 }

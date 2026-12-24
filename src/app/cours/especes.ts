@@ -1,3 +1,8 @@
+export interface Fiche {
+  readonly reconnaitre: readonly string[];
+  readonly particularites: readonly string[];
+}
+
 export interface Espece {
   readonly id: string;
   /** Le nom affiché dans la correction. Il est toujours accepté. */
@@ -7,14 +12,21 @@ export interface Espece {
   /** Les noms trop larges : ni justes ni faux, l'appli demande de préciser. */
   readonly tropVagues: readonly string[];
   readonly photos: readonly string[];
-  /** Comment la reconnaître, affiché après la réponse. */
+  /** Une phrase pour la reconnaître, affichée après la réponse. */
   readonly explication?: string;
+  /** Plus de détails, à ouvrir après une erreur. */
+  readonly fiche?: Fiche;
 }
 
 export type Verdict = 'juste' | 'vague' | 'faux';
 
 const rempli = (valeur: unknown): valeur is string => typeof valeur === 'string' && valeur.trim() !== '';
 const textes = (valeur: unknown): valeur is string[] => Array.isArray(valeur) && valeur.every(rempli);
+
+function ficheValide(brut: unknown): boolean {
+  const { reconnaitre, particularites } = (brut ?? {}) as Record<string, unknown>;
+  return [reconnaitre, particularites].every((liste) => textes(liste) && liste.length > 0);
+}
 
 function especeValide(brut: unknown, images: Readonly<Record<string, string>>): brut is Espece {
   const e = (brut ?? {}) as Record<string, unknown>;
@@ -25,7 +37,8 @@ function especeValide(brut: unknown, images: Readonly<Record<string, string>>): 
     textes(e.photos) &&
     e.photos.length > 0 &&
     e.photos.every((nom) => Object.hasOwn(images, nom)) &&
-    (e.explication === undefined || rempli(e.explication))
+    (e.explication === undefined || rempli(e.explication)) &&
+    (e.fiche === undefined || ficheValide(e.fiche))
   );
 }
 
