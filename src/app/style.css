@@ -874,7 +874,7 @@ legend {
 }
 
 .photos img:not(:only-child) {
-  max-height: 32vh;
+  max-height: 24vh;
 }
 
 .cours table {
