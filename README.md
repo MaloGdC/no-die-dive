@@ -20,7 +20,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 2. Toucher Partager, puis « Sur l'écran d'accueil ».
 3. Ouvrir l'appli une fois avec du réseau et attendre « Prête à marcher sans réseau ».
 
-Les plans et le carnet restent sur le téléphone. Le carnet peut se sauvegarder dans un fichier, puis se réimporter. L'appli ne contacte aucun autre site. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
+Les plans et le carnet restent sur le téléphone. Le carnet peut se sauvegarder dans un fichier, puis se réimporter. L'appli ne contacte aucun autre site. Une mise à jour arrive à l'ouverture ou au retour dans l'appli, s'il y a du réseau : elle s'applique seule tant que rien n'a été touché, sinon l'appli la propose.
 
 Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent. Une mise en ligne part aussi chaque nuit, pour les cours.
 

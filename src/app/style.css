@@ -273,6 +273,10 @@ main > .aide,
   font-size: 15px;
 }
 
+.nouvelle-version .carte {
+  border: 2px solid var(--palier);
+}
+
 .note {
   margin-top: 24px;
 }

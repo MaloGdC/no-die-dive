@@ -1,7 +1,8 @@
 /**
  * Service worker : garde toute l'appli sur l'appareil. Les fichiers d'une version vont ensemble,
- * dans leur propre cache. Une nouvelle version attend la fermeture de l'appli pour prendre le
- * relais : deux versions ne se mélangent jamais.
+ * dans leur propre cache. Une nouvelle version prend le relais dès qu'elle est complète : l'iPhone
+ * garde l'appli ouverte en arrière-plan, et attendre sa fermeture peut durer des jours. La page
+ * ouverte garde son code jusqu'à son rechargement (voir src/app/horsLigne.ts).
  */
 
 /** Ce que le service worker utilise de son environnement. */
@@ -9,6 +10,7 @@ export interface Portee {
   readonly registration: { readonly scope: string };
   readonly clients: { claim(): Promise<void> };
   readonly caches: CacheStorage;
+  skipWaiting(): Promise<void>;
   fetch(requete: Request): Promise<Response>;
   addEventListener(type: string, ecouteur: (evenement: EvenementSw) => void): void;
 }
@@ -21,7 +23,10 @@ export interface EvenementSw {
 
 const PREFIXE = 'no-die-dive-';
 
-export function installer(portee: Portee, version: string, fichiers: readonly string[]): void {
+/** Un fichier de l'appli et son empreinte, au format « sha256-… ». */
+export type FichierSw = readonly [chemin: string, empreinte: string];
+
+export function installer(portee: Portee, version: string, fichiers: readonly FichierSw[]): void {
   const nomCache = PREFIXE + version;
   const adresse = (chemin: string) => new URL(chemin, portee.registration.scope).href;
 
@@ -30,7 +35,11 @@ export function installer(portee: Portee, version: string, fichiers: readonly st
       (async () => {
         const cache = await portee.caches.open(nomCache);
         // Tout ou rien : s'il manque un fichier, l'installation échoue et l'ancienne version reste.
-        await cache.addAll(fichiers.map((chemin) => new Request(adresse(chemin), { cache: 'reload' })));
+        // L'empreinte écarte aussi un fichier d'une autre version, si l'hébergeur en sert encore un ancien.
+        await cache.addAll(
+          fichiers.map(([chemin, integrity]) => new Request(adresse(chemin), { cache: 'reload', integrity })),
+        );
+        await portee.skipWaiting();
       })(),
     );
   });
@@ -39,7 +48,8 @@ export function installer(portee: Portee, version: string, fichiers: readonly st
     evenement.waitUntil(
       (async () => {
         const anciens = (await portee.caches.keys()).filter((nom) => nom.startsWith(PREFIXE) && nom !== nomCache);
-        await Promise.all(anciens.map((nom) => portee.caches.delete(nom)));
+        // La dernière reste : une page encore ouverte peut lui demander une image.
+        await Promise.all(anciens.slice(0, -1).map((nom) => portee.caches.delete(nom)));
         await portee.clients.claim();
       })(),
     );
@@ -52,7 +62,7 @@ export function installer(portee: Portee, version: string, fichiers: readonly st
       (async () => {
         const cache = await portee.caches.open(nomCache);
         const cle = request.mode === 'navigate' ? adresse('./') : request.url;
-        return (await cache.match(cle)) ?? portee.fetch(request);
+        return (await cache.match(cle)) ?? (await portee.caches.match(cle)) ?? portee.fetch(request);
       })(),
     );
   });
