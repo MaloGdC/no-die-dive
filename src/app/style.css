@@ -877,6 +877,16 @@ legend {
   max-height: 24vh;
 }
 
+.credit {
+  margin: 6px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  color: inherit;
+}
+
 /* Le « ? » d'une espèce ratée : une petite brique, sa fiche s'ouvre dessous. */
 form > .brique {
   width: 56px;

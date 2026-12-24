@@ -3,6 +3,15 @@ export interface Fiche {
   readonly particularites: readonly string[];
 }
 
+/** Pour une photo sous licence libre : l'auteur et la licence restent affichés sous la photo. */
+export interface Credit {
+  readonly photo: string;
+  readonly auteur: string;
+  readonly licence: string;
+  /** La page d'origine. Elle nomme l'espèce : le lien n'apparaît qu'après la réponse. */
+  readonly source: string;
+}
+
 export interface Espece {
   readonly id: string;
   /** Le nom affiché dans la correction. Il est toujours accepté. */
@@ -16,6 +25,7 @@ export interface Espece {
   readonly explication?: string;
   /** Plus de détails, à ouvrir après une erreur. */
   readonly fiche?: Fiche;
+  readonly credits?: readonly Credit[];
 }
 
 export type Verdict = 'juste' | 'vague' | 'faux';
@@ -28,8 +38,16 @@ function ficheValide(brut: unknown): boolean {
   return [reconnaitre, particularites].every((liste) => textes(liste) && liste.length > 0);
 }
 
+function creditValide(brut: unknown, photos: readonly string[]): boolean {
+  const { photo, auteur, licence, source } = (brut ?? {}) as Record<string, unknown>;
+  return (
+    [auteur, licence, source].every(rempli) && photos.includes(photo as string) && /^https:\/\//.test(source as string)
+  );
+}
+
 function especeValide(brut: unknown, images: Readonly<Record<string, string>>): brut is Espece {
   const e = (brut ?? {}) as Record<string, unknown>;
+  const credits = e.credits ?? [];
   return (
     [e.id, e.nom].every(rempli) &&
     textes(e.acceptes) &&
@@ -38,7 +56,9 @@ function especeValide(brut: unknown, images: Readonly<Record<string, string>>): 
     e.photos.length > 0 &&
     e.photos.every((nom) => Object.hasOwn(images, nom)) &&
     (e.explication === undefined || rempli(e.explication)) &&
-    (e.fiche === undefined || ficheValide(e.fiche))
+    (e.fiche === undefined || ficheValide(e.fiche)) &&
+    Array.isArray(credits) &&
+    credits.every((credit) => creditValide(credit, e.photos as string[]))
   );
 }
 

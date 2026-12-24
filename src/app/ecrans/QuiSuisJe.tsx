@@ -130,6 +130,20 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
               <img key={adresse} src={adresse} alt={`Photo ${i + 1} sur ${espece.adresses.length}, espèce à trouver`} />
             ))}
           </div>
+          {espece.credits?.map(({ photo, auteur, licence, source }) => {
+            const texte = `Photo ${espece.photos.indexOf(photo) + 1} : ${auteur}, ${licence}`;
+            return (
+              <p key={photo} className="credit">
+                {corrige ? (
+                  <a href={source} target="_blank" rel="noreferrer">
+                    {texte}
+                  </a>
+                ) : (
+                  texte
+                )}
+              </p>
+            );
+          })}
           <fieldset disabled={corrige} aria-label="Ta réponse">
             <div className="champ large">
               <label htmlFor="espece">Nom de l’espèce</label>

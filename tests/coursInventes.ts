@@ -34,6 +34,7 @@ export const ESPECES = {
       photos: ['a.webp', 'b.webp'],
       explication: 'Il est rouge.',
       fiche: { reconnaitre: ['Tout rouge.'], particularites: ['Il glougloute.'] },
+      credits: [{ photo: 'a.webp', auteur: 'Zoé Zag', licence: 'CC0', source: 'https://example.org/a' }],
     },
     { id: 'zig', nom: 'Zig', acceptes: [], tropVagues: [], photos: ['b.webp'] },
   ],
