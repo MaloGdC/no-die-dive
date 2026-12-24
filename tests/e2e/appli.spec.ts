@@ -82,10 +82,12 @@ test('relit les cours sans réseau, images comprises', async ({ page, context, s
   await rouverte.getByRole('link', { name: /Le zorglub/ }).click();
   const image = rouverte.getByRole('img', { name: /zorglub/ });
   await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  await rouverte.getByRole('button', { name: 'Voir le PDF' }).click();
+  await rouverte.getByRole('button', { name: 'Tous les cours' }).click();
+  await rouverte.getByRole('link', { name: 'Un cours en PDF' }).click();
   const pdf = rouverte.getByRole('img', { name: 'Page 1 sur 2' });
   await expect.poll(() => pdf.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  await rouverte.getByRole('button', { name: 'Retour à la fiche' }).click();
+  await rouverte.getByRole('button', { name: 'Tous les cours' }).click();
+  await rouverte.getByRole('link', { name: /Le zorglub/ }).click();
   await rouverte.getByRole('button', { name: 'Faire le QCM' }).click();
   await rouverte.locator('.reponses label').first().click();
   await rouverte.getByRole('button', { name: 'Valider' }).click();
@@ -203,7 +205,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('link', { name: 'Jeux' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jeux');
     await controler();
-    await page.goto(`${site.adresse}#/reviser/support/exemple/zorglub`);
+    await page.goto(`${site.adresse}#/reviser/cours/exemple/zorglub-pdf`);
     await expect(page.getByRole('img', { name: 'Page 1 sur 2' })).toBeVisible();
     await controler();
     await page.getByRole('button', { name: 'Agrandir les pages' }).click();

@@ -21,7 +21,7 @@ export interface Cours {
   readonly questions: readonly Question[];
   readonly qcmIllisible: boolean;
   readonly images: Readonly<Record<string, string>>;
-  /** Adresse de chaque page du PDF d'origine, dans l'ordre. Vide s'il n'est pas dans l'appli. */
+  /** Adresse de chaque page du PDF d'origine, dans l'ordre. Il remplace alors le texte. */
   readonly support: readonly string[];
 }
 
