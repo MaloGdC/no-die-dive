@@ -35,12 +35,18 @@ it('se joue du menu au résultat, et repropose l’espèce ratée', async () => 
     expect(document.querySelector('main')!.textContent).not.toMatch(/zorglub|blipoton/i);
     const photos = screen.getAllByRole('img', { name: /espèce à trouver/ });
     if (photos.length === 2) {
+      // L'auteur est cité tout de suite, mais le lien, qui nomme l'espèce, attend la réponse.
+      expect(screen.getByText('Photo 2 : Jeanne Inventée, CC BY 4.0')).toBeTruthy();
+      expect(screen.queryByRole('link', { name: /Jeanne Inventée/ })).toBeNull();
       await utilisateur.type(champ(), 'animal{Enter}');
       expect(statut()).toContain('Trop vague');
       await utilisateur.clear(champ());
       expect(statut()).toBe('');
       await utilisateur.type(champ(), 'Zorglub{Enter}');
       expect(statut()).toBe('Juste : Zorglub des sablesSept bras et des rayures bleues et jaunes.');
+      expect(screen.getByRole('link', { name: /Jeanne Inventée/ }).getAttribute('href')).toBe(
+        'https://example.org/photo-inventee',
+      );
     } else {
       await utilisateur.type(champ(), 'zorglub');
       await utilisateur.click(bouton('Valider'));
