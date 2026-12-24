@@ -17,6 +17,7 @@ it('prend les cours dans l’ordre, et seulement les fichiers prévus', () => {
   ecrire('n3/01-a/cours.md', '# A');
   ecrire('bio/02-b/qcm.json', '{}');
   ecrire('bio/01-c/cours.md', '# C');
+  ecrire('bio/01-c/especes.json', '[]');
   ecrire('bio/01-c/photo.jpg', 'octets');
   ecrire('bio/01-c/enorme.png', 'x'.repeat(1_000_001));
   ecrire('bio/01-c/notes.pdf', 'pdf');
@@ -24,7 +25,7 @@ it('prend les cours dans l’ordre, et seulement les fichiers prévus', () => {
   ecrire('README.md', 'Ignoré');
   symlinkSync(join(racine, 'README.md'), join(racine, 'bio/01-c/lien.jpg'));
   expect(lireDossierCours(racine)).toEqual([
-    { cle: 'bio/01-c', texte: '# C', images: { 'photo.jpg': join(racine, 'bio/01-c/photo.jpg') } },
+    { cle: 'bio/01-c', texte: '# C', especes: '[]', images: { 'photo.jpg': join(racine, 'bio/01-c/photo.jpg') } },
     { cle: 'bio/02-b', texte: '', qcm: '{}', images: {} },
     { cle: 'n3/01-a', texte: '# A', images: {} },
   ]);

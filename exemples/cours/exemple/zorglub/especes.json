@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "especes": [
+    {
+      "id": "zorglub",
+      "nom": "Zorglub des sables",
+      "acceptes": ["zorglub"],
+      "tropVagues": ["animal"],
+      "photos": ["zorglub.png", "zorglub-tete.png"],
+      "explication": "Sept bras et des rayures bleues et jaunes."
+    },
+    {
+      "id": "blipoton",
+      "nom": "Blipoton rouge",
+      "acceptes": ["blipoton"],
+      "tropVagues": ["animal"],
+      "photos": ["blipoton.png"]
+    }
+  ]
+}

@@ -22,3 +22,18 @@ export const COURS_INVENTE: SourceCours = {
   qcm: JSON.stringify(QCM),
   images: { 'zorglub.jpg': './assets/abc.jpg' },
 };
+
+export const ESPECES = {
+  format: 1,
+  especes: [
+    {
+      id: 'glouglou',
+      nom: 'Glouglou rouge',
+      acceptes: ['glouglou'],
+      tropVagues: ['bestiole'],
+      photos: ['a.webp', 'b.webp'],
+      explication: 'Il est rouge.',
+    },
+    { id: 'zig', nom: 'Zig', acceptes: [], tropVagues: [], photos: ['b.webp'] },
+  ],
+};

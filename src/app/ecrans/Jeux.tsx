@@ -4,6 +4,7 @@ import { EXERCICES_GAZ } from '../exercices/gaz.ts';
 import { EXERCICES_PLAN } from '../exercices/plan.ts';
 import { Exercices } from './Exercices.tsx';
 import { Qcm } from './Qcm.tsx';
+import { QuiSuisJe, portraits } from './QuiSuisJe.tsx';
 
 interface Props {
   readonly bibliotheque: Bibliotheque;
@@ -35,6 +36,10 @@ export function Jeux({ bibliotheque, moteurFiable, chemin }: Props) {
     );
   }
 
+  const especes = portraits(bibliotheque);
+  const especesIllisibles = bibliotheque.cours.filter((c) => c.especesIllisibles);
+  if (chemin[0] === 'especes' && especes.length > 0) return <QuiSuisJe especes={especes} bibliotheque={bibliotheque} />;
+
   const avecQcm = bibliotheque.cours.filter(({ questions, qcmIllisible }) => questions.length > 0 || qcmIllisible);
   const ouvert = avecQcm.find(({ cle, qcmIllisible }) => !qcmIllisible && cle === chemin.slice(1).join('/'));
   if (ouvert && chemin[0] === 'qcm') return <Qcm key={ouvert.cle} cours={ouvert} bibliotheque={bibliotheque} />;
@@ -42,6 +47,25 @@ export function Jeux({ bibliotheque, moteurFiable, chemin }: Props) {
   return (
     <>
       <h1 tabIndex={-1}>Jeux</h1>
+      {especesIllisibles.length > 0 && (
+        <p className="refus">
+          « Qui suis-je ? » : espèces mal formées, impossibles à afficher :{' '}
+          {especesIllisibles.map(({ titre }) => titre).join(', ')}.
+        </p>
+      )}
+      {especes.length > 0 && (
+        <section className="matiere" aria-label="Reconnaître les espèces">
+          <h2>Reconnaître les espèces</h2>
+          <ul className="plans">
+            <li className="carte">
+              <a href="#/jeux/especes">
+                <strong>Qui suis-je ?</strong>
+                <span>{especes.length} espèces à nommer d’après photo</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      )}
       {parMatiere(avecQcm)
         .filter(({ cours }) => cours.length > 0)
         .map(({ nom, cours }) => (
