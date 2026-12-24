@@ -61,10 +61,23 @@ it('compte les bonnes réponses d’affilée et repart de zéro après une erreu
   }
 });
 
+it('garde ce qui est déjà sorti, ou le déduit des réponses', () => {
+  const b = creerBibliotheque(stockage, []);
+  expect(b.lirePassage('jeu')).toEqual({ vues: [], recentes: [] });
+  b.noter('jeu', 'zig', false);
+  expect(b.lirePassage('jeu')).toEqual({ vues: ['zig'], recentes: [] });
+  b.garderPassage('jeu', { vues: [], recentes: ['zig'] });
+  expect(b.lirePassage('jeu')).toEqual({ vues: [], recentes: ['zig'] });
+  window.localStorage.setItem('no-die-dive:passage:jeu', '{"vues":[1,"zag"],"recentes":"zag"}');
+  expect(b.lirePassage('jeu')).toEqual({ vues: ['zag'], recentes: [] });
+});
+
 it('garde les cours lisibles quand le stockage est refusé', () => {
   const b = creerBibliotheque(refus, [COURS_INVENTE]);
   b.noter('bio/01-animal-invente', 'q1', true);
   expect(b.lireSeries('bio/01-animal-invente')).toEqual({});
+  b.garderPassage('jeu', { vues: ['zig'], recentes: [] });
+  expect(b.lirePassage('jeu')).toEqual({ vues: [], recentes: [] });
   expect(b.cours).toHaveLength(1);
 });
 

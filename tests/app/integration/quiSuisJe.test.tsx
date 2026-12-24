@@ -22,7 +22,7 @@ const source = (especes: unknown): SourceCours => ({
 const champ = () => screen.getByLabelText('Nom de l’espèce');
 const statut = () => screen.getByRole('status').textContent!.replaceAll('\u00a0', ' ');
 
-it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', async () => {
+it('se joue du menu au résultat, et repropose l’espèce ratée', async () => {
   const utilisateur = ouvrirJeu(EXEMPLES, '#/jeux');
   await titre('Jeux');
   await utilisateur.click(screen.getByRole('link', { name: /Qui suis-je/ }));
@@ -35,12 +35,18 @@ it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', as
     expect(document.querySelector('main')!.textContent).not.toMatch(/zorglub|blipoton/i);
     const photos = screen.getAllByRole('img', { name: /espèce à trouver/ });
     if (photos.length === 2) {
+      // L'auteur est cité tout de suite, mais le lien, qui nomme l'espèce, attend la réponse.
+      expect(screen.getByText('Photo 2 : Jeanne Inventée, CC BY 4.0')).toBeTruthy();
+      expect(screen.queryByRole('link', { name: /Jeanne Inventée/ })).toBeNull();
       await utilisateur.type(champ(), 'animal{Enter}');
       expect(statut()).toContain('Trop vague');
       await utilisateur.clear(champ());
       expect(statut()).toBe('');
       await utilisateur.type(champ(), 'Zorglub{Enter}');
       expect(statut()).toBe('Juste : Zorglub des sablesSept bras et des rayures bleues et jaunes.');
+      expect(screen.getByRole('link', { name: /Jeanne Inventée/ }).getAttribute('href')).toBe(
+        'https://example.org/photo-inventee',
+      );
     } else {
       await utilisateur.type(champ(), 'zorglub');
       await utilisateur.click(bouton('Valider'));
@@ -52,11 +58,23 @@ it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', as
     await utilisateur.click(bouton(i === 1 ? 'Espèce suivante' : 'Voir le résultat'));
   }
 
+  async function rateZorglub() {
+    await utilisateur.click(bouton('Je ne sais pas'));
+    expect(screen.queryByRole('region', { name: /^Fiche/ })).toBeNull();
+    // Sans fiche, la phrase courte reste.
+    expect(statut()).toBe('Faux : Zorglub des sablesSept bras et des rayures bleues et jaunes.');
+  }
+
   await titre('1 sur 2');
   expect(screen.getByRole('listitem').textContent).toContain('Blipoton rouge');
   await utilisateur.click(bouton('Recommencer'));
   await titre('Qui suis-je ? 1 sur 2');
-  expect(screen.getAllByRole('img', { name: /espèce à trouver/ })).toHaveLength(1);
+  // L'ordre est tiré au sort : on passe le zorglub s'il sort en premier.
+  const zorglubDabord = screen.getAllByRole('img', { name: /espèce à trouver/ }).length === 2;
+  if (zorglubDabord) {
+    await rateZorglub();
+    await utilisateur.click(bouton('Espèce suivante'));
+  }
   await utilisateur.click(bouton('Je ne sais pas'));
   expect(statut()).toBe('Faux : Blipoton rouge');
   const brique = bouton('Comment la reconnaître ?');
@@ -68,12 +86,11 @@ it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', as
     'Comment la reconnaîtreCorps rouge vif.Museau en pointe.Ses particularitésIl ronfle quand il dort.Il n’existe pas.',
   );
   // Elle ne reste pas ouverte pour l'espèce suivante.
-  await utilisateur.click(bouton('Espèce suivante'));
-  await titre('Qui suis-je ? 2 sur 2');
-  await utilisateur.click(bouton('Je ne sais pas'));
-  expect(screen.queryByRole('region', { name: /^Fiche/ })).toBeNull();
-  // Sans fiche, la phrase courte reste.
-  expect(statut()).toBe('Faux : Zorglub des sablesSept bras et des rayures bleues et jaunes.');
+  if (!zorglubDabord) {
+    await utilisateur.click(bouton('Espèce suivante'));
+    await titre('Qui suis-je ? 2 sur 2');
+    await rateZorglub();
+  }
   await utilisateur.click(bouton('Tous les jeux'));
   await titre('Jeux');
 });
@@ -92,4 +109,20 @@ it('signale des espèces mal formées, sans proposer le jeu', async () => {
   await titre('Jeux');
   expect(screen.getByText(/espèces mal formées/).textContent).toContain('Animaux');
   expect(screen.queryByRole('link', { name: /Qui suis-je/ })).toBeNull();
+});
+
+it('ne reprend pas la série précédente quand le stock suffit', async () => {
+  const especes = Array.from({ length: 20 }, (_, i) => ({ ...ESPECES.especes[0]!, id: `zig-${i}`, nom: `Zig ${i}` }));
+  const utilisateur = ouvrirJeu([source({ format: 1, especes })]);
+  const sorties = [new Set<string>(), new Set<string>()];
+  for (const noms of sorties) {
+    for (let i = 1; i <= 10; i++) {
+      await titre(`Qui suis-je ? ${i} sur 10`);
+      await utilisateur.click(bouton('Je ne sais pas'));
+      noms.add(/Zig \d+/.exec(statut())![0]);
+      await utilisateur.click(bouton(i < 10 ? 'Espèce suivante' : 'Voir le résultat'));
+    }
+    await utilisateur.click(bouton('Recommencer'));
+  }
+  expect(new Set([...sorties[0]!, ...sorties[1]!]).size).toBe(20);
 });

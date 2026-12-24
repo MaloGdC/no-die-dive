@@ -7,7 +7,15 @@
       "acceptes": ["zorglub"],
       "tropVagues": ["animal"],
       "photos": ["zorglub.png", "zorglub-tete.png"],
-      "explication": "Sept bras et des rayures bleues et jaunes."
+      "explication": "Sept bras et des rayures bleues et jaunes.",
+      "credits": [
+        {
+          "photo": "zorglub-tete.png",
+          "auteur": "Jeanne Inventée",
+          "licence": "CC BY 4.0",
+          "source": "https://example.org/photo-inventee"
+        }
+      ]
     },
     {
       "id": "blipoton",

@@ -1,6 +1,7 @@
 import { type Espece, lireEspeces } from './especes.ts';
 import { type Bloc, lireCours } from './markdown.ts';
 import { type Question, type Series, lireQcm } from './qcm.ts';
+import type { Passage } from './tirage.ts';
 
 /** Un cours tel qu'il est écrit, ajouté à l'appli à la construction. */
 export interface SourceCours {
@@ -37,10 +38,16 @@ export interface Bibliotheque {
   readonly illisibles: readonly string[];
   lireSeries(cours: string): Series;
   noter(cours: string, question: string, juste: boolean): void;
+  lirePassage(jeu: string): Passage;
+  garderPassage(jeu: string, passage: Passage): void;
 }
 
 const PAGE_SUPPORT = /^support-\d+\.webp$/;
 const PREFIXE_SERIES = 'no-die-dive:qcm:';
+const PREFIXE_PASSAGE = 'no-die-dive:passage:';
+
+const ids = (brut: unknown): string[] | undefined =>
+  Array.isArray(brut) ? brut.filter((id) => typeof id === 'string') : undefined;
 
 function lireJson(texte: string | null): Record<string, unknown> {
   try {
@@ -102,6 +109,22 @@ export function creerBibliotheque(ouvrir: () => Storage, sources: readonly Sourc
         );
       } catch {
         // Le QCM marche quand même : seul l'ordre des prochaines questions en dépend.
+      }
+    },
+    lirePassage(cle) {
+      try {
+        const { vues, recentes } = lireJson(ouvrir().getItem(PREFIXE_PASSAGE + cle));
+        // Avant, seules les réponses étaient gardées : elles disent déjà ce qui est sorti.
+        return { vues: ids(vues) ?? Object.keys(lireSeries(cle)), recentes: ids(recentes) ?? [] };
+      } catch {
+        return { vues: [], recentes: [] };
+      }
+    },
+    garderPassage(cle, passage) {
+      try {
+        ouvrir().setItem(PREFIXE_PASSAGE + cle, JSON.stringify(passage));
+      } catch {
+        // Le jeu marche quand même, avec un tirage moins varié.
       }
     },
   };

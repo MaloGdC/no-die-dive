@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Bibliotheque } from '../cours/bibliotheque.ts';
 import { type Espece, type Verdict, juger } from '../cours/especes.ts';
-import { tirerSerie } from '../cours/qcm.ts';
+import { avancer, tirerVarie } from '../cours/tirage.ts';
 import { aller } from '../route.ts';
 
 /** Une espèce, avec l'adresse de ses photos et un id unique parmi tous les cours. */
@@ -9,7 +9,7 @@ export interface Portrait extends Espece {
   readonly adresses: readonly string[];
 }
 
-const CLE_SERIES = 'qui-suis-je';
+const JEU = 'qui-suis-je';
 
 export const portraits = ({ cours }: Bibliotheque): Portrait[] =>
   cours.flatMap(({ cle, especes, images }) =>
@@ -30,7 +30,7 @@ interface Props {
 }
 
 export function QuiSuisJe({ especes, bibliotheque }: Props) {
-  const tirage = () => tirerSerie(especes, bibliotheque.lireSeries(CLE_SERIES));
+  const tirage = () => tirerVarie(especes, bibliotheque.lireSeries(JEU), bibliotheque.lirePassage(JEU));
   const [serie, setSerie] = useState(tirage);
   const [rang, setRang] = useState(0);
   const [saisie, setSaisie] = useState('');
@@ -99,7 +99,9 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
   function repondre(e: Portrait, resultat: Verdict) {
     setVerdict(resultat);
     if (resultat === 'vague') return;
-    bibliotheque.noter(CLE_SERIES, e.id, resultat === 'juste');
+    // Lu avant de noter : sans passage gardé, il se déduit des réponses précédentes.
+    bibliotheque.garderPassage(JEU, avancer(bibliotheque.lirePassage(JEU), e.id, especes));
+    bibliotheque.noter(JEU, e.id, resultat === 'juste');
     if (resultat === 'faux') setRatees([...ratees, e]);
   }
 
@@ -128,6 +130,20 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
               <img key={adresse} src={adresse} alt={`Photo ${i + 1} sur ${espece.adresses.length}, espèce à trouver`} />
             ))}
           </div>
+          {espece.credits?.map(({ photo, auteur, licence, source }) => {
+            const texte = `Photo ${espece.photos.indexOf(photo) + 1} : ${auteur}, ${licence}`;
+            return (
+              <p key={photo} className="credit">
+                {corrige ? (
+                  <a href={source} target="_blank" rel="noreferrer">
+                    {texte}
+                  </a>
+                ) : (
+                  texte
+                )}
+              </p>
+            );
+          })}
           <fieldset disabled={corrige} aria-label="Ta réponse">
             <div className="champ large">
               <label htmlFor="espece">Nom de l’espèce</label>

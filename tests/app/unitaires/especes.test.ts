@@ -7,6 +7,7 @@ const lire = (contenu: unknown) => lireEspeces(JSON.stringify(contenu), images);
 
 describe('lecture', () => {
   const e = ESPECES.especes[0]!;
+  const credit = e.credits![0]!;
 
   it('lit des espèces bien formées', () => {
     expect(lire(ESPECES)).toEqual(ESPECES.especes);
@@ -24,6 +25,11 @@ describe('lecture', () => {
     ['photos absentes', { format: 1, especes: [{ ...e, photos: undefined }] }],
     ['aucune photo', { format: 1, especes: [{ ...e, photos: [] }] }],
     ['photo introuvable', { format: 1, especes: [{ ...e, photos: ['constructor'] }] }],
+    ['crédits qui ne sont pas une liste', { format: 1, especes: [{ ...e, credits: {} }] }],
+    ['crédit nul', { format: 1, especes: [{ ...e, credits: [null] }] }],
+    ['crédit sans auteur', { format: 1, especes: [{ ...e, credits: [{ ...credit, auteur: '' }] }] }],
+    ['crédit d’une autre photo', { format: 1, especes: [{ ...e, credits: [{ ...credit, photo: 'z.webp' }] }] }],
+    ['source non sûre', { format: 1, especes: [{ ...e, credits: [{ ...credit, source: 'javascript:alert(1)' }] }] }],
     ['fiche nulle', { format: 1, especes: [{ ...e, fiche: null }] }],
     ['fiche sans particularités', { format: 1, especes: [{ ...e, fiche: { reconnaitre: ['Rouge'] } }] }],
     ['fiche avec une liste vide', { format: 1, especes: [{ ...e, fiche: { reconnaitre: [], particularites: ['x'] } }] }],
