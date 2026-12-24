@@ -11,7 +11,6 @@ interface Props {
 }
 
 export function Qcm({ cours, bibliotheque }: Props) {
-  // Tirées une fois : une mise à jour des cours pendant le QCM ne change pas les questions.
   const [questions, setQuestions] = useState(() => tirer(cours.questions, bibliotheque.lireSeries(cours.cle)));
   const [rang, setRang] = useState(0);
   const [coches, setCoches] = useState<ReadonlySet<string>>(new Set());
@@ -88,12 +87,7 @@ export function Qcm({ cours, bibliotheque }: Props) {
       <fieldset key={question.id} className="carte qcm" disabled={corrige}>
         <legend>{question.question}</legend>
         {question.image && (
-          <ImageCours
-            cours={cours.cle}
-            nom={question.image}
-            description={question.descriptionImage!}
-            bibliotheque={bibliotheque}
-          />
+          <ImageCours cours={cours} nom={question.image} description={question.descriptionImage!} />
         )}
         <p className="aide">Une ou plusieurs bonnes réponses.</p>
         <Reponses choix={question.choix} coches={coches} corrige={corrige} cocher={setCoches} />
