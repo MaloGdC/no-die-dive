@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, test as base, expect } from '@playwright/test';
 import { planifier } from '../../src/moteur/index.ts';
@@ -82,6 +86,61 @@ test('relit les cours sans réseau, images comprises', async ({ page, context, s
   await rouverte.locator('.reponses label').first().click();
   await rouverte.getByRole('button', { name: 'Valider' }).click();
   await expect(rouverte.getByText(/^(Juste|Faux)$/)).toBeVisible();
+});
+
+test('passe à la nouvelle version sans fermer l’appli', async ({ page }) => {
+  const dossier = await mkdtemp(join(tmpdir(), 'no-die-dive-'));
+  await cp('dist', dossier, { recursive: true });
+  const site = await servir(dossier);
+  /** Publie une version dont seul le titre de l'onglet change. */
+  async function publier(titre: string) {
+    const lire = (nom: string) => readFile(join(dossier, nom), 'utf8');
+    const empreinte = (texte: string) => createHash('sha256').update(texte).digest('base64');
+    const [page, sw] = [await lire('index.html'), await lire('sw.js')];
+    const nouvelle = page.replace(/<title>.*<\/title>/, `<title>${titre}</title>`);
+    const version = createHash('sha256').update(titre).digest('hex').slice(0, 16);
+    await writeFile(join(dossier, 'index.html'), nouvelle);
+    await writeFile(join(dossier, 'sw.js'), sw.replace(empreinte(page), empreinte(nouvelle)).replace(/\b[0-9a-f]{16}\b/, version));
+  }
+  const revenir = () => page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
+
+  await page.goto(site.adresse);
+  await expect(page.getByText('Prête à marcher sans réseau.')).toBeVisible();
+  await publier('Version 2');
+  await revenir();
+  await expect(page).toHaveTitle('Version 2');
+
+  // Une fois l'appli utilisée, rien ne se recharge sans accord.
+  await page.getByRole('link', { name: 'Carnet' }).click();
+  await publier('Version 3');
+  await revenir();
+  const bouton = page.getByRole('button', { name: 'Mettre à jour' });
+  await expect(bouton).toBeVisible();
+  await expect(page).toHaveTitle('Version 2');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await bouton.click();
+  await expect(page).toHaveTitle('Version 3');
+
+  // Un hébergeur qui sert encore une ancienne page ne casse rien : la version en place reste.
+  const page3 = await readFile(join(dossier, 'index.html'), 'utf8');
+  await publier('Version 4');
+  await writeFile(join(dossier, 'index.html'), page3);
+  await page.evaluate(async () => {
+    const inscription = (await navigator.serviceWorker.getRegistration())!;
+    const fini = new Promise<void>((r) =>
+      inscription.addEventListener('updatefound', () => {
+        const worker = inscription.installing!;
+        worker.addEventListener('statechange', () => worker.state === 'redundant' && r());
+      }),
+    );
+    await inscription.update().catch(() => {});
+    await fini;
+  });
+  await page.reload();
+  await expect(page).toHaveTitle('Version 3');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await site.couper();
+  await rm(dossier, { recursive: true });
 });
 
 test('peut s’ajouter à l’écran d’accueil', async ({ page, request, site }) => {

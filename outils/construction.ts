@@ -26,7 +26,7 @@ export function politiqueDeSecurite(): Plugin {
   };
 }
 
-/** Donne au service worker la liste des fichiers construits, et une version tirée de leur contenu. */
+/** Donne au service worker les fichiers construits avec leur empreinte, et une version tirée de leur contenu. */
 export function listeHorsLigne(dossier: string): Plugin {
   return {
     name: 'liste-hors-ligne',
@@ -42,9 +42,14 @@ export function listeHorsLigne(dossier: string): Plugin {
       const empreinte = createHash('sha256').update(code);
       for (const chemin of fichiers) empreinte.update(chemin.slice(dossier.length)).update(readFileSync(chemin));
 
-      const chemins = fichiers.map((chemin) => `./${chemin.slice(dossier.length + 1).replaceAll('\\', '/')}`);
-      // L'adresse « ./ » et non « index.html » : certains hébergeurs redirigent la seconde.
-      const liste = JSON.stringify(chemins.map((chemin) => (chemin === './index.html' ? './' : chemin)));
+      const liste = JSON.stringify(
+        fichiers.map((fichier) => {
+          const chemin = `./${fichier.slice(dossier.length + 1).replaceAll('\\', '/')}`;
+          const sha = createHash('sha256').update(readFileSync(fichier)).digest('base64');
+          // L'adresse « ./ » et non « index.html » : certains hébergeurs redirigent la seconde.
+          return [chemin === './index.html' ? './' : chemin, `sha256-${sha}`];
+        }),
+      );
       const complet = code
         .replace('__VERSION__', () => empreinte.digest('hex').slice(0, 16))
         .replace('["__FICHIERS__"]', () => liste);
