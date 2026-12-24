@@ -1,4 +1,6 @@
 node_modules/
 coverage/
 dist/
+# Jamais de vrai cours dans ce répo public.
+cours-prives/
 test-results/

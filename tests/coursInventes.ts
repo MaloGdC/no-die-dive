@@ -1,7 +1,6 @@
-/** Cours inventés : aucun vrai cours, ni extrait, ni titre, ne doit entrer dans ce répo public. */
-export const CLE = 'github_pat_FAUSSE_cle_de_test';
-export const ACCES = { repo: 'Quelquun/cours-prives', cle: CLE };
+import type { SourceCours } from '../src/app/cours/bibliotheque.ts';
 
+/** Cours inventés : aucun vrai cours, ni extrait, ni titre, ne doit entrer dans ce répo public. */
 export const QCM = {
   format: 1,
   questions: [
@@ -17,9 +16,9 @@ export const QCM = {
   ],
 };
 
-export const COURS_INVENTE = {
-  'README.md': 'Ignoré',
-  'cours/bio/01-animal-invente/cours.md': '# Le zorglub\n\nTexte du cours.\n\n![Un zorglub de profil](zorglub.jpg)',
-  'cours/bio/01-animal-invente/qcm.json': JSON.stringify(QCM),
-  'cours/bio/01-animal-invente/zorglub.jpg': 'octets',
+export const COURS_INVENTE: SourceCours = {
+  cle: 'bio/01-animal-invente',
+  texte: '# Le zorglub\n\nTexte du cours.\n\n![Un zorglub de profil](zorglub.jpg)',
+  qcm: JSON.stringify(QCM),
+  images: { 'zorglub.jpg': './assets/abc.jpg' },
 };

@@ -1,20 +1,27 @@
 # Cours et QCM
 
-La partie « Réviser » lit des cours rangés dans un répo GitHub privé. **Ce répo-ci est public : aucun vrai cours, extrait ou titre ne doit y entrer**, même dans un test, un commit ou une PR. Les exemples sont inventés.
+Les cours de la partie « Réviser » sont écrits dans un répo privé, `MaloGdC/dive-lessons`, et ajoutés à l'appli au moment de la mise en ligne. Il n'y a rien à configurer sur le téléphone.
+
+**Ce répo-ci est public : aucun vrai cours, extrait ou titre ne doit y entrer**, même dans un test, un commit ou une PR. En revanche, une fois en ligne, les cours sont lisibles par toute personne qui ouvre l'appli.
 
 ## Format
 
-Un dossier par cours, `cours/<matière>/<cours>/`, en minuscules sans accent, chiffres et tirets. L'ordre d'affichage est celui des noms.
+Un dossier par cours, `cours/<matière>/<cours>/`, en minuscules sans accent, chiffres et tirets. L'ordre d'affichage est celui des noms. `exemples/cours` contient un exemple inventé.
 
 - `cours.md` : `# Titre` à la première ligne, puis du Markdown simple (`##`, `###`, paragraphes, listes sans sous-liste, citations, tableaux, images seules sur leur ligne, gras, italique). Le reste s'affiche comme du texte, HTML compris.
 - `qcm.json`, facultatif : `{ "format": 1, "questions": [...] }`. Chaque question a `id`, `question`, `choix` (`texte` et `juste`), `explication`, et si besoin `image` avec `descriptionImage`. Une seule question mal formée retire tout le QCM : une correction fausse serait pire.
-- Images jpg, png ou webp. Tout fichier de plus de 1 Mo est ignoré.
+- Images jpg, png ou webp. Tout fichier de plus de 1 Mo est ignoré. Toutes les images se téléchargent à l'installation : les garder légères.
 
-## Clé et téléchargement
+## Construction
 
-- L'appli n'accepte que les clés GitHub à accès limité (`github_pat_`). Il faut la limiter au répo des cours, avec `Contents` en lecture seule.
-- La clé est dans le `localStorage` du téléphone, jamais dans le code, et ne part que vers `api.github.com`, seul autre site autorisé par la politique de sécurité (`outils/construction.ts`). Elle n'est jamais réaffichée.
-- Tout autre site publié sur la même adresse `github.io` pourrait lire ce stockage : n'y publier que des sites de confiance.
-- À chaque ouverture de « Réviser », l'appli demande la liste des fichiers et ne télécharge que ceux dont l'empreinte a changé. L'index s'écrit en dernier : un téléchargement coupé laisse les anciens cours intacts.
-- Les cours sont dans un cache à part, `cours-no-die-dive`, que le service worker n'efface pas.
-- « Effacer la clé et les cours » retire aussi les résultats de QCM. Révoquer la clé sur GitHub n'efface pas les cours déjà téléchargés.
+`outils/cours.ts` lit le dossier donné par la variable `COURS` et l'inclut dans l'appli. Sans elle, c'est l'exemple inventé : les tests, la CI des PR et le développement ne voient jamais les vrais cours.
+
+Pour essayer de vrais cours en local : `COURS=../dive-lessons/cours npm run dev`.
+
+## Mise en ligne
+
+- Elle part à chaque fusion dans `main`, chaque nuit, ou à la demande : Actions, CI, « Run workflow » sur `main`. Une modification dans `dive-lessons` arrive donc en ligne au plus tard la nuit suivante.
+- GitHub arrête le passage de nuit après 60 jours sans activité dans ce répo. Il se réactive dans l'onglet Actions.
+- Seul le job « Mise en ligne » lit les cours. Son journal est public : il ne cite aucun nom de cours, et les images y portent un nom tiré de leur contenu.
+- La clé est le secret `COURS_CLE` de l'environnement `github-pages`, qui doit rester réservé à la branche `main`. C'est une clé GitHub à accès limité : le seul répo `dive-lessons`, `Contents` en lecture seule. Une PR, même venue d'un fork, ne peut pas la lire.
+- Si la clé manque ou a expiré, la mise en ligne échoue et la version précédente reste en place.

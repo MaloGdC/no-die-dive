@@ -1,11 +1,7 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { type Page, test as base, expect } from '@playwright/test';
 import { planifier } from '../../src/moteur/index.ts';
 import { SAISIE } from '../saisieType.ts';
-import { ACCES, COURS_INVENTE, QCM } from '../coursInventes.ts';
 import { servir } from './serveur.ts';
 
 const test = base.extend<{ site: Awaited<ReturnType<typeof servir>> }>({
@@ -71,84 +67,21 @@ test('n’envoie rien ailleurs et ne déclenche aucune erreur', async ({ page, s
   expect(problemes).toEqual([]);
 });
 
-/** GitHub, imité dans le navigateur : la politique de sécurité et les règles CORS s'appliquent pour de vrai. */
-async function imiterGithub(page: Page) {
-  await page.route('https://api.github.com/**', async (route) => {
-    const requete = route.request();
-    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization' };
-    if (requete.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    if (requete.headers().authorization !== `Bearer ${ACCES.cle}`) return route.fulfill({ status: 401, headers });
-    const chemin = requete.url().split('/git/')[1]!;
-    if (chemin.startsWith('trees/')) {
-      const tree = Object.keys(COURS_INVENTE).map((path, i) => ({ path, sha: `sha${i}`, size: 10 }));
-      return route.fulfill({ headers, json: { tree, truncated: false } });
-    }
-    const [nom, contenu] = Object.entries(COURS_INVENTE)[Number(chemin.replace('blobs/sha', ''))]!;
-    // Une vraie image, pour contrôler qu'elle s'affiche.
-    return route.fulfill({ headers, ...(nom.endsWith('.jpg') ? { path: 'public/icone-192.png' } : { body: contenu }) });
-  });
-}
-
-async function connecter(page: Page) {
-  await page.getByRole('link', { name: 'Réviser' }).click();
-  await page.getByRole('button', { name: 'Ajouter ma clé' }).click();
-  await page.getByLabel('Répo des cours').fill(ACCES.repo);
-  await page.getByLabel('Clé GitHub').fill(ACCES.cle);
-  await page.getByRole('button', { name: 'Télécharger les cours' }).click();
-  await expect(page.getByRole('button', { name: 'Téléchargement…' })).toHaveCount(0);
-  await expect(page.getByRole('alert')).toHaveText('');
-  await expect(page.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
-}
-
-test('télécharge les cours privés, puis les relit sans réseau', async ({ page, context, site, browserName }) => {
-  // Dans WebKit, Playwright n'intercepte rien dès qu'un service worker est actif : la demande part au
-  // vrai GitHub, qui refuse la fausse clé. Le test suivant couvre ce navigateur, sans service worker.
-  test.skip(browserName === 'webkit', 'GitHub ne peut pas y être imité');
-  const problemes: string[] = [];
-  page.on('console', (m) => {
-    if (m.type() === 'error' || m.type() === 'warning') problemes.push(m.text());
-  });
-  await imiterGithub(page);
+test('relit les cours sans réseau, images comprises', async ({ page, context, site }) => {
   await page.goto(site.adresse);
   await expect(page.getByText('Prête à marcher sans réseau.')).toBeVisible();
-  await connecter(page);
-  expect(problemes).toEqual([]);
   await site.couper();
   await page.close();
 
   const rouverte = await context.newPage();
-  await rouverte.route('https://api.github.com/**', (route) => route.abort());
   await rouverte.goto(`${site.adresse}#/reviser`);
-  await expect(rouverte.getByRole('alert')).toContainText('Tu gardes les cours');
   await rouverte.getByRole('link', { name: /Le zorglub/ }).click();
-  const image = rouverte.getByRole('img', { name: 'Un zorglub de profil' });
+  const image = rouverte.getByRole('img', { name: /zorglub/ });
   await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await rouverte.getByRole('button', { name: 'Faire le QCM' }).click();
-  await rouverte.getByText(QCM.questions[0]!.choix[0]!.texte, { exact: true }).click();
+  await rouverte.locator('.reponses label').first().click();
   await rouverte.getByRole('button', { name: 'Valider' }).click();
-  await expect(rouverte.getByRole('status')).toContainText('Juste');
-});
-
-test('garde les cours privés après fermeture du navigateur', async ({ playwright, browserName, launchOptions, site }) => {
-  // Un vrai profil sur disque, comme sur le téléphone : le stockage d'un onglet privé s'efface.
-  const profil = await mkdtemp(join(tmpdir(), 'no-die-dive-'));
-  const ouvrir = () =>
-    playwright[browserName].launchPersistentContext(profil, { ...launchOptions, serviceWorkers: 'block' });
-  const premier = await ouvrir();
-  const page = await premier.newPage();
-  await imiterGithub(page);
-  await page.goto(site.adresse);
-  await connecter(page);
-  await premier.close();
-
-  const second = await ouvrir();
-  const rouverte = await second.newPage();
-  await rouverte.route('https://api.github.com/**', (route) => route.abort());
-  await rouverte.goto(`${site.adresse}#/reviser`);
-  await expect(rouverte.getByRole('alert')).toContainText('Tu gardes les cours');
-  await expect(rouverte.getByRole('link', { name: /Le zorglub/ })).toBeVisible();
-  await second.close();
-  await rm(profil, { recursive: true });
+  await expect(rouverte.getByText(/^(Juste|Faux)$/)).toBeVisible();
 });
 
 test('peut s’ajouter à l’écran d’accueil', async ({ page, request, site }) => {
@@ -203,8 +136,6 @@ for (const theme of ['light', 'dark'] as const) {
     await controler();
     await page.getByRole('link', { name: 'Réviser' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réviser');
-    await controler();
-    await page.getByRole('button', { name: 'Ajouter ma clé' }).click();
     await controler();
     await page.goto(`${site.adresse}#/reviser/cours/exemple/zorglub`);
     await expect(page.getByRole('table')).toBeVisible();

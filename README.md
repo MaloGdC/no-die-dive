@@ -6,12 +6,12 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 
 - `src/moteur` : le calcul de décompression et de gaz, sans dépendance. Point d'entrée : `planifier`.
 - `src/app` : les écrans (React). Ils affichent les valeurs du moteur sans les arrondir de nouveau.
-- `src/app/cours` : les cours et QCM, lus dans un répo privé. Voir [`docs/cours.md`](docs/cours.md).
+- `src/app/cours` : les cours et QCM, ajoutés à la mise en ligne depuis un répo privé. Voir [`docs/cours.md`](docs/cours.md).
 - `src/app/carnet` : le carnet de plongée. Il ne se sert pas du moteur et ne change pas les réglages des plans.
 - `src/app/exercices` : les exercices de révision, inventés à chaque question.
 - `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
-- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `construction.ts` prépare le mode sans réseau.
+- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `cours.ts` ajoute les cours à l'appli et `construction.ts` prépare le mode sans réseau.
 - [`docs/verification.md`](docs/verification.md) : ce qui a été vérifié, les écarts et les limites.
 
 ## Installer sur iPhone
@@ -20,9 +20,9 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 2. Toucher Partager, puis « Sur l'écran d'accueil ».
 3. Ouvrir l'appli une fois avec du réseau et attendre « Prête à marcher sans réseau ».
 
-Les plans et le carnet restent sur le téléphone. Le carnet peut se sauvegarder dans un fichier, puis se réimporter. La partie « Réviser » est la seule à contacter un autre site, GitHub, et seulement avec ta clé. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
+Les plans et le carnet restent sur le téléphone. Le carnet peut se sauvegarder dans un fichier, puis se réimporter. L'appli ne contacte aucun autre site. Une mise à jour s'applique après avoir fermé puis rouvert l'appli.
 
-Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent.
+Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent. Une mise en ligne part aussi chaque nuit, pour les cours.
 
 ## Commandes
 

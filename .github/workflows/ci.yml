@@ -5,8 +5,10 @@ on:
     branches: [main, develop]
   pull_request:
   schedule:
-    # Chaque lundi : une faille peut être publiée sans que le code change.
-    - cron: '0 6 * * 1'
+    # Chaque nuit : met en ligne les cours modifiés, et signale une faille publiée sans que le code change.
+    - cron: '17 3 * * *'
+  # Le bouton « Run workflow », pour mettre en ligne un cours sans attendre la nuit.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -84,7 +86,7 @@ jobs:
     name: Mise en ligne
     # Seulement depuis main, et seulement si tous les contrôles sont passés.
     needs: [tests, navigateur, vulnerabilites]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -98,12 +100,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Le répo des cours est privé. La clé, en lecture seule, est un secret de l'environnement
+      # « github-pages », réservé à main : aucune PR ne peut la lire. Aucun autre job ne voit les cours.
+      - name: Présence de la clé des cours
+        env:
+          CLE: ${{ secrets.COURS_CLE }}
+        run: |
+          if [ -z "$CLE" ]; then
+            echo "::error::Le secret COURS_CLE manque dans l'environnement github-pages. Voir docs/cours.md."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MaloGdC/dive-lessons
+          token: ${{ secrets.COURS_CLE }}
+          path: cours-prives
+          persist-credentials: false
       # Sans cache npm : rien de ce qu'une autre branche a pu y écrire n'est mis en ligne.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run construire
+        env:
+          COURS: cours-prives/cours
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

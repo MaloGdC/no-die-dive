@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import type { Bibliotheque, Cours } from '../cours/bibliotheque.ts';
+import type { Cours } from '../cours/bibliotheque.ts';
 import type { Bloc, Morceau } from '../cours/markdown.ts';
 import { aller } from '../route.ts';
 
@@ -10,37 +9,12 @@ function Texte({ morceaux }: { readonly morceaux: readonly Morceau[] }) {
   });
 }
 
-interface ImageProps {
-  readonly cours: string;
-  readonly nom: string;
-  readonly description: string;
-  readonly bibliotheque: Bibliotheque;
-}
-
-export function ImageCours({ cours, nom, description, bibliotheque }: ImageProps) {
-  const [adresse, setAdresse] = useState('');
-  useEffect(() => {
-    let url = '';
-    let ferme = false;
-    void bibliotheque.image(cours, nom).then((contenu) => {
-      if (!contenu || ferme) return;
-      url = URL.createObjectURL(contenu);
-      setAdresse(url);
-    });
-    return () => {
-      ferme = true;
-      URL.revokeObjectURL(url);
-    };
-  }, [bibliotheque, cours, nom]);
+export function ImageCours({ cours, nom, description }: { readonly cours: Cours; readonly nom: string; readonly description: string }) {
+  const adresse = cours.images[nom];
   return adresse ? <img src={adresse} alt={description} /> : <p className="aide">Image : {description}</p>;
 }
 
-interface Props {
-  readonly cours: Cours;
-  readonly bibliotheque: Bibliotheque;
-}
-
-export function VueCours({ cours, bibliotheque }: Props) {
+export function VueCours({ cours }: { readonly cours: Cours }) {
   function afficher(bloc: Bloc, i: number) {
     switch (bloc.type) {
       case 'titre': {
@@ -76,7 +50,7 @@ export function VueCours({ cours, bibliotheque }: Props) {
         );
       }
       case 'image':
-        return <ImageCours key={i} {...bloc} cours={cours.cle} bibliotheque={bibliotheque} />;
+        return <ImageCours key={i} {...bloc} cours={cours} />;
       case 'tableau':
         return (
           <table key={i}>
