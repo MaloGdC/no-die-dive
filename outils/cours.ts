@@ -12,6 +12,7 @@ export interface DossierCours {
   readonly cle: string;
   readonly texte: string;
   readonly qcm?: string;
+  readonly especes?: string;
   /** Chemin complet de chaque image, par nom de fichier. */
   readonly images: Readonly<Record<string, string>>;
 }
@@ -41,6 +42,7 @@ export function lireDossierCours(racine: string): DossierCours[] {
         // Sans texte, l'appli signale un cours mal formé.
         texte: fichiers.includes('cours.md') ? lire('cours.md') : '',
         ...(fichiers.includes('qcm.json') ? { qcm: lire('qcm.json') } : {}),
+        ...(fichiers.includes('especes.json') ? { especes: lire('especes.json') } : {}),
         images: Object.fromEntries(fichiers.filter((f) => IMAGE.test(f)).map((f) => [f, join(dossier, f)])),
       };
     }),

@@ -1,3 +1,4 @@
+import { type Espece, lireEspeces } from './especes.ts';
 import { type Bloc, lireCours } from './markdown.ts';
 import { type Question, type Series, lireQcm } from './qcm.ts';
 
@@ -7,6 +8,7 @@ export interface SourceCours {
   readonly cle: string;
   readonly texte: string;
   readonly qcm?: string;
+  readonly especes?: string;
   /** Adresse de chaque image, par nom de fichier. */
   readonly images: Readonly<Record<string, string>>;
 }
@@ -20,6 +22,9 @@ export interface Cours {
   /** Vide s'il n'y a pas de QCM. */
   readonly questions: readonly Question[];
   readonly qcmIllisible: boolean;
+  /** Pour le jeu « Qui suis-je ? ». Vide si le cours n'en a pas. */
+  readonly especes: readonly Espece[];
+  readonly especesIllisibles: boolean;
   readonly images: Readonly<Record<string, string>>;
   /** Adresse de chaque page du PDF d'origine, dans l'ordre. Il remplace alors le texte. */
   readonly support: readonly string[];
@@ -49,19 +54,22 @@ function lireJson(texte: string | null): Record<string, unknown> {
 export function creerBibliotheque(ouvrir: () => Storage, sources: readonly SourceCours[]): Bibliotheque {
   const cours: Cours[] = [];
   const illisibles: string[] = [];
-  for (const { cle, texte, qcm, images } of sources) {
+  for (const { cle, texte, qcm, especes: brut, images } of sources) {
     const lu = lireCours(texte);
     if (!lu) {
       illisibles.push(cle);
       continue;
     }
     const questions = qcm === undefined ? [] : lireQcm(qcm);
+    const especes = brut === undefined ? [] : lireEspeces(brut, images);
     cours.push({
       cle,
       matiere: cle.split('/')[0]!,
       ...lu,
       questions: questions ?? [],
       qcmIllisible: questions === undefined,
+      especes: especes ?? [],
+      especesIllisibles: especes === undefined,
       images,
       support: Object.keys(images)
         .filter((nom) => PAGE_SUPPORT.test(nom))
