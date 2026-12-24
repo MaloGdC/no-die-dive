@@ -32,7 +32,10 @@ describe('cours d’exemple', () => {
     expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.getByRole('img', { name: /zorglub/ }).getAttribute('src')).toContain('zorglub.png');
 
-    await utilisateur.click(bouton('Voir le PDF'));
+    await utilisateur.click(bouton('Tous les cours'));
+    await utilisateur.click(await screen.findByRole('link', { name: /en PDF/ }));
+    await titre('Un cours en PDF');
+    expect(screen.queryByRole('article')).toBeNull();
     expect((await screen.findAllByRole('img', { name: /^Page/ })).map((i) => i.getAttribute('alt'))).toEqual([
       'Page 1 sur 2',
       'Page 2 sur 2',
@@ -40,7 +43,8 @@ describe('cours d’exemple', () => {
     await utilisateur.click(bouton('Agrandir les pages'));
     expect(bouton('Agrandir les pages').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('region').className).toContain('agrandi');
-    await utilisateur.click(bouton('Retour à la fiche'));
+    await utilisateur.click(bouton('Tous les cours'));
+    await utilisateur.click(await screen.findByRole('link', { name: /zorglub/ }));
 
     await utilisateur.click(await screen.findByRole('button', { name: 'Faire le QCM' }));
     expect(screen.getByRole('link', { name: 'Jeux' }).getAttribute('aria-current')).toBe('page');
@@ -105,9 +109,9 @@ describe('listes', () => {
   it('sépare la biologie et la plongée, et signale un cours mal formé', async () => {
     ouvrirReviser(SOURCES);
     await titre('Réviser');
-    expect(section('Biologie')).toEqual(['Le zorglubFiche']);
-    expect(section('Plongée')).toEqual(['Sans QCMFiche et PDF']);
-    expect(section('Ma matiere')).toEqual(['QCM casséFiche']);
+    expect(section('Biologie')).toEqual(['Le zorglub']);
+    expect(section('Plongée')).toEqual(['Sans QCM']);
+    expect(section('Ma matiere')).toEqual(['QCM cassé']);
     expect(page()).toContain('impossibles à afficher : bio/02-casse.');
   });
 
@@ -154,7 +158,6 @@ describe('contenu', () => {
   it.each([
     ['#/reviser/cours/bio/inconnu', 'Réviser'],
     ['#/reviser/inconnu/exemple/zorglub', 'Réviser'],
-    ['#/reviser/support/bio/01-animal-invente', 'Réviser'],
     ['#/jeux/inconnu/bio/01-animal-invente', 'Jeux'],
   ])('revient à la liste pour une adresse sans contenu : %s', async (adresse, attendu) => {
     ouvrirReviser([...EXEMPLES, COURS_INVENTE], adresse);
