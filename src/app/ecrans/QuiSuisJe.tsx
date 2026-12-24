@@ -24,6 +24,13 @@ const Liste = ({ points }: { readonly points: readonly string[] }) => (
   </ul>
 );
 
+/** Pour le récapitulatif. `saisie` est vide après « Je ne sais pas ». */
+interface Reponse {
+  readonly espece: Portrait;
+  readonly juste: boolean;
+  readonly saisie: string;
+}
+
 interface Props {
   readonly especes: readonly Portrait[];
   readonly bibliotheque: Bibliotheque;
@@ -36,7 +43,7 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
   const [saisie, setSaisie] = useState('');
   const [verdict, setVerdict] = useState<Verdict>();
   const [ficheOuverte, setFicheOuverte] = useState(false);
-  const [ratees, setRatees] = useState<readonly Portrait[]>([]);
+  const [reponses, setReponses] = useState<readonly Reponse[]>([]);
   const titre = useRef<HTMLHeadingElement>(null);
   const premiere = useRef(true);
 
@@ -60,28 +67,28 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
     return (
       <>
         <h1 tabIndex={-1} ref={titre}>
-          {serie.length - ratees.length} sur {serie.length}
+          {reponses.filter(({ juste }) => juste).length} sur {serie.length}
         </h1>
-        {ratees.length === 0 ? (
-          <p>Tout est juste.</p>
-        ) : (
-          <section className="carte cours">
-            <h2>À revoir</h2>
-            <ul>
-              {ratees.map(({ id, nom, explication }) => (
-                <li key={id}>
-                  <strong>{nom}</strong> {explication}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <section className="carte cours">
+          <h2>Tes réponses</h2>
+          <ol className="reponses">
+            {reponses.map(({ espece: { id, nom, explication }, juste, saisie: donnee }) => (
+              <li key={id} className={juste ? 'juste' : 'faux'}>
+                <strong>
+                  {juste ? 'Juste' : 'Faux'} : {nom}
+                </strong>
+                {!juste && <p>{donnee ? `Ta réponse : ${donnee}` : 'Tu ne savais pas.'}</p>}
+                {!juste && explication && <p>{explication}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
         <button
           type="button"
           className="principal"
           onClick={() => {
             setSerie(tirage());
-            setRatees([]);
+            setReponses([]);
             setRang(0);
           }}
         >
@@ -96,13 +103,13 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
   const fiche = verdict === 'faux' ? espece.fiche : undefined;
   const corrige = verdict === 'juste' || verdict === 'faux';
 
-  function repondre(e: Portrait, resultat: Verdict) {
+  function repondre(e: Portrait, resultat: Verdict, donnee: string) {
     setVerdict(resultat);
     if (resultat === 'vague') return;
     // Lu avant de noter : sans passage gardé, il se déduit des réponses précédentes.
     bibliotheque.garderPassage(JEU, avancer(bibliotheque.lirePassage(JEU), e.id, especes));
     bibliotheque.noter(JEU, e.id, resultat === 'juste');
-    if (resultat === 'faux') setRatees([...ratees, e]);
+    setReponses([...reponses, { espece: e, juste: resultat === 'juste', saisie: donnee }]);
   }
 
   function continuer() {
@@ -121,7 +128,7 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           if (corrige) continuer();
-          else repondre(espece, juger(saisie, espece, especes));
+          else repondre(espece, juger(saisie, espece, especes), saisie.trim());
         }}
       >
         <section key={espece.id} className="carte exercice" aria-label="Photos et réponse">
@@ -204,7 +211,7 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
           </>
         )}
         {!corrige && (
-          <button type="button" onClick={() => repondre(espece, 'faux')}>
+          <button type="button" onClick={() => repondre(espece, 'faux', '')}>
             Je ne sais pas
           </button>
         )}

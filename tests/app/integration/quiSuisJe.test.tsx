@@ -66,7 +66,12 @@ it('se joue du menu au résultat, et repropose l’espèce ratée', async () => 
   }
 
   await titre('1 sur 2');
-  expect(screen.getByRole('listitem').textContent).toContain('Blipoton rouge');
+  // Toutes les réponses, dans l'ordre joué : les justes sans détail, les ratées avec ce qui a été écrit.
+  const lignes = screen.getAllByRole('listitem').map((li) => li.textContent!.replaceAll('\u00a0', ' '));
+  expect(lignes.sort()).toEqual([
+    'Faux : Blipoton rougeTa réponse : zorglubRouge, avec un museau pointu.',
+    'Juste : Zorglub des sables',
+  ]);
   await utilisateur.click(bouton('Recommencer'));
   await titre('Qui suis-je ? 1 sur 2');
   // L'ordre est tiré au sort : on passe le zorglub s'il sort en premier.
@@ -95,13 +100,20 @@ it('se joue du menu au résultat, et repropose l’espèce ratée', async () => 
   await titre('Jeux');
 });
 
-it('dit « Tout est juste » sans erreur', async () => {
+it('montre aussi les réponses justes, et « Je ne sais pas »', async () => {
   const utilisateur = ouvrirJeu([source({ format: 1, especes: [ESPECES.especes[0]] })]);
   await titre('Qui suis-je ? 1 sur 1');
   await utilisateur.type(champ(), 'glouglou{Enter}');
   await utilisateur.click(bouton('Voir le résultat'));
   await titre('1 sur 1');
-  expect(screen.getByText('Tout est juste.')).toBeTruthy();
+  expect(screen.getByRole('listitem').textContent).toMatch(/^Juste.*Glouglou rouge$/);
+  await utilisateur.click(bouton('Recommencer'));
+  await titre('Qui suis-je ? 1 sur 1');
+  await utilisateur.click(bouton('Je ne sais pas'));
+  await utilisateur.click(bouton('Voir le résultat'));
+  await titre('0 sur 1');
+  expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  expect(screen.getByText('Tu ne savais pas.')).toBeTruthy();
 });
 
 it('signale des espèces mal formées, sans proposer le jeu', async () => {
