@@ -162,20 +162,26 @@ test('peut s’ajouter à l’écran d’accueil', async ({ page, request, site 
   for (const { src } of icons) expect((await request.get(new URL(src, manifeste).href)).ok()).toBe(true);
 });
 
+/** Accessibilité, largeur d'un petit iPhone et avertissement toujours visible. */
+async function preparerControle(page: Page, theme: 'light' | 'dark') {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.setViewportSize({ width: 320, height: 568 });
+  // Toujours les mêmes exercices d'une fois à l'autre : un échec doit pouvoir se rejouer.
+  await page.addInitScript(() => {
+    let graine = 1;
+    Math.random = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  });
+  return async () => {
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expect(page.getByText('Ne pas utiliser pour plonger')).toBeInViewport();
+  };
+}
+
+// Un test par groupe d'écrans : chacun doit tenir dans le délai, même sur une machine lente.
 for (const theme of ['light', 'dark'] as const) {
-  test(`reste lisible et tient dans l’écran (${theme})`, async ({ page, site }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await page.setViewportSize({ width: 320, height: 568 });
-    const controler = async () => {
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-      await expect(page.getByText('Ne pas utiliser pour plonger')).toBeInViewport();
-    };
-    // Toujours les mêmes exercices d'une fois à l'autre : un échec doit pouvoir se rejouer.
-    await page.addInitScript(() => {
-      let graine = 1;
-      Math.random = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
-    });
+  test(`les plans restent lisibles et tiennent dans l’écran (${theme})`, async ({ page, site }) => {
+    const controler = await preparerControle(page, theme);
     await page.goto(site.adresse);
     await controler();
     await saisir(page);
@@ -202,6 +208,11 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('link', { name: 'Mes plans' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mes plans');
     await controler();
+  });
+
+  test(`les cours et le QCM restent lisibles et tiennent dans l’écran (${theme})`, async ({ page, site }) => {
+    const controler = await preparerControle(page, theme);
+    await page.goto(site.adresse);
     await page.getByRole('link', { name: 'Réviser' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réviser');
     await controler();
@@ -222,6 +233,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText(/^(Juste|Faux)$/)).toBeVisible();
     await controler();
+  });
+
+  test(`« Qui suis-je ? » reste lisible et tient dans l’écran (${theme})`, async ({ page, site }) => {
+    const controler = await preparerControle(page, theme);
     await page.goto(`${site.adresse}#/jeux/especes`);
     for (let i = 0; i < 2; i++) {
       await expect(page.getByRole('img', { name: /^Photo 1/ })).toBeVisible();
@@ -236,7 +251,11 @@ for (const theme of ['light', 'dark'] as const) {
     }
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 sur 2');
     await controler();
-    for (const exercices of ['gaz', 'plan']) {
+  });
+
+  for (const exercices of ['gaz', 'plan']) {
+    test(`l’exercice « ${exercices} » reste lisible et tient dans l’écran (${theme})`, async ({ page, site }) => {
+      const controler = await preparerControle(page, theme);
       await page.goto(`${site.adresse}#/jeux/${exercices}`);
       for (let i = 0; i < 7; i++) {
         await controler();
@@ -247,6 +266,6 @@ for (const theme of ['light', 'dark'] as const) {
         if (i === 0) await controler();
         await page.getByRole('button', { name: 'Question suivante' }).click();
       }
-    }
-  });
+    });
+  }
 }
