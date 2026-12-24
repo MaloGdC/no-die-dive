@@ -887,6 +887,30 @@ legend {
   color: inherit;
 }
 
+/* Le mot « Juste » ou « Faux » dit déjà tout : le trait aide seulement à parcourir la liste. */
+.cours .reponses {
+  padding: 0;
+  list-style: none;
+}
+
+.reponses li {
+  margin: 0 0 12px;
+  padding-left: 12px;
+  border-left: 4px solid;
+}
+
+.reponses .juste {
+  border-color: #2e9e5b;
+}
+
+.reponses .faux {
+  border-color: #d0442f;
+}
+
+.reponses p {
+  margin: 4px 0 0;
+}
+
 /* Le « ? » d'une espèce ratée : une petite brique, sa fiche s'ouvre dessous. */
 form > .brique {
   width: 56px;
@@ -934,7 +958,7 @@ form > .brique {
   padding-top: 10px;
 }
 
-.reponses {
+.cours .reponses {
   grid-template-columns: 1fr;
 }
 
