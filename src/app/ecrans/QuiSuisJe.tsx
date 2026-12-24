@@ -16,6 +16,14 @@ export const portraits = ({ cours }: Bibliotheque): Portrait[] =>
     especes.map((e) => ({ ...e, id: `${cle}/${e.id}`, adresses: e.photos.map((nom) => images[nom]!) })),
   );
 
+const Liste = ({ points }: { readonly points: readonly string[] }) => (
+  <ul>
+    {points.map((point) => (
+      <li key={point}>{point}</li>
+    ))}
+  </ul>
+);
+
 interface Props {
   readonly especes: readonly Portrait[];
   readonly bibliotheque: Bibliotheque;
@@ -27,6 +35,7 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
   const [rang, setRang] = useState(0);
   const [saisie, setSaisie] = useState('');
   const [verdict, setVerdict] = useState<Verdict>();
+  const [ficheOuverte, setFicheOuverte] = useState(false);
   const [ratees, setRatees] = useState<readonly Portrait[]>([]);
   const titre = useRef<HTMLHeadingElement>(null);
   const premiere = useRef(true);
@@ -83,6 +92,8 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
     );
   }
 
+  // Après une erreur, la fiche dit tout : inutile de répéter sa phrase courte.
+  const fiche = verdict === 'faux' ? espece.fiche : undefined;
   const corrige = verdict === 'juste' || verdict === 'faux';
 
   function repondre(e: Portrait, resultat: Verdict) {
@@ -95,6 +106,7 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
   function continuer() {
     setSaisie('');
     setVerdict(undefined);
+    setFicheOuverte(false);
     setRang(rang + 1);
   }
 
@@ -147,13 +159,34 @@ export function QuiSuisJe({ especes, bibliotheque }: Props) {
               <p>
                 {verdict === 'juste' ? 'Juste' : 'Faux'} : {espece.nom}
               </p>
-              {espece.explication && <p>{espece.explication}</p>}
+              {espece.explication && !fiche && <p>{espece.explication}</p>}
             </div>
           )}
         </div>
         <button type="submit" className="principal" disabled={!corrige && saisie.trim() === ''}>
           {!corrige ? 'Valider' : rang + 1 < serie.length ? 'Espèce suivante' : 'Voir le résultat'}
         </button>
+        {fiche && (
+          <>
+            <button
+              type="button"
+              className="brique"
+              aria-label="Comment la reconnaître ?"
+              aria-expanded={ficheOuverte}
+              onClick={() => setFicheOuverte(!ficheOuverte)}
+            >
+              ?
+            </button>
+            {ficheOuverte && (
+              <section className="carte cours" aria-label={`Fiche : ${espece.nom}`}>
+                <h2>Comment la reconnaître</h2>
+                <Liste points={fiche.reconnaitre} />
+                <h2>Ses particularités</h2>
+                <Liste points={fiche.particularites} />
+              </section>
+            )}
+          </>
+        )}
         {!corrige && (
           <button type="button" onClick={() => repondre(espece, 'faux')}>
             Je ne sais pas

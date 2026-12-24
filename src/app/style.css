@@ -877,6 +877,20 @@ legend {
   max-height: 24vh;
 }
 
+/* Le « ? » d'une espèce ratée : une petite brique, sa fiche s'ouvre dessous. */
+form > .brique {
+  width: 56px;
+  margin: 12px auto;
+  padding: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.brique[aria-expanded='true'] {
+  background: var(--sur-eau);
+  color: #04203c;
+}
+
 .cours table {
   width: 100%;
   border-collapse: collapse;

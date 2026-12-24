@@ -247,6 +247,12 @@ for (const theme of ['light', 'dark'] as const) {
       await controler();
       await page.getByRole('button', { name: 'Je ne sais pas' }).click();
       await controler();
+      const brique = page.getByRole('button', { name: 'Comment la reconnaître ?' });
+      if (await brique.count()) {
+        await brique.click();
+        await expect(page.getByRole('region', { name: /^Fiche/ })).toBeVisible();
+        await controler();
+      }
       await page.getByRole('button', { name: /^(Espèce suivante|Voir le résultat)$/ }).click();
     }
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 sur 2');
