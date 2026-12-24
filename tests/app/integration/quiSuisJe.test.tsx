@@ -46,6 +46,7 @@ it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', as
       await utilisateur.click(bouton('Valider'));
       expect(statut()).toBe('Faux : Blipoton rouge');
     }
+    expect(screen.queryByRole('button', { name: 'Comment la reconnaître ?' }) !== null).toBe(photos.length === 1);
     expect(champ().closest('fieldset')).toHaveProperty('disabled', true);
     expect(screen.queryByRole('button', { name: 'Je ne sais pas' })).toBeNull();
     await utilisateur.click(bouton(i === 1 ? 'Espèce suivante' : 'Voir le résultat'));
@@ -58,6 +59,21 @@ it('se joue du menu au résultat, et repropose d’abord l’espèce ratée', as
   expect(screen.getAllByRole('img', { name: /espèce à trouver/ })).toHaveLength(1);
   await utilisateur.click(bouton('Je ne sais pas'));
   expect(statut()).toBe('Faux : Blipoton rouge');
+  const brique = bouton('Comment la reconnaître ?');
+  expect(brique.textContent).toBe('?');
+  expect(screen.queryByRole('region', { name: 'Fiche : Blipoton rouge' })).toBeNull();
+  await utilisateur.click(brique);
+  expect(brique.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByRole('region', { name: 'Fiche : Blipoton rouge' }).textContent).toBe(
+    'Comment la reconnaîtreCorps rouge vif.Museau en pointe.Ses particularitésIl ronfle quand il dort.Il n’existe pas.',
+  );
+  // Elle ne reste pas ouverte pour l'espèce suivante.
+  await utilisateur.click(bouton('Espèce suivante'));
+  await titre('Qui suis-je ? 2 sur 2');
+  await utilisateur.click(bouton('Je ne sais pas'));
+  expect(screen.queryByRole('region', { name: /^Fiche/ })).toBeNull();
+  // Sans fiche, la phrase courte reste.
+  expect(statut()).toBe('Faux : Zorglub des sablesSept bras et des rayures bleues et jaunes.');
   await utilisateur.click(bouton('Tous les jeux'));
   await titre('Jeux');
 });

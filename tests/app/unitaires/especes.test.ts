@@ -24,6 +24,9 @@ describe('lecture', () => {
     ['photos absentes', { format: 1, especes: [{ ...e, photos: undefined }] }],
     ['aucune photo', { format: 1, especes: [{ ...e, photos: [] }] }],
     ['photo introuvable', { format: 1, especes: [{ ...e, photos: ['constructor'] }] }],
+    ['fiche nulle', { format: 1, especes: [{ ...e, fiche: null }] }],
+    ['fiche sans particularités', { format: 1, especes: [{ ...e, fiche: { reconnaitre: ['Rouge'] } }] }],
+    ['fiche avec une liste vide', { format: 1, especes: [{ ...e, fiche: { reconnaitre: [], particularites: ['x'] } }] }],
     ['explication vide', { format: 1, especes: [{ ...e, explication: '' }] }],
   ])('refuse tout si une espèce est mal formée : %s', (_, contenu) => {
     expect(lire(contenu)).toBeUndefined();

@@ -33,6 +33,7 @@ export const ESPECES = {
       tropVagues: ['bestiole'],
       photos: ['a.webp', 'b.webp'],
       explication: 'Il est rouge.',
+      fiche: { reconnaitre: ['Tout rouge.'], particularites: ['Il glougloute.'] },
     },
     { id: 'zig', nom: 'Zig', acceptes: [], tropVagues: [], photos: ['b.webp'] },
   ],
