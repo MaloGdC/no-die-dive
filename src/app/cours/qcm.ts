@@ -60,13 +60,16 @@ export function melanger<T>(elements: readonly T[]): T[] {
   return melange;
 }
 
-/** D'abord les questions ratées, puis les nouvelles, puis celles réussies le moins souvent. */
-export function tirer(questions: readonly Question[], series: Series): Question[] {
-  const rang = ({ id }: Question) => series[id] ?? 0.5;
-  return melanger(questions)
+/** D'abord ce qui est raté, puis ce qui est nouveau, puis ce qui est réussi le moins souvent. */
+export function tirerSerie<T extends { readonly id: string }>(elements: readonly T[], series: Series): T[] {
+  const rang = ({ id }: T) => series[id] ?? 0.5;
+  return melanger(elements)
     .sort((a, b) => rang(a) - rang(b))
-    .slice(0, QUESTIONS_PAR_SERIE)
-    .map((question) => ({ ...question, choix: melanger(question.choix) }));
+    .slice(0, QUESTIONS_PAR_SERIE);
+}
+
+export function tirer(questions: readonly Question[], series: Series): Question[] {
+  return tirerSerie(questions, series).map((question) => ({ ...question, choix: melanger(question.choix) }));
 }
 
 /** Tout juste ou faux : il faut cocher toutes les bonnes réponses, et elles seules. */

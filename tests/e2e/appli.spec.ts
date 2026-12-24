@@ -92,6 +92,9 @@ test('relit les cours sans réseau, images comprises', async ({ page, context, s
   await rouverte.locator('.reponses label').first().click();
   await rouverte.getByRole('button', { name: 'Valider' }).click();
   await expect(rouverte.getByText(/^(Juste|Faux)$/)).toBeVisible();
+  await rouverte.goto(`${site.adresse}#/jeux/especes`);
+  const photo = rouverte.getByRole('img', { name: /^Photo 1/ });
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('passe à la nouvelle version sans fermer l’appli', async ({ page }) => {
@@ -218,6 +221,20 @@ for (const theme of ['light', 'dark'] as const) {
     await page.locator('.reponses label').first().click();
     await page.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText(/^(Juste|Faux)$/)).toBeVisible();
+    await controler();
+    await page.goto(`${site.adresse}#/jeux/especes`);
+    for (let i = 0; i < 2; i++) {
+      await expect(page.getByRole('img', { name: /^Photo 1/ })).toBeVisible();
+      await controler();
+      await page.getByLabel('Nom de l’espèce').fill('animal');
+      await page.getByRole('button', { name: 'Valider' }).click();
+      await expect(page.getByText('Trop vague')).toBeVisible();
+      await controler();
+      await page.getByRole('button', { name: 'Je ne sais pas' }).click();
+      await controler();
+      await page.getByRole('button', { name: /^(Espèce suivante|Voir le résultat)$/ }).click();
+    }
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 sur 2');
     await controler();
     for (const exercices of ['gaz', 'plan']) {
       await page.goto(`${site.adresse}#/jeux/${exercices}`);

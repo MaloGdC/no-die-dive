@@ -861,6 +861,22 @@ legend {
   border-radius: 10px;
 }
 
+.photos {
+  display: grid;
+  gap: 10px;
+}
+
+/* La même hauteur quelle que soit la photo : le champ reste visible dessous. */
+.photos img {
+  width: 100%;
+  max-height: 45vh;
+  object-fit: contain;
+}
+
+.photos img:not(:only-child) {
+  max-height: 32vh;
+}
+
 .cours table {
   width: 100%;
   border-collapse: collapse;
