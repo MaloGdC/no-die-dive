@@ -82,23 +82,23 @@ it('pose chaque sorte une fois avant d’en reprendre une, au dixième si demand
 });
 
 it.each([
-  ['Calculs de gaz', '#/reviser/gaz'],
-  ['Lire un plan', '#/reviser/plan'],
-])('%s : s’ouvre depuis « Réviser » et y revient', async (nom, adresse) => {
-  window.location.hash = '#/reviser';
+  ['Calculs de gaz', '#/jeux/gaz'],
+  ['Lire un plan', '#/jeux/plan'],
+])('%s : s’ouvre depuis « Jeux » et y revient', async (nom, adresse) => {
+  window.location.hash = '#/jeux';
   const utilisateur = ouvrir();
   await utilisateur.click(screen.getByRole('link', { name: new RegExp(nom) }));
   await waitFor(() => expect(window.location.hash).toBe(adresse));
   await titre(nom);
   await utilisateur.click(bouton('Terminer'));
-  await titre('Réviser');
+  await titre('Jeux');
 });
 
 it('repart à zéro en passant d’une sorte d’exercices à l’autre', async () => {
-  window.location.hash = '#/reviser/gaz';
+  window.location.hash = '#/jeux/gaz';
   const utilisateur = ouvrir();
   await utilisateur.type(screen.getByRole('textbox'), '1{Enter}');
-  await act(async () => void (window.location.hash = '#/reviser/plan'));
+  await act(async () => void (window.location.hash = '#/jeux/plan'));
   await titre('Lire un plan');
   expect(page()).toContain('sur 0');
   expect(bouton('Valider')).toHaveProperty('disabled', true);

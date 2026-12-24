@@ -20,6 +20,7 @@ function environnement(reseau: (url: string) => Response) {
           if (reponses.some(([, r]) => !r.ok)) throw new TypeError('Fichier manquant');
           for (const [url, reponse] of reponses) contenu.set(url, reponse);
         },
+        put: async (url: string, reponse: Response) => void contenu.set(url, reponse),
         match: async (url: string) => contenu.get(url),
       };
     },
@@ -101,6 +102,18 @@ it('prend le relais une fois complète, et ne garde que la version précédente'
   // Une page de l'ancienne version, encore ouverte, trouve toujours ses images.
   const image = await declencher('fetch', { method: 'GET', mode: 'no-cors', url: `${PORTEE}assets/image.webp` });
   expect(await texte(image)).toBe('ancienne image');
+});
+
+it('ne retélécharge pas un fichier d’« assets » déjà présent, mais toujours le reste', async () => {
+  const reseau = vi.fn((url: string) => new Response(`réseau ${url}`));
+  const { portee, contenus, declencher } = environnement(reseau);
+  const ancien = FICHIERS.map(([chemin]) => [new URL(chemin, PORTEE).href, new Response('ancien')] as const);
+  contenus.set('no-die-dive-v1', new Map(ancien));
+  installer(portee, 'v2', FICHIERS);
+  await declencher('install');
+  expect(reseau.mock.calls).toEqual([[PORTEE]]);
+  expect(contenus.get('no-die-dive-v2')!.size).toBe(2);
+  expect(await texte(contenus.get('no-die-dive-v2')!.get(`${PORTEE}assets/index.js`))).toBe('ancien');
 });
 
 it('se branche sur l’environnement du navigateur', async () => {

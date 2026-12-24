@@ -1,6 +1,7 @@
 import type { Cours } from '../cours/bibliotheque.ts';
 import type { Bloc, Morceau } from '../cours/markdown.ts';
 import { aller } from '../route.ts';
+import { Support } from './Support.tsx';
 
 function Texte({ morceaux }: { readonly morceaux: readonly Morceau[] }) {
   return morceaux.map(({ texte, style }, i) => {
@@ -82,9 +83,13 @@ export function VueCours({ cours }: { readonly cours: Cours }) {
   return (
     <>
       <h1 tabIndex={-1}>{cours.titre}</h1>
-      <article className="carte cours">{cours.blocs.map(afficher)}</article>
+      {cours.support.length > 0 ? (
+        <Support pages={cours.support} />
+      ) : (
+        <article className="carte cours">{cours.blocs.map(afficher)}</article>
+      )}
       {cours.questions.length > 0 && (
-        <button type="button" className="principal" onClick={() => aller(`reviser/qcm/${cours.cle}`)}>
+        <button type="button" className="principal" onClick={() => aller(`jeux/qcm/${cours.cle}`)}>
           Faire le QCM
         </button>
       )}
