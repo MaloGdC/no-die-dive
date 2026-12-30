@@ -12,6 +12,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 - `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
 - `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `cours.ts` ajoute les cours à l'appli et `construction.ts` prépare le mode sans réseau.
+- [`docs/PLANNING.md`](docs/PLANNING.md) : les sessions à venir. L’avancement est dans [`docs/JOURNAL.md`](docs/JOURNAL.md), la méthode dans [`docs/METHODE-PLANNING.md`](docs/METHODE-PLANNING.md).
 - [`docs/verification.md`](docs/verification.md) : ce qui a été vérifié, les écarts et les limites.
 
 ## Installer sur iPhone
