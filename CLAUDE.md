@@ -7,13 +7,13 @@ Planificateur de plongée pour iPhone. Répondre et documenter en français. Pr�
 La méthode est dans `docs/METHODE-PLANNING.md`, le planning dans `docs/PLANNING.md`.
 
 1. Lire la dernière entrée de `docs/JOURNAL.md` et l'objectif de la session en cours dans le planning.
-2. Ne travailler que sur cette session. Une idée hors sujet va dans le journal.
+2. Ne travailler que sur cette session. Une idée hors sujet, dont les idées de jeux, va dans le journal.
 3. Une seule pull request par session, vers `main` (`develop` ne sert plus), avec l'objectif, le résultat des tests et la liste « À essayer ce soir ».
 4. Ne jamais fusionner soi-même et ne pas commencer la session suivante avant la fusion.
 5. Ne jamais changer un objectif, un seuil ou un test pour le faire passer.
 6. Dire clairement ce qui n'a pas pu être vérifié dans le cloud.
 
-Seules exceptions au point 4 : les deux attentes en parallèle décrites dans le planning.
+Seules exceptions au point 4 : les attentes en parallèle décrites dans le planning.
 
 ## Règles du projet
 

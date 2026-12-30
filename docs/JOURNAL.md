@@ -13,7 +13,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 ### 2026-12-30, préparation du planning
 
 - Fait : méthode, planning, journal et consignes pour Claude. Aucun code.
-- Résultat mesuré : 27 sessions, 54 à 82 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
+- Résultat mesuré : 27 sessions, 55 à 84 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
 - Objectif rempli : à dire en relisant le planning
 - Prochaine action : trancher D2, puis fusionner
 
@@ -31,6 +31,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-30 | D1 : Claude ne fusionne jamais. Une PR par session, vers `main`, fusionnée après essai. `develop` ne sert plus | Remplace l'accord du 23 décembre |
 | 2026-12-30 | D9 : la révision reste après la confiance dans le calcul | L'examen laisse le temps, à revoir si le planning glisse |
 | 2026-12-30 | Ajout d'une étape interface et des jeux et QCM. Révision et jeux passent avant les successives | Demandé après relecture. L'interface d'abord évite de refaire les écrans suivants |
+| 2026-12-30 | L'étape interface s'ouvre par une review de tous les écrans. Les idées de jeux arrivent au fil de l'eau | Demandé |
 
 ## Décisions à prendre
 

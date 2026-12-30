@@ -2,7 +2,7 @@
 
 Écrit le 30 décembre 2026 selon la [méthode](METHODE-PLANNING.md), à partir du [cahier des charges](https://claude.ai/artifact/QAp5pZBunmF7MYBNgmy7CH) validé le 22 décembre, de l'état réel du code et des décisions prises depuis. L'avancement se suit dans le [journal](JOURNAL.md).
 
-- **Reste à faire :** 27 sessions, 54 à 82 heures.
+- **Reste à faire :** 27 sessions, 55 à 84 heures.
 - **À 5 heures par semaine :** 11 à 17 semaines, sans compter les nouveaux cours ni l'attente des 10 plongées d'essai.
 - **Les heures sont les tiennes :** essais, relevés, relectures et fusions. Ce sont des estimations, à corriger après l'étape 1.
 
@@ -85,13 +85,13 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 
 ## Étape 3 : interface
 
-10 à 15 heures. Elle passe avant les successives et le nitrox, pour que leurs écrans soient faits une seule fois, dans le nouveau style.
+11 à 17 heures. On commence par repasser tous les écrans ensemble pour les réimaginer : les sessions 8 à 10 appliquent ce qui en sort. Cette étape passe avant les successives et le nitrox, pour que leurs écrans soient faits une seule fois, dans le nouveau style.
 
-Point de départ, mesuré sur un écran d'iPhone 13 : un plan occupe 2,6 écrans de haut, ses alertes ne sont pas visibles sans défiler, le bouton « Calculer le plan » non plus, et 2 onglets sur 5 servent aux plans. À compléter avec ce qui te paraît brouillon.
+Point de départ, mesuré sur un écran d'iPhone 13 : un plan occupe 2,6 écrans de haut, ses alertes ne sont pas visibles sans défiler, le bouton « Calculer le plan » non plus, et 2 onglets sur 5 servent aux plans. La review complètera cette liste.
 
 | Session | Travail de Claude | Objectif à valider | Ta soirée | Heures | Statut |
 | --- | --- | --- | --- | --- | --- |
-| 7. Diagnostic et maquettes | Captures de tous les écrans, liste des défauts, deux directions dessinées pour l'écran du plan et l'accueil | Chaque écran a sa liste de défauts, relue par toi, et une seule direction est choisie | Entourer ce qui te gêne, choisir une maquette | 2 à 3 | À faire |
+| 7. Review des écrans | Préparer les captures de tous les écrans, puis dessiner les maquettes au fil de tes remarques | Chaque écran a une décision écrite (garder, changer ou supprimer), et chaque écran à changer a une maquette que tu as validée | Passer les écrans en revue avec Claude et les réimaginer un par un | 3 à 5 | À faire |
 | 8. Style commun | Une seule série de titres, boutons, cartes et couleurs, avec la navigation | Tous les écrans utilisent cette série, chaque bouton fait 44 points de haut au moins, et le contrôle d'accessibilité ne relève rien | Parcourir tous les onglets et noter ce qui détonne | 2 à 3 | À faire |
 | 9. Écrans du plan | Questions, saisie, plan et « Mes plans » | Pour un plan à 3 paliers, le moment de quitter le fond, les paliers et les alertes tiennent sur le premier écran, et aucune information de sécurité n'a disparu | Faire 3 plans, dont un refusé | 2 à 3 | À faire |
 | 10. Écrans du carnet et de la révision | « Carnet », « Réviser » et « Jeux » | Noter une plongée, ouvrir un cours et lancer un jeu prennent chacun 2 touches au plus depuis l'onglet | Faire ces trois actions, puis une série de jeu complète | 2 à 3 | À faire |
@@ -107,11 +107,15 @@ Point de départ, mesuré sur un écran d'iPhone 13 : un plan occupe 2,6 écrans
 | --- | --- | --- | --- | --- | --- |
 | 12. Relecture des QCM | Corriger ce que tu signales, remplacer les pages des PDF corrigés | 127 questions relues sur 127 (74 de N3, 53 de bio), aucune réponse contestée restante, et les 3 points signalés dans les PDF de N3 corrigés | Répondre aux QCM et noter les questions douteuses | 3 à 4 | À faire |
 | 13. Exercices contrôlés à la main | Corriger les énoncés ambigus | 10 exercices faits sur papier sur 10 donnent la réponse de l'appli, à l'arrondi près | Faire les 10 exercices | 2 à 3 | À faire |
-| 14. Règles des nouveaux jeux | Une page par jeu : but, déroulement, fin de partie, questions tirées des cours | 2 jeux décrits, un pour la bio et un pour le N3, chacun joué une fois sur papier jusqu'au bout | Décrire tes idées, jouer sur papier, choisir les deux | 1 à 2 | À faire |
-| 15. Nouveau jeu de bio | Le jeu choisi, alimenté par les cours | 20 parties de suite sans blocage, et chaque erreur donne la bonne réponse avec une explication | Jouer 3 parties et noter les réponses contestées | 2 à 3 | À faire |
-| 16. Nouveau jeu de N3 | Le jeu choisi, alimenté par les cours et les exercices | 20 parties de suite sans blocage, et chaque erreur donne la bonne réponse avec une explication | Jouer 3 parties et noter les réponses contestées | 2 à 3 | À faire |
+| 14. Règles des deux premiers jeux | Une page par jeu : but, déroulement, fin de partie, questions tirées des cours | 2 de tes idées décrites, chacune jouée une fois sur papier jusqu'au bout | Donner tes idées, jouer sur papier | 1 à 2 | À faire |
+| 15. Premier nouveau jeu | Le jeu, alimenté par les cours de bio, de N3 ou les deux | 20 parties de suite sans blocage, et chaque erreur donne la bonne réponse avec une explication | Jouer 3 parties et noter les réponses contestées | 2 à 3 | À faire |
+| 16. Deuxième nouveau jeu | Le jeu, alimenté par les cours de bio, de N3 ou les deux | 20 parties de suite sans blocage, et chaque erreur donne la bonne réponse avec une explication | Jouer 3 parties et noter les réponses contestées | 2 à 3 | À faire |
 
 **On continue si** tu t'en sers vraiment pour réviser : au moins 3 fois en deux semaines.
+
+### Tes idées de jeux, au fil de l'eau
+
+Chaque idée est notée dans le journal dès que tu la donnes. S'il n'y en a pas encore quand la session 14 arrive, on passe à l'étape 5, et les sessions 14 à 16 reviennent avec la première idée. À partir du troisième jeu, compter 3 à 5 heures de plus par jeu, hors total.
 
 ### À chaque nouveau cours
 
@@ -159,19 +163,19 @@ Une petite session à part, dès que tu déposes un PDF. Elle prend 1 à 2 heure
 
 **On continue si** aucun écart ne reste inexpliqué. C'est la fin du cahier des charges actuel.
 
-## Deux attentes en parallèle
+## Attentes en parallèle
 
-La méthode interdit de commencer une session avant la validation de la précédente. Deux objectifs dépendent du calendrier, pas du travail. Ils avancent donc à côté, sans bloquer les autres sessions :
+La méthode interdit de commencer une session avant la validation de la précédente. Certaines choses dépendent du calendrier, pas du travail. Elles avancent donc à côté, sans bloquer les autres sessions :
 
 - **Les 14 jours sans ouverture** de la session 5 : ils portent sur la vraie appli, à ne pas ouvrir pendant ce temps. L'adresse d'essai reste utilisable.
 - **Les 10 plongées** de la session 27 : elles commencent après l'étape 2, si la décision D3 l'autorise. Avant l'étape 5, l'appli refuse toute plongée à moins de 12 h de la précédente, donc seule la première de la journée compte.
+- **Les nouveaux cours et les idées de jeux** de l'étape 4 : ils arrivent quand tu les as.
 
 ## Reporté
 
 - **Dans le cahier des charges, « selon le besoin » :** altitude, profils à plusieurs niveaux, comparaison avec les tables MN90.
 - **Hors v1, sans date :** eau douce, gaz de déco, trimix, suivi pendant la plongée.
 - **Proposé, sans réponse :** curseur « et si ? », fiche épurée à recopier, sauvegarde et réimport de tous les plans (aujourd'hui, un plan s'exporte en texte mais ne se réimporte pas).
-- **Autres jeux :** au-delà des deux de l'étape 4, si tu en as l'idée.
 - **Écarté pour l'instant :** le lien entre le carnet et la planification, sauf si la décision D7 le demande.
 
 ## Vérification des totaux
@@ -180,12 +184,12 @@ La méthode interdit de commencer une session avant la validation de la précéd
 | --- | --- | --- |
 | 1. Essayer sans risque | 1 et 2 | 3 à 4 |
 | 2. Confiance dans le calcul | 3 à 6 | 8 à 13 |
-| 3. Interface | 7 à 11 | 10 à 15 |
+| 3. Interface | 7 à 11 | 11 à 17 |
 | 4. Révision, QCM et jeux | 12 à 16 | 10 à 15 |
 | 5. Plongées successives | 17 à 22 | 12 à 19 |
 | 6. Nitrox | 23 à 26 | 8 à 12 |
 | 7. Période d'essai | 27 | 3 à 4 |
-| **Total** | **27** | **54 à 82** |
+| **Total** | **27** | **55 à 84** |
 
 Les sessions 2 et 14 passent sous les 2 heures conseillées : elles restent seules parce qu'elles ont leur propre sujet.
 
