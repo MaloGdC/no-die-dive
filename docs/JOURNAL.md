@@ -1,0 +1,50 @@
+# Journal
+
+Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
+
+## Où on en est
+
+- **Session en cours :** aucune. La session 1 commence quand ce planning est fusionné et que D1 et D2 sont tranchées.
+- **Objectif :** une PR non fusionnée s'ouvre sur l'iPhone, sans toucher aux vrais plans ni au carnet.
+- **Temps passé au total :** 0 h depuis le début du planning. Le temps d'avant n'a pas été noté.
+
+## Séances
+
+### 2026-12-30, préparation du planning
+
+- Fait : méthode, planning, journal et consignes pour Claude. Aucun code.
+- Résultat mesuré : 19 sessions, 39 à 59 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
+- Objectif rempli : à dire en relisant le planning
+- Prochaine action : trancher D1 et D2, puis fusionner
+
+## Décisions
+
+| Date | Décision | Raison |
+| --- | --- | --- |
+| 2026-12-22 | Cahier des charges validé | Feu vert pour coder |
+| 2026-12-22 | Dans le doute, arrondir au plus sécuritaire | Règle pour toute l'appli |
+| 2026-12-22 | RGBM approché livré avec les successives | Identique à Bühlmann sans marge pour une plongée isolée |
+| 2026-12-23 | Le temps au fond commence à l'arrivée au fond | C'est ce que veut dire « 5 min au fond » |
+| 2026-12-23 | Carnet séparé de la planification, pour l'instant | Demandé |
+| 2026-12-24 | Cours dans un répo privé, lisibles dans l'appli | Aucun réglage sur le téléphone |
+| 2026-12-30 | Avancer par sessions validées, à 5 h par semaine | Organiser le projet |
+
+## Décisions à prendre
+
+Le détail et les conseils sont dans le [planning](PLANNING.md#décisions-à-prendre).
+
+| Question | À trancher avant |
+| --- | --- |
+| D1. Qui fusionne les PR ? | Session 1 |
+| D2. Adresse d'essai, ou fusionner puis essayer ? | Session 1 |
+| D9. Quand a lieu le N3 ? | Session 3 |
+| D4. Quel plan à 60 m montrer au moniteur ? | Session 6 |
+| D5. Accepter le recul de 8 s de la DTR ? | Session 6 |
+| D3. Quand retirer « Ne pas utiliser pour plonger » ? | Fin de l'étape 2 |
+| D6. Que faire si le RGBM approché est moins prudent ? | Session 7 |
+| D7. D'où vient la plongée précédente ? | Session 8 |
+| D8. Quels mélanges et quelle ppO2 en nitrox ? | Session 13 |
+
+## Idées hors session
+
+Rien pour l'instant.
