@@ -4,18 +4,25 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 
 ## Où on en est
 
-- **Session en cours :** aucune. La session 1 commence quand ce planning est fusionné et que D2 est tranchée.
+- **Session en cours :** 1, version d'essai. À fusionner, puis à valider sur l'iPhone.
 - **Objectif :** une PR non fusionnée s'ouvre sur l'iPhone, sans toucher aux vrais plans ni au carnet.
 - **Temps passé au total :** 0 h depuis le début du planning. Le temps d'avant n'a pas été noté.
 
 ## Séances
 
+### 2026-12-30, session 1 : version d'essai
+
+- Fait : une seconde appli à l'adresse `essai/`, avec un bandeau violet, son nom, son icône, ses plans et son carnet. La mise en ligne y place la PR verte la plus récente.
+- Résultat mesuré : dans un navigateur, une plongée notée dans une appli n'apparaît pas dans l'autre, même sans réseau. Pas encore vu sur l'iPhone.
+- Objectif rempli : à dire après l'essai sur l'iPhone
+- Prochaine action : fusionner, puis ouvrir l'adresse d'essai
+
 ### 2026-12-30, préparation du planning
 
 - Fait : méthode, planning, journal et consignes pour Claude. Aucun code.
 - Résultat mesuré : 27 sessions, 55 à 84 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
-- Objectif rempli : à dire en relisant le planning
-- Prochaine action : trancher D2, puis fusionner
+- Objectif rempli : oui, planning validé et fusionné
+- Prochaine action : session 1
 
 ## Décisions
 
@@ -32,6 +39,9 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-30 | D9 : la révision reste après la confiance dans le calcul | L'examen laisse le temps, à revoir si le planning glisse |
 | 2026-12-30 | Ajout d'une étape interface et des jeux et QCM. Révision et jeux passent avant les successives | Demandé après relecture. L'interface d'abord évite de refaire les écrans suivants |
 | 2026-12-30 | L'étape interface s'ouvre par une review de tous les écrans. Les idées de jeux arrivent au fil de l'eau | Demandé |
+| 2026-12-30 | Planning validé | Relu |
+| 2026-12-30 | [Version 2 du cahier des charges](https://claude.ai/artifact/9i1PnpfuAvnURJAsPgecf6) validée. Elle remplace la première | Carnet, révision et interface manquaient |
+| 2026-12-30 | D2 : une adresse d'essai, conseil suivi à la validation de la version 2 | Voir une nouveauté avant de l'accepter |
 
 ## Décisions à prendre
 
@@ -39,12 +49,12 @@ Le détail et les conseils sont dans le [planning](PLANNING.md#décisions-à-pre
 
 | Question | À trancher avant |
 | --- | --- |
-| D2. Adresse d'essai, ou fusionner puis essayer ? | Session 1 |
 | D4. Quel plan à 60 m montrer au moniteur ? | Session 6 |
 | D5. Accepter le recul de 8 s de la DTR ? | Session 6 |
 | D3. Quand retirer « Ne pas utiliser pour plonger » ? | Fin de l'étape 2 |
 | D6. Que faire si le RGBM approché est moins prudent ? | Session 17 |
 | D7. D'où vient la plongée précédente ? | Session 18 |
+| D10. Que deviennent les écrans ? | Session 7 |
 | D8. Quels mélanges et quelle ppO2 en nitrox ? | Session 23 |
 
 ## Idées hors session

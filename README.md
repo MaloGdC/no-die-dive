@@ -11,7 +11,7 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 - `src/app/exercices` : les exercices de révision, inventés à chaque question.
 - `src/horsligne` : le service worker, qui garde l'appli sur l'appareil.
 - `tests` : tests unitaires et d'intégration, et plans de référence.
-- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `cours.ts` ajoute les cours à l'appli et `construction.ts` prépare le mode sans réseau.
+- `outils` : programmes qui produisent les plans de référence avec Subsurface et decotengu. Ils ne font pas partie de l'appli. `cours.ts` ajoute les cours à l'appli et `construction.ts` prépare le mode sans réseau. `essai.ts` choisit la PR de la version d'essai.
 - [`docs/PLANNING.md`](docs/PLANNING.md) : les sessions à venir. L’avancement est dans [`docs/JOURNAL.md`](docs/JOURNAL.md), la méthode dans [`docs/METHODE-PLANNING.md`](docs/METHODE-PLANNING.md).
 - [`docs/verification.md`](docs/verification.md) : ce qui a été vérifié, les écarts et les limites.
 
@@ -24,6 +24,14 @@ Planification de plongées à l'air, hors ligne, sur iPhone.
 Les plans et le carnet restent sur le téléphone. Le carnet peut se sauvegarder dans un fichier, puis se réimporter. L'appli ne contacte aucun autre site. Une mise à jour arrive à l'ouverture ou au retour dans l'appli, s'il y a du réseau : elle s'applique seule tant que rien n'a été touché, sinon l'appli la propose.
 
 Chaque fusion dans `main` met l'appli en ligne, si tous les contrôles de la CI passent. Une mise en ligne part aussi chaque nuit, pour les cours.
+
+## Essayer une nouveauté avant de l'accepter
+
+L'adresse d'essai, <https://malogdc.github.io/no-die-dive/essai/>, montre la PR de Claude (branche `claude/…`) la plus récente dont tous les contrôles sont verts, ou `main` s'il n'y en a pas. Un bandeau violet dit laquelle.
+
+- Ses plans, ses réglages et son carnet sont à part : la vraie appli ne les voit pas, et l'inverse non plus.
+- Elle change à chaque mise en ligne. Pour l'avoir sans attendre la nuit : Actions, CI, « Run workflow » sur `main`. La vraie appli est alors remise en ligne à l'identique, avec les derniers cours.
+- Si l'essai ne se construit pas, la vraie appli est mise en ligne quand même, sans lui.
 
 ## Commandes
 

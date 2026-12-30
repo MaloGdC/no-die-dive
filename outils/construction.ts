@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
@@ -23,6 +23,23 @@ export function politiqueDeSecurite(): Plugin {
     transformIndexHtml: () => [
       { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
     ],
+  };
+}
+
+/** Donne à la version d'essai son nom et ses icônes, pour ne pas la confondre sur l'écran d'accueil. */
+export function nommerEssai(dossier: string, icones: string): Plugin {
+  return {
+    name: 'nommer-essai',
+    apply: 'build',
+    transformIndexHtml: (html) => html.replace('<title>No-die-dive</title>', '<title>Essai No-die-dive</title>'),
+    closeBundle() {
+      const manifeste = join(dossier, 'manifest.webmanifest');
+      const contenu = JSON.parse(readFileSync(manifeste, 'utf8'));
+      // `id` se lit depuis la racine du domaine : le même ferait des deux applis une seule.
+      const essai = { ...contenu, id: './essai', name: 'Essai No-die-dive', short_name: 'Essai NDD' };
+      writeFileSync(manifeste, JSON.stringify(essai, null, 2));
+      cpSync(icones, dossier, { recursive: true });
+    },
   };
 }
 

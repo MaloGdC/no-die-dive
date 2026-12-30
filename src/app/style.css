@@ -144,6 +144,13 @@ main {
   text-align: center;
 }
 
+.essai {
+  display: block;
+  margin: 7px -16px -7px;
+  padding: 5px 16px;
+  background: #4a1d7a;
+}
+
 nav {
   position: sticky;
   bottom: 0;

@@ -4,7 +4,7 @@ import { type EvenementSw, type FichierSw, type Portee, installer } from '../../
 const PORTEE = 'https://exemple.test/no-die-dive/';
 
 /** Un navigateur réduit à ses caches et au réseau. */
-function environnement(reseau: (url: string) => Response) {
+function environnement(reseau: (url: string) => Response, scope = PORTEE) {
   const contenus = new Map<string, Map<string, Response>>();
   const ecouteurs = new Map<string, (e: EvenementSw) => void>();
   const caches = {
@@ -26,7 +26,7 @@ function environnement(reseau: (url: string) => Response) {
     },
   };
   const portee = {
-    registration: { scope: PORTEE },
+    registration: { scope },
     clients: { claim: vi.fn(async () => {}) },
     caches: caches as unknown as CacheStorage,
     skipWaiting: vi.fn(async () => {}),
@@ -114,6 +114,37 @@ it('ne retélécharge pas un fichier d’« assets » déjà présent, mais touj
   expect(reseau.mock.calls).toEqual([[PORTEE]]);
   expect(contenus.get('no-die-dive-v2')!.size).toBe(2);
   expect(await texte(contenus.get('no-die-dive-v2')!.get(`${PORTEE}assets/index.js`))).toBe('ancien');
+});
+
+it('laisse passer la version d’essai, sans afficher la vraie appli à sa place', async () => {
+  const { portee, declencher } = environnement((url) => new Response(url));
+  installer(portee, 'v1', FICHIERS);
+  await declencher('install');
+  for (const fin of ['essai', 'essai/', 'essai?a=1', 'essai/#/plans', 'essai/assets/index.js']) {
+    expect(await declencher('fetch', { method: 'GET', mode: 'navigate', url: PORTEE + fin })).toBeUndefined();
+  }
+  expect(await declencher('fetch', { method: 'GET', mode: 'cors', url: `${PORTEE}essais.txt` })).toBeDefined();
+});
+
+it('dans la version d’essai, sert l’essai et n’efface aucune version de la vraie appli', async () => {
+  const { portee, contenus, declencher } = environnement((url) => new Response(url), `${PORTEE}essai/`);
+  const vraies = ['no-die-dive-v0', 'no-die-dive-v1', 'no-die-dive-v2'];
+  for (const nom of [...vraies, 'essai-no-die-dive-e0', 'essai-no-die-dive-e1']) contenus.set(nom, new Map());
+  installer(portee, 'e2', FICHIERS);
+  await declencher('install');
+  await declencher('activate');
+  expect([...contenus.keys()]).toEqual([...vraies, 'essai-no-die-dive-e1', 'essai-no-die-dive-e2']);
+  const page = await declencher('fetch', { method: 'GET', mode: 'navigate', url: `${PORTEE}essai/` });
+  expect(await texte(page)).toBe(`${PORTEE}essai/`);
+});
+
+it('dans la vraie appli, n’efface aucune version de l’essai', async () => {
+  const { portee, contenus, declencher } = environnement(() => new Response('ok'));
+  for (const nom of ['essai-no-die-dive-e0', 'essai-no-die-dive-e1']) contenus.set(nom, new Map());
+  installer(portee, 'v1', FICHIERS);
+  await declencher('install');
+  await declencher('activate');
+  expect([...contenus.keys()]).toEqual(['essai-no-die-dive-e0', 'essai-no-die-dive-e1', 'no-die-dive-v1']);
 });
 
 it('se branche sur l’environnement du navigateur', async () => {

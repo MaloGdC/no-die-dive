@@ -21,14 +21,21 @@ export interface EvenementSw {
   respondWith(reponse: Promise<Response>): void;
 }
 
-const PREFIXE = 'no-die-dive-';
+/**
+ * Le sous-dossier de la version d'essai, qui a son propre service worker. Rien n'est importé de l'appli
+ * (src/app/essai.ts) : sw.js doit tenir en un seul fichier.
+ */
+const ESSAI = /^essai(?:[/?#]|$)/;
 
 /** Un fichier de l'appli et son empreinte, au format « sha256-… ». */
 export type FichierSw = readonly [chemin: string, empreinte: string];
 
 export function installer(portee: Portee, version: string, fichiers: readonly FichierSw[]): void {
-  const nomCache = PREFIXE + version;
-  const adresse = (chemin: string) => new URL(chemin, portee.registration.scope).href;
+  const { scope } = portee.registration;
+  // Chaque appli ne range et n'efface que ses propres versions.
+  const prefixe = scope.endsWith('/essai/') ? 'essai-no-die-dive-' : 'no-die-dive-';
+  const nomCache = prefixe + version;
+  const adresse = (chemin: string) => new URL(chemin, scope).href;
 
   portee.addEventListener('install', (evenement) => {
     evenement.waitUntil(
@@ -53,7 +60,7 @@ export function installer(portee: Portee, version: string, fichiers: readonly Fi
   portee.addEventListener('activate', (evenement) => {
     evenement.waitUntil(
       (async () => {
-        const anciens = (await portee.caches.keys()).filter((nom) => nom.startsWith(PREFIXE) && nom !== nomCache);
+        const anciens = (await portee.caches.keys()).filter((nom) => nom.startsWith(prefixe) && nom !== nomCache);
         // La dernière reste : une page encore ouverte peut lui demander une image.
         await Promise.all(anciens.slice(0, -1).map((nom) => portee.caches.delete(nom)));
         await portee.clients.claim();
@@ -63,7 +70,9 @@ export function installer(portee: Portee, version: string, fichiers: readonly Fi
 
   portee.addEventListener('fetch', (evenement) => {
     const { request } = evenement;
-    if (request.method !== 'GET' || !request.url.startsWith(portee.registration.scope)) return;
+    if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+    // Sinon, ouvrir l'essai afficherait la vraie appli.
+    if (ESSAI.test(request.url.slice(scope.length))) return;
     evenement.respondWith(
       (async () => {
         const cache = await portee.caches.open(nomCache);
