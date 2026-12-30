@@ -159,11 +159,10 @@ La session 2 dure 1 heure, sous les 2 heures conseillées : elle reste seule par
 
 ## Décisions à prendre
 
-Aucune n'est prise à ta place. « Conseil » est l'avis de Claude.
+D1 (qui fusionne) est tranchée, voir le [journal](JOURNAL.md#décisions). Aucune des autres n'est prise à ta place. « Conseil » est l'avis de Claude.
 
 | N° | Question | Conseil | À trancher avant |
 | --- | --- | --- | --- |
-| D1 | Qui fusionne ? Ta méthode dit « jamais Claude », mais le 23 décembre tu l'avais autorisé à fusionner dans `develop`. | Toi, une PR par session, directement vers `main`. D'ici ta réponse, Claude ne fusionne rien. | Session 1 |
 | D2 | Une adresse d'essai, ou fusionner puis essayer ? | L'adresse d'essai. Sinon la session 1 disparaît, et un défaut se découvre dans la vraie appli. | Session 1 |
 | D3 | Quand retirer « Ne pas utiliser pour plonger » ? | Après la relecture du moniteur, pas après l'étape « téléphone ». | Fin de l'étape 2 |
 | D4 | Quel plan à 60 m montrer au moniteur ? | 5 min avec 24 L à 200 bar, plus un plan refusé, pour qu'il juge aussi les règles de gaz. | Session 6 |

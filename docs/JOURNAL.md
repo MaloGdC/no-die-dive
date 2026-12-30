@@ -4,7 +4,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 
 ## Où on en est
 
-- **Session en cours :** aucune. La session 1 commence quand ce planning est fusionné et que D1 et D2 sont tranchées.
+- **Session en cours :** aucune. La session 1 commence quand ce planning est fusionné et que D2 est tranchée.
 - **Objectif :** une PR non fusionnée s'ouvre sur l'iPhone, sans toucher aux vrais plans ni au carnet.
 - **Temps passé au total :** 0 h depuis le début du planning. Le temps d'avant n'a pas été noté.
 
@@ -15,7 +15,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 - Fait : méthode, planning, journal et consignes pour Claude. Aucun code.
 - Résultat mesuré : 19 sessions, 39 à 59 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
 - Objectif rempli : à dire en relisant le planning
-- Prochaine action : trancher D1 et D2, puis fusionner
+- Prochaine action : trancher D2, puis fusionner
 
 ## Décisions
 
@@ -28,6 +28,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-23 | Carnet séparé de la planification, pour l'instant | Demandé |
 | 2026-12-24 | Cours dans un répo privé, lisibles dans l'appli | Aucun réglage sur le téléphone |
 | 2026-12-30 | Avancer par sessions validées, à 5 h par semaine | Organiser le projet |
+| 2026-12-30 | D1 : Claude ne fusionne jamais. Une PR par session, vers `main`, fusionnée après essai. `develop` ne sert plus | Remplace l'accord du 23 décembre |
 
 ## Décisions à prendre
 
@@ -35,7 +36,6 @@ Le détail et les conseils sont dans le [planning](PLANNING.md#décisions-à-pre
 
 | Question | À trancher avant |
 | --- | --- |
-| D1. Qui fusionne les PR ? | Session 1 |
 | D2. Adresse d'essai, ou fusionner puis essayer ? | Session 1 |
 | D9. Quand a lieu le N3 ? | Session 3 |
 | D4. Quel plan à 60 m montrer au moniteur ? | Session 6 |
