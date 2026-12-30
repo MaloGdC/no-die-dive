@@ -55,6 +55,7 @@ export function Avant({ reponses, repondre, continuer }: Props) {
   return (
     <>
       <h1 tabIndex={-1}>Avant de commencer</h1>
+      <p className="statut">Démonstration : ce message n’est pas dans la vraie appli.</p>
       <Question
         nom="plongeeRecente"
         titre="Une autre plongée dans les 12 h avant celle-ci ?"
