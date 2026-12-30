@@ -109,7 +109,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 
 ## Étape 5 : révision du N3
 
-5 à 7 heures. Elle ne dépend d'aucune autre étape après la première : elle peut passer avant l'étape 2 si l'examen approche (décision D9).
+5 à 7 heures. Elle ne dépend d'aucune autre étape après la première : elle peut remonter si les étapes précédentes prennent du retard (décision D9 dans le journal).
 
 | Session | Travail de Claude | Objectif à valider | Ta soirée | Heures | Statut |
 | --- | --- | --- | --- | --- | --- |
@@ -159,7 +159,7 @@ La session 2 dure 1 heure, sous les 2 heures conseillées : elle reste seule par
 
 ## Décisions à prendre
 
-D1 (qui fusionne) est tranchée, voir le [journal](JOURNAL.md#décisions). Aucune des autres n'est prise à ta place. « Conseil » est l'avis de Claude.
+D1 (qui fusionne) et D9 (place de la révision) sont tranchées, voir le [journal](JOURNAL.md#décisions). Aucune des autres n'est prise à ta place. « Conseil » est l'avis de Claude.
 
 | N° | Question | Conseil | À trancher avant |
 | --- | --- | --- | --- |
@@ -170,4 +170,3 @@ D1 (qui fusionne) est tranchée, voir le [journal](JOURNAL.md#décisions). Aucun
 | D6 | Que faire si le RGBM approché est moins prudent que Bühlmann à tes GF ? | Appliquer ses facteurs à tes GF, au lieu de 100/100. | Session 7 |
 | D7 | D'où vient la plongée précédente ? | Une saisie à la main, comptée en profil carré, donc du côté prudent. Le carnet plus tard. | Session 8 |
 | D8 | Quels mélanges et quelle ppO2 maximale en nitrox ? | À voir avec le moniteur de la session 6. | Session 13 |
-| D9 | Quand passes-tu le N3 ? | Si c'est dans moins de 3 mois, l'étape 5 passe juste après l'étape 1. | Session 3 |

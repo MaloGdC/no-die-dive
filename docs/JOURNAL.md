@@ -29,6 +29,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-24 | Cours dans un répo privé, lisibles dans l'appli | Aucun réglage sur le téléphone |
 | 2026-12-30 | Avancer par sessions validées, à 5 h par semaine | Organiser le projet |
 | 2026-12-30 | D1 : Claude ne fusionne jamais. Une PR par session, vers `main`, fusionnée après essai. `develop` ne sert plus | Remplace l'accord du 23 décembre |
+| 2026-12-30 | D9 : l'ordre des étapes ne change pas, la révision reste en étape 5 | L'examen laisse le temps, à revoir si le planning glisse |
 
 ## Décisions à prendre
 
@@ -37,7 +38,6 @@ Le détail et les conseils sont dans le [planning](PLANNING.md#décisions-à-pre
 | Question | À trancher avant |
 | --- | --- |
 | D2. Adresse d'essai, ou fusionner puis essayer ? | Session 1 |
-| D9. Quand a lieu le N3 ? | Session 3 |
 | D4. Quel plan à 60 m montrer au moniteur ? | Session 6 |
 | D5. Accepter le recul de 8 s de la DTR ? | Session 6 |
 | D3. Quand retirer « Ne pas utiliser pour plonger » ? | Fin de l'étape 2 |
