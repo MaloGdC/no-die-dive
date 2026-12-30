@@ -33,6 +33,8 @@ L'adresse d'essai, <https://malogdc.github.io/no-die-dive/essai/>, montre la PR 
 - Elle change à chaque mise en ligne. Pour l'avoir sans attendre la nuit : Actions, CI, « Run workflow » sur `main`. La vraie appli est alors remise en ligne à l'identique, avec les derniers cours.
 - Si l'essai ne se construit pas, la vraie appli est mise en ligne quand même, sans lui.
 
+GitHub refuse la fusion d'une PR en échec une fois la [protection de `main`](docs/protection-main.md) activée.
+
 ## Commandes
 
 Node 22 ou plus récent.

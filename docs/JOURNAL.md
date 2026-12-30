@@ -4,18 +4,25 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 
 ## Où on en est
 
-- **Session en cours :** 1, version d'essai. À fusionner, puis à valider sur l'iPhone.
-- **Objectif :** une PR non fusionnée s'ouvre sur l'iPhone, sans toucher aux vrais plans ni au carnet.
-- **Temps passé au total :** 0 h depuis le début du planning. Le temps d'avant n'a pas été noté.
+- **Session en cours :** 2, fusion bloquée si un test échoue.
+- **Objectif :** GitHub refuse de fusionner la PR ratée exprès.
+- **Temps passé au total :** 1 min d'essai depuis le début du planning. Le temps d'avant n'a pas été noté.
 
 ## Séances
+
+### 2026-12-30, session 2 : fusion bloquée si un test échoue
+
+- Fait : la [marche à suivre](protection-main.md) pour protéger `main`, et un test raté exprès, retiré une fois le refus constaté. Mises à jour en attente triées : Vite et `upload-artifact` prises, `@types/node` 26 écartée car la CI tourne avec Node 22.
+- Résultat mesuré : à noter après l'essai
+- Objectif rempli : à dire après l'essai
+- Prochaine action : activer la protection, puis essayer de fusionner
 
 ### 2026-12-30, session 1 : version d'essai
 
 - Fait : une seconde appli à l'adresse `essai/`, avec un bandeau violet, son nom, son icône, ses plans et son carnet. La mise en ligne y place la PR verte la plus récente.
-- Résultat mesuré : dans un navigateur, une plongée notée dans une appli n'apparaît pas dans l'autre, même sans réseau. Pas encore vu sur l'iPhone.
-- Objectif rempli : à dire après l'essai sur l'iPhone
-- Prochaine action : fusionner, puis ouvrir l'adresse d'essai
+- Résultat mesuré : dans un navigateur, une plongée notée dans une appli n'apparaît pas dans l'autre, même sans réseau. Sur l'iPhone, une PR de démonstration non fusionnée s'est ouverte à l'adresse d'essai, et les vrais plans et le carnet sont intacts.
+- Objectif rempli : oui, en 1 min d'essai
+- Prochaine action : session 2
 
 ### 2026-12-30, préparation du planning
 

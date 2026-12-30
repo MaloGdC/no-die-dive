@@ -2,7 +2,7 @@
 
 Écrit le 30 décembre 2026 selon la [méthode](METHODE-PLANNING.md), à partir du [cahier des charges, version 1](https://claude.ai/artifact/QAp5pZBunmF7MYBNgmy7CH), de l'état réel du code et des décisions prises depuis. Depuis, la [version 2](https://claude.ai/artifact/9i1PnpfuAvnURJAsPgecf6), validée le 30 décembre 2026, remplace la première et fait foi. L'avancement se suit dans le [journal](JOURNAL.md).
 
-- **Reste à faire :** 27 sessions, 55 à 84 heures.
+- **Reste à faire :** 26 sessions sur 27, 53 à 81 heures sur 55 à 84.
 - **À 5 heures par semaine :** 11 à 17 semaines, sans compter les nouveaux cours ni l'attente des 10 plongées d'essai.
 - **Les heures sont les tiennes :** essais, relevés, relectures et fusions. Ce sont des estimations, à corriger après l'étape 1.
 
@@ -67,8 +67,8 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 
 | Session | Travail de Claude | Objectif à valider | Ta soirée | Heures | Statut |
 | --- | --- | --- | --- | --- | --- |
-| 1. Version d'essai | La seconde adresse, avec ses propres plans et son propre carnet, et les cours pour essayer les jeux | Une nouveauté pas encore fusionnée s'ouvre sur ton iPhone à l'adresse d'essai. Un plan créé là n'apparaît pas dans la vraie appli, où tes plans et ton carnet sont intacts | Ouvrir l'adresse d'essai, y créer un plan, puis regarder « Mes plans » dans la vraie appli | 2 à 3 | À faire |
-| 2. Fusion bloquée si un test échoue | Une PR ratée exprès, la marche à suivre, le tri des mises à jour de dépendances en attente | GitHub refuse de fusionner la PR ratée exprès | Activer la protection de `main` en suivant la marche à suivre, puis essayer de fusionner | 1 | À faire |
+| 1. Version d'essai | La seconde adresse, avec ses propres plans et son propre carnet, et les cours pour essayer les jeux | Une nouveauté pas encore fusionnée s'ouvre sur ton iPhone à l'adresse d'essai. Un plan créé là n'apparaît pas dans la vraie appli, où tes plans et ton carnet sont intacts | Ouvrir l'adresse d'essai, y créer un plan, puis regarder « Mes plans » dans la vraie appli | 2 à 3 | Validée |
+| 2. Fusion bloquée si un test échoue | Une PR ratée exprès, la marche à suivre, le tri des mises à jour de dépendances en attente | GitHub refuse de fusionner la PR ratée exprès | Activer la protection de `main` en suivant la marche à suivre, puis essayer de fusionner | 1 | En cours |
 
 **On continue si** ces deux essais réussissent.
 
