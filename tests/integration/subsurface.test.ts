@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { limiteSansPalier, paliersObligatoires } from '../../src/moteur/decompression.ts';
+import { PROFONDEURS_TABLEAU } from '../../src/moteur/sansPalier.ts';
 import reference from '../references/subsurface.json' with { type: 'json' };
 
 type Palier = [profondeur: number, secondes: number];
@@ -124,6 +125,9 @@ describe('comparaison avec Subsurface', () => {
   });
 
   it('limites sans palier à 1 min près, et jamais optimistes au-delà du domaine', () => {
+    // Le tableau de l'appli est comparé en entier, à chaque réglage.
+    const comparees = new Set(limites.map(([p, ...reglages]) => [p, ...reglages.slice(0, 3)].join()));
+    for (const p of PROFONDEURS_TABLEAU) expect(comparees).toContain([p, 80, 80, 10].join());
     let dansLeDomaine = 0;
     for (const [profondeur, gfBas, gfHaut, vitesseRemontee, limite] of limites) {
       const cas = `${profondeur} m, GF ${gfBas}/${gfHaut}, ${vitesseRemontee} m/min`;

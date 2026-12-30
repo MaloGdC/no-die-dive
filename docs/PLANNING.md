@@ -78,7 +78,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 
 | Session | Travail de Claude | Objectif à valider | Ta soirée | Heures | Statut |
 | --- | --- | --- | --- | --- | --- |
-| 3. Temps max sans palier | L'afficher dès la profondeur saisie, et un tableau de 9 à 48 m | Jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min | Essayer 5 profondeurs et dire si l'affichage est clair | 2 à 3 | À faire |
+| 3. Temps max sans palier | L'afficher dès la profondeur saisie, et un tableau de 9 à 48 m | Jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min | Essayer 5 profondeurs et dire si l'affichage est clair | 2 à 3 | En cours |
 | 4. Comparaison avec le Raffaello | Une fiche de relevé, puis le calcul des écarts, descente comprise | 14 temps relevés sur 14, de 9 à 48 m, à l'air en SF0, et la liste des profondeurs où l'ordinateur est plus strict | Relever les 14 temps, photographier la durée demandée par PLAN | 2 à 3 | À faire |
 | 5. Essai sur iPhone | Une fiche de 8 essais, puis les corrections | 8 essais réussis sur 8 : mode avion, redémarrage, 14 jours sans ouverture, lecture au soleil, plan enregistré, date du carnet, sauvegarde du carnet, réimport | Remplir la fiche, dehors pour la lecture au soleil | 2 à 3 | À faire |
 | 6. Relecture par un moniteur | 5 plans types imprimables, dont 40 m et 60 m, avec une fiche d'avis | 1 moniteur, 5 plans relus sur 5, aucun point jugé dangereux sans correction | Lui montrer les plans et noter ses remarques | 2 à 4 | À faire |

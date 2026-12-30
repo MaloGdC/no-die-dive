@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { BORNES, type MotifRefus } from '../../moteur/index.ts';
 import { CHAMPS_PLONGEE, type Champs, type NomChamp, RETENUS_PAR_DEFAUT } from '../champs.ts';
 import { nombre } from '../formatage.ts';
+import { TempsSansPalier, resumeSansPalier } from './TempsSansPalier.tsx';
 
 const AIDES: Partial<Record<NomChamp, string>> = {
   tempsFond: 'À partir de l’arrivée au fond. La descente s’y ajoute.',
@@ -53,7 +54,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
   function champ(nom: NomChamp) {
     const { nom: libelle, min, max, unite } = BORNES[nom];
     const motif = motifs.find((m) => m.champ === nom);
-    const aide = AIDES[nom];
+    const aide = nom === 'profondeur' ? resumeSansPalier(champs) : AIDES[nom];
     return (
       <div className="champ" key={nom}>
         <label htmlFor={nom}>{libelle}</label>
@@ -107,6 +108,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
             Remettre les valeurs par défaut
           </button>
         </details>
+        <TempsSansPalier champs={champs} />
         <div role="alert">
           {motifs.length > 0 && (
             <p className="refus">

@@ -185,6 +185,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(site.adresse);
     await controler();
     await saisir(page);
+    await page.getByRole('heading', { name: 'Temps max sans palier' }).click();
+    await expect(page.getByRole('row')).toHaveCount(15);
+    await controler();
+    await page.getByRole('heading', { name: 'Temps max sans palier' }).click();
     await page.getByLabel('Temps au fond').fill('90');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByText('De 5 à 60 min', { exact: true })).toBeVisible();

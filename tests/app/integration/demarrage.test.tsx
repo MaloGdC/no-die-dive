@@ -76,7 +76,7 @@ it('propose la nouvelle version, et ne recharge qu’à la demande', async () =>
 it('se recharge seule quand une nouvelle version prend le relais', async () => {
   vi.resetModules();
   vi.stubEnv('PROD', true);
-  const serviceWorker = Object.assign(new EventTarget(), { controller: {}, register: async () => ({ active: {} }) });
+  const serviceWorker = Object.assign(new EventTarget(), { controller: { scriptURL: new URL('./sw.js', window.location.href).href }, register: async () => ({ active: {} }) });
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { serviceWorker }));
   // jsdom ne sait pas recharger une page : il signale une erreur à la place.
   const { virtualConsole } = (globalThis as unknown as { jsdom: { virtualConsole: NodeJS.EventEmitter } }).jsdom;

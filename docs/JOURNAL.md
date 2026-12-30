@@ -4,11 +4,18 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 
 ## Où on en est
 
-- **Session en cours :** 3, temps max sans palier, dès que la session 2 est fusionnée.
+- **Session en cours :** 3, temps max sans palier. À essayer, puis à fusionner.
 - **Objectif :** jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min.
 - **Temps passé au total :** environ 15 min depuis le début du planning. Le temps d'avant n'a pas été noté.
 
 ## Séances
+
+### 2026-12-30, session 3 : temps max sans palier
+
+- Fait : le temps max sans palier sous la profondeur, dès qu'elle est saisie, et un tableau de 9 à 48 m. Les deux suivent les GF et la vitesse de remontée.
+- Résultat mesuré : 310 temps comparés à Subsurface, dont les 14 du tableau : jusqu'à 65 min, 1 min de moins au plus ; au-delà, jusqu'à 4 min de moins. Jamais plus long que lui. En passant, corrigé : l'appli d'essai se rechargeait une fois pour rien à sa première ouverture.
+- Objectif rempli : à dire après l'essai de 5 profondeurs
+- Prochaine action : essayer, puis fusionner
 
 ### 2026-12-30, session 2 : fusion bloquée si un test échoue
 

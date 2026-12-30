@@ -31,7 +31,7 @@ La première ligne est celle qui compare les modèles à hypothèses égales. El
 - **12 m/min :** Subsurface avance par pas de 2 s et met 16 s au lieu de 15 pour monter de 3 m. Sa remontée depuis 57 m dure 19 s de plus, d'où une DTR plus longue que celle du moteur.
 - **Arrondis :** le moteur arrondit chaque palier à la minute supérieure. Subsurface termine chaque palier sur une minute entière depuis le début de la plongée. Un palier profond allongé par l'arrondi peut raccourcir ou supprimer le suivant. La DTR arrondie du moteur n'est jamais inférieure de plus de 2 s à la DTR exacte de Subsurface, ou de 14 s à 12 m/min, à cause du temps de trajet.
 
-Les limites sans palier concordent à 1 min près jusqu'à 65 min. À 10 m, au-delà de 200 min, le moteur est jusqu'à 2 min plus prudent.
+Les temps max sans palier que l'appli affiche sont comparés pour 310 cas de 9 à 63 m, dont les 14 profondeurs du tableau à chaque réglage. Le moteur n'est jamais plus long que Subsurface. Il est plus court de 1 min au plus jusqu'à 65 min, et de 4 min au plus au-delà.
 
 Pour régénérer les références : `outils/subsurface/generer.sh <dossier de travail>`.
 

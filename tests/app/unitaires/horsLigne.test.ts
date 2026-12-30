@@ -43,6 +43,8 @@ it('ne dit jamais « prête » si l’installation échoue', async () => {
 });
 
 describe('nouvelle version', () => {
+  const NOTRE = { scriptURL: new URL('./sw.js', window.location.href).href };
+
   function fauxConteneur(controller: unknown, update = vi.fn(async () => {})) {
     const c = Object.assign(new EventTarget(), { controller, getRegistration: async () => ({ update }) });
     return { conteneur: c as unknown as ServiceWorkerContainer, relais: () => c.dispatchEvent(new Event('controllerchange')), update };
@@ -50,7 +52,7 @@ describe('nouvelle version', () => {
   const attendre = () => new Promise((r) => setTimeout(r));
 
   it('recharge tout de suite si rien n’a été touché', () => {
-    const { conteneur: c, relais } = fauxConteneur({});
+    const { conteneur: c, relais } = fauxConteneur(NOTRE);
     const recharger = vi.fn();
     void attendreVersion(c, recharger);
     relais();
@@ -58,7 +60,7 @@ describe('nouvelle version', () => {
   });
 
   it('propose, sans recharger, dès que la personne a commencé', async () => {
-    const { conteneur: c, relais } = fauxConteneur({});
+    const { conteneur: c, relais } = fauxConteneur(NOTRE);
     const recharger = vi.fn();
     const attente = attendreVersion(c, recharger);
     window.dispatchEvent(new Event('pointerdown'));
@@ -77,12 +79,24 @@ describe('nouvelle version', () => {
     expect(recharger).toHaveBeenCalledOnce();
   });
 
+  it('à l’adresse d’essai, ne prend pas la vraie appli pour une ancienne version', () => {
+    window.history.replaceState(null, '', '/no-die-dive/essai/#/plans');
+    const { conteneur: c, relais } = fauxConteneur({ scriptURL: new URL('/no-die-dive/sw.js', window.location.href).href });
+    const recharger = vi.fn();
+    void attendreVersion(c, recharger);
+    relais();
+    expect(recharger).not.toHaveBeenCalled();
+    relais();
+    expect(recharger).toHaveBeenCalledOnce();
+    window.history.replaceState(null, '', '/');
+  });
+
   it('cherche une nouvelle version à chaque retour dans l’appli, sans planter hors réseau', async () => {
     const update = vi.fn(async () => {
       throw new TypeError('hors ligne');
     });
     const etat = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-    void attendreVersion(fauxConteneur({}, update).conteneur, vi.fn());
+    void attendreVersion(fauxConteneur(NOTRE, update).conteneur, vi.fn());
     void attendreVersion(undefined, vi.fn());
     document.dispatchEvent(new Event('visibilitychange'));
     await attendre();
