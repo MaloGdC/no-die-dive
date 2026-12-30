@@ -4,18 +4,19 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 
 ## Où on en est
 
-- **Session en cours :** 2, fusion bloquée si un test échoue.
-- **Objectif :** GitHub refuse de fusionner la PR ratée exprès.
-- **Temps passé au total :** 1 min d'essai depuis le début du planning. Le temps d'avant n'a pas été noté.
+- **Session en cours :** 3, temps max sans palier, dès que la session 2 est fusionnée.
+- **Objectif :** jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min.
+- **Temps passé au total :** environ 15 min depuis le début du planning. Le temps d'avant n'a pas été noté.
 
 ## Séances
 
 ### 2026-12-30, session 2 : fusion bloquée si un test échoue
 
 - Fait : la [marche à suivre](protection-main.md) pour protéger `main`, et un test raté exprès, retiré une fois le refus constaté. Mises à jour en attente triées : Vite et `upload-artifact` prises, `@types/node` 26 écartée car la CI tourne avec Node 22.
-- Résultat mesuré : à noter après l'essai
-- Objectif rempli : à dire après l'essai
-- Prochaine action : activer la protection, puis essayer de fusionner
+- Résultat mesuré : règle active sur `main`, sans exception possible. GitHub a déclaré la PR 31 « bloquée » tant que son test échouait, puis le test a été retiré.
+- Objectif rempli : oui, en une douzaine de minutes
+- Étape 1 finie : une quinzaine de minutes au lieu de 3 à 4 h. Les estimations suivantes ne changent pas encore : elles comptent des relevés, des relectures et des essais avec d'autres personnes.
+- Prochaine action : fusionner, puis session 3
 
 ### 2026-12-30, session 1 : version d'essai
 
