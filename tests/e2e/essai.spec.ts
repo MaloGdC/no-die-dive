@@ -11,8 +11,10 @@ async function noter(page: Page, profondeur: string) {
   await page.getByLabel('Profondeur max').fill(profondeur);
   await page.getByLabel('Durée totale').fill('40');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Carnet');
+  // Une fois notée, la plongée s'ouvre : on revient à la liste.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${profondeur} m, 40 min`);
   await page.getByRole('link', { name: 'Carnet' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Carnet');
 }
 
 test('la version d’essai et la vraie appli ne se mélangent pas, même sans réseau', async ({ page, context }) => {
@@ -28,7 +30,7 @@ test('la version d’essai et la vraie appli ne se mélangent pas, même sans r�
   await expect(page.getByText(pret)).toBeVisible();
   await expect(page.getByText(bandeau)).toHaveCount(0);
   await noter(page, '21');
-  await expect(page.getByText('21 m, 40 min')).toBeVisible();
+  await expect(page.getByRole('link', { name: '21 m, 40 min' })).toBeVisible();
 
   // La vraie appli est installée : elle ne doit pas s'afficher à la place de l'essai.
   await page.setViewportSize({ width: 320, height: 568 });
@@ -39,19 +41,20 @@ test('la version d’essai et la vraie appli ne se mélangent pas, même sans r�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByRole('link', { name: 'Carnet' }).click();
-  await expect(page.getByText('21 m, 40 min')).toHaveCount(0);
+  await expect(page.getByText('Aucune plongée notée')).toBeVisible();
+  await expect(page.getByRole('link', { name: '21 m, 40 min' })).toHaveCount(0);
   await noter(page, '33');
-  await expect(page.getByText('33 m, 40 min')).toBeVisible();
+  await expect(page.getByRole('link', { name: '33 m, 40 min' })).toBeVisible();
 
   await site.couper();
   await page.close();
   const rouverte = await context.newPage();
   await rouverte.goto(`${site.adresse}essai/#/carnet`);
-  await expect(rouverte.getByText('33 m, 40 min')).toBeVisible();
-  await expect(rouverte.getByText('21 m, 40 min')).toHaveCount(0);
+  await expect(rouverte.getByRole('link', { name: '33 m, 40 min' })).toBeVisible();
+  await expect(rouverte.getByRole('link', { name: '21 m, 40 min' })).toHaveCount(0);
   await rouverte.goto(`${site.adresse}#/carnet`);
-  await expect(rouverte.getByText('21 m, 40 min')).toBeVisible();
-  await expect(rouverte.getByText('33 m, 40 min')).toHaveCount(0);
+  await expect(rouverte.getByRole('link', { name: '21 m, 40 min' })).toBeVisible();
+  await expect(rouverte.getByRole('link', { name: '33 m, 40 min' })).toHaveCount(0);
   await rouverte.goto('about:blank');
   await rm(dossier, { recursive: true });
 });
