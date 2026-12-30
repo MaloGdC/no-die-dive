@@ -32,7 +32,7 @@ createRoot(document.getElementById('racine')!).render(
         horsLigne={horsLigne}
         nouvelleVersion={nouvelleVersion}
         recharger={recharger}
-        essai={essai ? import.meta.env.VITE_ESSAI : undefined}
+        essai={essai ? (import.meta.env.VITE_ESSAI ?? '') : undefined}
       />
     </GardeErreur>
   </StrictMode>,

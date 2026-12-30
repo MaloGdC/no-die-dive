@@ -24,6 +24,6 @@ Pour essayer de vrais cours en local : `COURS=../dive-lessons/cours npm run dev`
 
 - Elle part à chaque fusion dans `main`, chaque nuit, ou à la demande : Actions, CI, « Run workflow » sur `main`. Une modification dans `dive-lessons` arrive donc en ligne au plus tard la nuit suivante.
 - GitHub arrête le passage de nuit après 60 jours sans activité dans ce répo. Il se réactive dans l'onglet Actions.
-- Seul le job « Mise en ligne » lit les cours. Son journal est public : il ne cite aucun nom de cours, et les images y portent un nom tiré de leur contenu.
-- La clé est le secret `COURS_CLE` de l'environnement `github-pages`, qui doit rester réservé à la branche `main`. C'est une clé GitHub à accès limité : le seul répo `dive-lessons`, `Contents` en lecture seule. Une PR, même venue d'un fork, ne peut pas la lire.
+- Seuls les jobs « Mise en ligne » et « Version d'essai » lisent les cours. Le second construit le code d'une PR de Claude, jamais d'un fork, et ce code ne tourne pas dans le job qui met en ligne. Leur journal est public : il ne cite aucun nom de cours, et les images y portent un nom tiré de leur contenu.
+- La clé est le secret `COURS_CLE` de l'environnement `github-pages`, qui doit rester réservé à la branche `main`. C'est une clé GitHub à accès limité : le seul répo `dive-lessons`, `Contents` en lecture seule. La CI d'une PR, même venue d'un fork, ne peut pas la lire.
 - Si la clé manque ou a expiré, la mise en ligne échoue et la version précédente reste en place.

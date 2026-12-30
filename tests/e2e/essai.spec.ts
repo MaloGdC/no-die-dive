@@ -1,0 +1,57 @@
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { type Page, expect, test } from '@playwright/test';
+import { servir } from './serveur.ts';
+
+async function noter(page: Page, profondeur: string) {
+  await page.getByRole('link', { name: 'Carnet' }).click();
+  await page.getByRole('button', { name: 'Noter une plongée' }).click();
+  await page.getByLabel('Profondeur max').fill(profondeur);
+  await page.getByLabel('Durée totale').fill('40');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Carnet');
+  await page.getByRole('link', { name: 'Carnet' }).click();
+}
+
+test('la version d’essai et la vraie appli ne se mélangent pas, même sans réseau', async ({ page, context }) => {
+  // Les deux applis comme sur le vrai site : même domaine, l'essai dans un sous-dossier.
+  const dossier = await mkdtemp(join(tmpdir(), 'no-die-dive-'));
+  await cp('dist', dossier, { recursive: true });
+  await cp('dist-essai', join(dossier, 'essai'), { recursive: true });
+  const site = await servir(dossier);
+  const pret = 'Prête à marcher sans réseau.';
+  const bandeau = 'Version d’essai (PR 0), données à part';
+
+  await page.goto(site.adresse);
+  await expect(page.getByText(pret)).toBeVisible();
+  await expect(page.getByText(bandeau)).toHaveCount(0);
+  await noter(page, '21');
+  await expect(page.getByText('21 m, 40 min')).toBeVisible();
+
+  // La vraie appli est installée : elle ne doit pas s'afficher à la place de l'essai.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(`${site.adresse}essai/`);
+  await expect(page).toHaveTitle('Essai No-die-dive');
+  await expect(page.getByText(bandeau)).toBeInViewport();
+  await expect(page.getByText(pret)).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole('link', { name: 'Carnet' }).click();
+  await expect(page.getByText('21 m, 40 min')).toHaveCount(0);
+  await noter(page, '33');
+  await expect(page.getByText('33 m, 40 min')).toBeVisible();
+
+  await site.couper();
+  await page.close();
+  const rouverte = await context.newPage();
+  await rouverte.goto(`${site.adresse}essai/#/carnet`);
+  await expect(rouverte.getByText('33 m, 40 min')).toBeVisible();
+  await expect(rouverte.getByText('21 m, 40 min')).toHaveCount(0);
+  await rouverte.goto(`${site.adresse}#/carnet`);
+  await expect(rouverte.getByText('21 m, 40 min')).toBeVisible();
+  await expect(rouverte.getByText('33 m, 40 min')).toHaveCount(0);
+  await rouverte.goto('about:blank');
+  await rm(dossier, { recursive: true });
+});

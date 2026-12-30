@@ -170,7 +170,7 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersi
     <>
       <header className="avertissement">
         {AVERTISSEMENT}
-        {essai !== undefined && <span className="essai">Version d’essai {essai && `(${essai})`}, données à part</span>}
+        {essai !== undefined && <span className="essai">{essai ? `Version d’essai (${essai})` : 'Version d’essai'}, données à part</span>}
       </header>
       <Surface />
       <main ref={page}>

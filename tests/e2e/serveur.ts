@@ -19,7 +19,7 @@ const TYPES: Record<string, string> = {
 export async function servir(dossier = DIST): Promise<{ adresse: string; couper: () => Promise<void> }> {
   const serveur: Server = createServer(async (requete, reponse) => {
     const { pathname } = new URL(requete.url!, 'http://localhost');
-    const relatif = pathname.startsWith(BASE) ? normalize(pathname.slice(BASE.length) || 'index.html') : '..';
+    const relatif = pathname.startsWith(BASE) ? normalize(pathname.slice(BASE.length).replace(/(^|\/)$/, '$1index.html')) : '..';
     try {
       if (relatif.startsWith('..')) throw new Error('Hors du site');
       const contenu = await readFile(join(dossier, relatif));

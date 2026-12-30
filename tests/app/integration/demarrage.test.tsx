@@ -20,6 +20,34 @@ it.each([false, true])('démarre dans la page (production : %s)', async (product
   await titre('Réviser');
 });
 
+it.each([
+  ['PR 12', 'Version d’essai (PR 12), données à part'],
+  [undefined, 'Version d’essai, données à part'],
+])('à l’adresse d’essai, ne voit ni ne touche les vraies données (%s)', async (nom, bandeau) => {
+  vi.resetModules();
+  vi.stubEnv('VITE_ESSAI', nom);
+  window.localStorage.setItem('no-die-dive:reglages', JSON.stringify({ consommation: '33' }));
+  window.localStorage.setItem('no-die-dive:plan:abime', 'x');
+  const avant = { ...window.localStorage };
+  window.history.replaceState(null, '', '/no-die-dive/essai/');
+  document.body.innerHTML = '<div id="racine"></div>';
+  await act(() => import('../../../src/app/main.tsx'));
+  await titre('Avant de commencer');
+  expect(screen.getByText(bandeau)).toBeDefined();
+  await act(async () => void (window.location.hash = '#/plans'));
+  await titre('Mes plans');
+  // Un plan abîmé serait signalé s'il était vu.
+  expect(screen.queryByText(/illisible|abîmé/)).toBeNull();
+  expect({ ...window.localStorage }).toEqual(avant);
+  window.history.replaceState(null, '', '/');
+});
+
+it('hors de l’adresse d’essai, ne montre aucun bandeau d’essai', () => {
+  document.body.innerHTML = '';
+  ouvrir();
+  expect(screen.queryByText(/essai/)).toBeNull();
+});
+
 it('après une erreur d’affichage, ne laisse rien du plan à l’écran', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   document.body.innerHTML = '';

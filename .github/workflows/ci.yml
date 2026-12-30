@@ -82,11 +82,66 @@ jobs:
           semgrep scan --metrics=off --error --severity ERROR \
             --config p/typescript --config p/security-audit --config p/secrets --config p/github-actions
 
+  essai:
+    name: Version d'essai
+    # La PR verte la plus récente, construite à part. Son code ne tourne jamais dans le job qui met en ligne.
+    needs: [tests, navigateur, vulnerabilites]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Un essai raté n'empêche pas la vraie appli d'être mise en ligne.
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Choix de la PR à essayer
+        id: choix
+        run: node outils/essai.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.choix.outputs.commit }}
+          path: essai
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: MaloGdC/dive-lessons
+          token: ${{ secrets.COURS_CLE }}
+          path: cours-prives
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+        working-directory: essai
+      - run: npm run construire
+        working-directory: essai
+        env:
+          COURS: ../cours-prives/cours
+          VITE_ESSAI: ${{ steps.choix.outputs.nom }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: essai
+          path: essai/dist-essai
+          if-no-files-found: error
+          retention-days: 1
+
   mise-en-ligne:
     name: Mise en ligne
     # Seulement depuis main, et seulement si tous les contrôles sont passés.
-    needs: [tests, navigateur, vulnerabilites]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [tests, navigateur, vulnerabilites, essai]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.tests.result == 'success' && needs.navigateur.result == 'success' &&
+      needs.vulnerabilites.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -101,7 +156,7 @@ jobs:
         with:
           persist-credentials: false
       # Le répo des cours est privé. La clé, en lecture seule, est un secret de l'environnement
-      # « github-pages », réservé à main : aucune PR ne peut la lire. Aucun autre job ne voit les cours.
+      # « github-pages », réservé à main : aucune PR ne peut la lire. Seul le job « Version d'essai » voit aussi les cours.
       - name: Présence de la clé des cours
         env:
           CLE: ${{ secrets.COURS_CLE }}
@@ -124,6 +179,18 @@ jobs:
       - run: npm run construire
         env:
           COURS: cours-prives/cours
+      # Après la construction : la vraie appli ne garde pas l'essai dans sa liste hors ligne.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: essai
+        continue-on-error: true
+        with:
+          name: essai
+          path: dist/essai
+      - name: Signaler un essai absent
+        if: steps.essai.outcome != 'success'
+        run: |
+          rm -rf dist/essai
+          echo "::warning::La version d'essai n'a pas pu être construite. La vraie appli est mise en ligne sans elle."
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

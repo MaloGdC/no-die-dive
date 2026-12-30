@@ -21,8 +21,11 @@ export interface EvenementSw {
   respondWith(reponse: Promise<Response>): void;
 }
 
-/** Sous-dossier de la version d'essai, qui a son propre service worker (voir src/app/essai.ts). */
-const ESSAI = 'essai/';
+/**
+ * Le sous-dossier de la version d'essai, qui a son propre service worker. Rien n'est importé de l'appli
+ * (src/app/essai.ts) : sw.js doit tenir en un seul fichier.
+ */
+const ESSAI = /^essai(?:[/?#]|$)/;
 
 /** Un fichier de l'appli et son empreinte, au format « sha256-… ». */
 export type FichierSw = readonly [chemin: string, empreinte: string];
@@ -30,7 +33,7 @@ export type FichierSw = readonly [chemin: string, empreinte: string];
 export function installer(portee: Portee, version: string, fichiers: readonly FichierSw[]): void {
   const { scope } = portee.registration;
   // Chaque appli ne range et n'efface que ses propres versions.
-  const prefixe = scope.endsWith(`/${ESSAI}`) ? 'essai-no-die-dive-' : 'no-die-dive-';
+  const prefixe = scope.endsWith('/essai/') ? 'essai-no-die-dive-' : 'no-die-dive-';
   const nomCache = prefixe + version;
   const adresse = (chemin: string) => new URL(chemin, scope).href;
 
@@ -69,7 +72,7 @@ export function installer(portee: Portee, version: string, fichiers: readonly Fi
     const { request } = evenement;
     if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
     // Sinon, ouvrir l'essai afficherait la vraie appli.
-    if (request.url.startsWith(scope + ESSAI)) return;
+    if (ESSAI.test(request.url.slice(scope.length))) return;
     evenement.respondWith(
       (async () => {
         const cache = await portee.caches.open(nomCache);

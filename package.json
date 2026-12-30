@@ -15,7 +15,7 @@
     "test:unitaires": "vitest run tests/unitaires tests/app/unitaires",
     "test:integration": "vitest run tests/integration tests/app/integration",
     "test:couverture": "vitest run --coverage",
-    "test:navigateur": "vite build && playwright test"
+    "test:navigateur": "vite build && VITE_ESSAI='PR 0' vite build && playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

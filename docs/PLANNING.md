@@ -1,6 +1,6 @@
 # Planning par sessions
 
-Écrit le 30 décembre 2026 selon la [méthode](METHODE-PLANNING.md), à partir du [cahier des charges](https://claude.ai/artifact/QAp5pZBunmF7MYBNgmy7CH) validé le 22 décembre, de l'état réel du code et des décisions prises depuis. L'avancement se suit dans le [journal](JOURNAL.md).
+Écrit le 30 décembre 2026 selon la [méthode](METHODE-PLANNING.md), à partir du [cahier des charges, version 1](https://claude.ai/artifact/QAp5pZBunmF7MYBNgmy7CH), de l'état réel du code et des décisions prises depuis. Depuis, la [version 2](https://claude.ai/artifact/9i1PnpfuAvnURJAsPgecf6), validée le 30 décembre 2026, remplace la première et fait foi. L'avancement se suit dans le [journal](JOURNAL.md).
 
 - **Reste à faire :** 27 sessions, 55 à 84 heures.
 - **À 5 heures par semaine :** 11 à 17 semaines, sans compter les nouveaux cours ni l'attente des 10 plongées d'essai.
@@ -19,7 +19,9 @@ Tout ceci est en ligne et couvert par la CI : tests, 100 % de couverture, naviga
 | Cours, QCM et jeu de reconnaissance | Format contrôlé automatiquement | Relecture humaine : session 12 |
 | Exercices N3 | Énoncés et corrections testés | Calcul à la main : session 13 |
 
-## Ce qui coince dans le cahier des charges
+## Ce qui coinçait dans la version 1 du cahier des charges
+
+La version 2 corrige ces points ou les laisse dans les [décisions à prendre](#décisions-à-prendre).
 
 Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80, 20 L/min, réserve de 50 bar, partage à 3 fois la consommation).
 
@@ -195,14 +197,14 @@ Les sessions 2 et 14 passent sous les 2 heures conseillées : elles restent seul
 
 ## Décisions à prendre
 
-D1 (qui fusionne) et D9 (place de la révision) sont tranchées, voir le [journal](JOURNAL.md#décisions). Aucune des autres n'est prise à ta place. « Conseil » est l'avis de Claude.
+D1 (qui fusionne), D2 (adresse d'essai) et D9 (place de la révision) sont tranchées, voir le [journal](JOURNAL.md#décisions). Aucune des autres n'est prise à ta place. « Conseil » est l'avis de Claude.
 
 | N° | Question | Conseil | À trancher avant |
 | --- | --- | --- | --- |
-| D2 | Une adresse d'essai, ou fusionner puis essayer ? | L'adresse d'essai. Sinon la session 1 disparaît, et un défaut se découvre dans la vraie appli. | Session 1 |
 | D3 | Quand retirer « Ne pas utiliser pour plonger » ? | Après la relecture du moniteur, pas après l'étape « téléphone ». | Fin de l'étape 2 |
 | D4 | Quel plan à 60 m montrer au moniteur ? | 5 min avec 24 L à 200 bar, plus un plan refusé, pour qu'il juge aussi les règles de gaz. | Session 6 |
 | D5 | Accepter le recul de 8 s de la DTR ? | Oui : même durée de palier, seul le trajet change. | Session 6 |
 | D6 | Que faire si le RGBM approché est moins prudent que Bühlmann à tes GF ? | Appliquer ses facteurs à tes GF, au lieu de 100/100. | Session 17 |
 | D7 | D'où vient la plongée précédente ? | Une saisie à la main, comptée en profil carré, donc du côté prudent. Le carnet plus tard. | Session 18 |
 | D8 | Quels mélanges et quelle ppO2 maximale en nitrox ? | À voir avec le moniteur de la session 6. | Session 23 |
+| D10 | Que deviennent les écrans ? | Les revoir un par un, ensemble. | Session 7 |
