@@ -13,7 +13,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 ### 2026-12-30, préparation du planning
 
 - Fait : méthode, planning, journal et consignes pour Claude. Aucun code.
-- Résultat mesuré : 19 sessions, 39 à 59 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
+- Résultat mesuré : 27 sessions, 54 à 82 h, totaux vérifiés. 17 points relevés dans le cahier des charges.
 - Objectif rempli : à dire en relisant le planning
 - Prochaine action : trancher D2, puis fusionner
 
@@ -29,7 +29,8 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-24 | Cours dans un répo privé, lisibles dans l'appli | Aucun réglage sur le téléphone |
 | 2026-12-30 | Avancer par sessions validées, à 5 h par semaine | Organiser le projet |
 | 2026-12-30 | D1 : Claude ne fusionne jamais. Une PR par session, vers `main`, fusionnée après essai. `develop` ne sert plus | Remplace l'accord du 23 décembre |
-| 2026-12-30 | D9 : l'ordre des étapes ne change pas, la révision reste en étape 5 | L'examen laisse le temps, à revoir si le planning glisse |
+| 2026-12-30 | D9 : la révision reste après la confiance dans le calcul | L'examen laisse le temps, à revoir si le planning glisse |
+| 2026-12-30 | Ajout d'une étape interface et des jeux et QCM. Révision et jeux passent avant les successives | Demandé après relecture. L'interface d'abord évite de refaire les écrans suivants |
 
 ## Décisions à prendre
 
@@ -41,9 +42,9 @@ Le détail et les conseils sont dans le [planning](PLANNING.md#décisions-à-pre
 | D4. Quel plan à 60 m montrer au moniteur ? | Session 6 |
 | D5. Accepter le recul de 8 s de la DTR ? | Session 6 |
 | D3. Quand retirer « Ne pas utiliser pour plonger » ? | Fin de l'étape 2 |
-| D6. Que faire si le RGBM approché est moins prudent ? | Session 7 |
-| D7. D'où vient la plongée précédente ? | Session 8 |
-| D8. Quels mélanges et quelle ppO2 en nitrox ? | Session 13 |
+| D6. Que faire si le RGBM approché est moins prudent ? | Session 17 |
+| D7. D'où vient la plongée précédente ? | Session 18 |
+| D8. Quels mélanges et quelle ppO2 en nitrox ? | Session 23 |
 
 ## Idées hors session
 
