@@ -6,10 +6,12 @@ import { GardeErreur } from './GardeErreur.tsx';
 import { creerBibliotheque, oublierCle } from './cours/bibliotheque.ts';
 import { creerDepotCarnet } from './carnet/depotCarnet.ts';
 import { creerDepot } from './depot.ts';
+import { enEssai, stockageEssai } from './essai.ts';
 import { attendreVersion, preparerHorsLigne } from './horsLigne.ts';
 import './style.css';
 
-const stockage = () => window.localStorage;
+const essai = enEssai(window.location.pathname);
+const stockage = () => (essai ? stockageEssai(window.localStorage) : window.localStorage);
 const depot = creerDepot(stockage);
 const depotCarnet = creerDepotCarnet(stockage);
 const bibliotheque = creerBibliotheque(stockage, sources);
@@ -30,6 +32,7 @@ createRoot(document.getElementById('racine')!).render(
         horsLigne={horsLigne}
         nouvelleVersion={nouvelleVersion}
         recharger={recharger}
+        essai={essai ? import.meta.env.VITE_ESSAI : undefined}
       />
     </GardeErreur>
   </StrictMode>,

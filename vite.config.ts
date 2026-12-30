@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { listeHorsLigne, politiqueDeSecurite } from './outils/construction.ts';
+import { listeHorsLigne, nommerEssai, politiqueDeSecurite } from './outils/construction.ts';
 import { coursIntegres } from './outils/cours.ts';
 
 const chemin = (relatif: string) => fileURLToPath(new URL(relatif, import.meta.url));
@@ -14,6 +14,8 @@ export default defineConfig({
     politiqueDeSecurite(),
     // COURS : le dossier des vrais cours, donné seulement à la mise en ligne. Sinon, l'exemple inventé.
     coursIntegres(process.env.COURS || chemin('./exemples/cours')),
+    // VITE_ESSAI : donné seulement pour la version d'essai. Avant la liste, qui prend l'empreinte des fichiers.
+    ...(process.env.VITE_ESSAI === undefined ? [] : [nommerEssai(chemin('./dist'), chemin('./outils/icones/essai'))]),
     listeHorsLigne(chemin('./dist')),
   ],
   build: {

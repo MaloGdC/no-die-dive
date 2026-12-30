@@ -45,9 +45,11 @@ interface Props {
   /** Aboutit quand une nouvelle version est prête et que la page doit être rechargée. */
   readonly nouvelleVersion: Promise<void>;
   readonly recharger: () => void;
+  /** Dans la version d'essai seulement : ce qu'elle montre. */
+  readonly essai?: string | undefined;
 }
 
-export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersion, recharger }: Props) {
+export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersion, recharger, essai }: Props) {
   const [fiable] = useState(moteurFiable);
   const [reseau, setReseau] = useState<EtatHorsLigne>('en-cours');
   const [perimee, setPerimee] = useState(false);
@@ -166,7 +168,10 @@ export function App({ depot, depotCarnet, bibliotheque, horsLigne, nouvelleVersi
   const onglet = route.ecran === 'enregistre' ? 'plans' : route.ecran;
   return (
     <>
-      <header className="avertissement">{AVERTISSEMENT}</header>
+      <header className="avertissement">
+        {AVERTISSEMENT}
+        {essai !== undefined && <span className="essai">Version d’essai {essai && `(${essai})`}, données à part</span>}
+      </header>
       <Surface />
       <main ref={page}>
         <div aria-live="polite" className="nouvelle-version">
