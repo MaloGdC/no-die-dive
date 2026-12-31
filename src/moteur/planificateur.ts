@@ -229,9 +229,13 @@ function construirePlan(saisie: Saisie): Plan | Refus {
   let plongee = calculerPlongee(saisie, depart);
   const { barsManquants } = plongee.gaz;
   if (barsManquants > 0) {
+    const raison =
+      plongee.gaz.minimumPartage === plongee.gaz.pressionQuitterFond
+        ? 'remonter à deux sur ton bloc en cas de problème au fond'
+        : `garder ta réserve de ${saisie.reserve} bar`;
     const message =
-      `Pas assez de gaz : même la plongée la plus courte à cette profondeur, ${plongee.dureeTotale} min, ` +
-      `demande ${barsManquants} bar de plus au départ. Change de bloc ou plonge moins profond.`;
+      `Pas assez de gaz pour ${raison}, même sur la plongée la plus courte à cette profondeur ` +
+      `(${plongee.dureeTotale} min). Il manque ${barsManquants} bar au départ.`;
     return { statut: 'refus', motifs: [{ code: 'gaz', champ: 'pressionDepart', message }] };
   }
 

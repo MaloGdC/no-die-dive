@@ -95,13 +95,22 @@ describe('gaz', () => {
       const court = { profondeur: 30, volumeBloc, pressionDepart: 100 };
       const motif = refusOuEchec(court).motifs[0]!;
       expect(motif).toMatchObject({ code: 'gaz', champ: 'pressionDepart' });
-      const necessaire = 100 + Number(/demande (\d+) bar/.exec(motif.message)![1]);
-      const minimum = Number(/profondeur, (\d+) min/.exec(motif.message)![1]);
+      const necessaire = 100 + Number(/manque (\d+) bar/.exec(motif.message)![1]);
+      const minimum = Number(/profondeur \((\d+) min/.exec(motif.message)![1]);
       expect(refusOuEchec({ ...court, pressionDepart: necessaire - 1 }).motifs[0]!.code).toBe('gaz');
       const juste = planOuEchec({ ...court, pressionDepart: necessaire });
       expect(juste.dureeTotale).toBeGreaterThanOrEqual(minimum);
       expect(juste.limite).toBe('gaz');
     }
+  });
+
+  it('dit pourquoi le gaz manque : la remontée à deux, ou la réserve', () => {
+    const message = (modifs: object) => refusOuEchec({ duree: 60, ...modifs }).motifs[0]!.message;
+    expect(message({ profondeur: 60, limitePersonnelle: 60 })).toBe(
+      'Pas assez de gaz pour remonter à deux sur ton bloc en cas de problème au fond, même sur la plongée ' +
+        'la plus courte à cette profondeur (14 min). Il manque 4 bar au départ.',
+    );
+    expect(message({ profondeur: 10, volumeBloc: 30, pressionDepart: 101, reserve: 100 })).toContain('garder ta réserve de 100 bar');
   });
 
   it('ne demande jamais plus de bars que le bloc n’en contient, et garde la réserve', () => {
