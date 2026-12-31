@@ -107,8 +107,8 @@ describe('gaz', () => {
   it('dit pourquoi le gaz manque : la remontée à deux, ou la réserve', () => {
     const message = (modifs: object) => refusOuEchec({ duree: 60, ...modifs }).motifs[0]!.message;
     expect(message({ profondeur: 60, limitePersonnelle: 60 })).toBe(
-      'Pas assez de gaz pour remonter à deux sur ton bloc en cas de problème au fond, même sur la plongée ' +
-        'la plus courte à cette profondeur (14 min). Il manque 4 bar au départ.',
+      'Pas assez de gaz pour respirer à deux sur ton bloc, 2 min au fond puis toute la remontée, si ton binôme ' +
+        'tombe en panne, même sur la plongée la plus courte à cette profondeur (14 min). Il manque 4 bar au départ.',
     );
     expect(message({ profondeur: 10, volumeBloc: 30, pressionDepart: 101, reserve: 100 })).toContain('garder ta réserve de 100 bar');
   });

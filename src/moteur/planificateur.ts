@@ -231,7 +231,7 @@ function construirePlan(saisie: Saisie): Plan | Refus {
   if (barsManquants > 0) {
     const raison =
       plongee.gaz.minimumPartage === plongee.gaz.pressionQuitterFond
-        ? 'remonter à deux sur ton bloc en cas de problème au fond'
+        ? 'respirer à deux sur ton bloc, 2 min au fond puis toute la remontée, si ton binôme tombe en panne'
         : `garder ta réserve de ${saisie.reserve} bar`;
     const message =
       `Pas assez de gaz pour ${raison}, même sur la plongée la plus courte à cette profondeur ` +

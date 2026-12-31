@@ -215,7 +215,7 @@ describe('plan', () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée max': '60' });
     expect(page()).toContain(motif({ profondeur: 60, duree: 60 }));
-    expect(page()).toContain('remonter à deux sur ton bloc en cas de problème');
+    expect(page()).toContain('respirer à deux sur ton bloc, 2 min au fond puis toute la remontée');
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('La plongée');
   });
