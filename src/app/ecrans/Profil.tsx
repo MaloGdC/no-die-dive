@@ -18,7 +18,7 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
       className="profil"
       viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`}
       role="img"
-      aria-label={`Profil : ${nombre(saisie.profondeur)} m, ${nombre(saisie.duree)} min au total, paliers ${resumePaliers(plan.paliers)}`}
+      aria-label={`Profil : ${nombre(saisie.profondeur)} m, ${plan.dureeTotale} min au total, paliers ${resumePaliers(plan.paliers)}`}
     >
       <path className="eau" d={`${trace}Z`} />
       <path className="niveau" d={`M0 ${y(0)}H${LARGEUR}`} />

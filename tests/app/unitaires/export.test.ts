@@ -9,13 +9,12 @@ describe('texte exporté', () => {
     const enregistre = planEnregistre({}, { profondeur: 42, duree: 30, limitePersonnelle: 40 });
     const { plan } = enregistre;
     const texte = texteDuPlan(enregistre);
-    expect(plan.statut).toBe('non-realisable');
     const attendus = [
       AVERTISSEMENT,
       'Épave du Donator',
       plan.mention,
-      `NON RÉALISABLE : il manque ${plan.gaz.barsManquants} bar`,
-      '42 m, 30 min au total',
+      `Plongée de ${plan.dureeTotale} min, limitée par ton gaz.`,
+      `42 m, ${plan.dureeTotale} min au total`,
       `Quitter le fond à ${Math.round(plan.etapes[1]!.fin)} min de plongée ou à ${plan.gaz.pressionQuitterFond} bar`,
       `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       `Pour remonter à deux sur ce bloc : ${plan.gaz.minimumPartage} bar`,
@@ -30,9 +29,19 @@ describe('texte exporté', () => {
     expect(texte).not.toContain('undefined');
   });
 
+  it('garde le statut des plans d’avant la version 0.3.0', () => {
+    const actuel = planEnregistre();
+    const { limite: _, ...plan } = actuel.plan;
+    expect(texteDuPlan({ ...actuel, plan })).toContain('Réalisable avec le gaz prévu.');
+    const gaz = { ...plan.gaz, barsManquants: 387, pressionQuitterFond: 587 };
+    const texte = texteDuPlan({ ...actuel, plan: { ...plan, gaz, statut: 'non-realisable' } });
+    expect(texte).toContain('NON RÉALISABLE : il manque 387 bar au départ.');
+    expect(texte).not.toContain('587');
+  });
+
   it('écrit un plan réalisable sans alerte', () => {
     const texte = texteDuPlan(planEnregistre({}, { volumeBloc: 30 }));
-    expect(texte).toContain('Réalisable avec le gaz prévu.');
+    expect(texte).toContain('Plongée de 27 min, limitée par ta durée max de 27 min.');
     expect(texte).toContain('ALERTES\nAucune');
     expect(texte).not.toMatch(/secours/i);
   });

@@ -1,4 +1,4 @@
-import type { Etape, Palier } from '../moteur/index.ts';
+import type { Etape, Palier, Plan, Saisie } from '../moteur/index.ts';
 
 const FORMAT = new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: 6 });
 /** Une microseconde, en secondes : absorbe le bruit de calcul avant un arrondi. */
@@ -66,6 +66,13 @@ export function resumePaliers(paliers: readonly Palier[]): string {
       return type === 'securite' ? `${texte} (sécurité)` : texte;
     })
     .join(', ');
+}
+
+/** Pourquoi la plongée ne peut pas être plus longue. */
+export function limiteDuPlan({ limite, dureeTotale }: Plan, { duree }: Saisie): string {
+  if (limite === 'gaz') return `Plongée de ${dureeTotale} min, limitée par ton gaz`;
+  if (limite === 'duree') return `Plongée de ${dureeTotale} min, limitée par ta durée max de ${nombre(duree)} min`;
+  return 'Réalisable avec le gaz prévu';
 }
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { detailPalier } from '../../../src/app/formatage.ts';
 import { AVERTISSEMENT } from '../../../src/app/textes.ts';
 import { MENTION_PERMANENTE, planifier } from '../../../src/moteur/index.ts';
 import { SAISIE, planOuEchec } from '../../saisieType.ts';
@@ -89,12 +90,12 @@ describe('saisie', () => {
     // Au clavier seul, comme sur le téléphone : la frappe suit le curseur.
     await utilisateur.keyboard('42');
     expect(screen.getByLabelText('Profondeur max')).toHaveProperty('value', '42');
-    expect(screen.getByLabelText('Durée totale')).toHaveProperty('value', '');
+    expect(screen.getByLabelText('Durée max')).toHaveProperty('value', '');
   });
 
   it('retire un refus dès que son champ change', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Durée totale': '4' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Durée max': '4' });
     expect(page()).toContain('De 10 à 60 m');
     expect(page()).toContain('De 5 à 60 min');
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
@@ -139,12 +140,12 @@ describe('saisie', () => {
 
   it('refuse une durée trop courte sans rien afficher du plan', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée totale': '10' });
-    expect(page()).toContain('Durée totale trop courte');
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée max': '10' });
+    expect(page()).toContain('Durée max trop courte');
     expect(screen.queryByRole('table')).toBeNull();
     // Changer la profondeur suffit à rendre ce refus périmé.
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
-    expect(page()).not.toContain('Durée totale trop courte');
+    expect(page()).not.toContain('Durée max trop courte');
   });
 });
 
@@ -154,14 +155,14 @@ describe('plan', () => {
     await calculer(utilisateur, {
       ...PLONGEE,
       'Profondeur max': '42,5',
-      'Durée totale': '30',
+      'Durée max': '30',
       'Volume du bloc': '24',
       'Pression de départ': '230',
     });
-    await titre('42,5 m, 30 min');
     const plan = planOuEchec({ profondeur: 42.5, duree: 30, volumeBloc: 24, pressionDepart: 230 });
+    await titre(`42,5 m, ${plan.dureeTotale} min`);
     expect(plan.statut).toBe('realisable');
-    expect(page()).toContain('Réalisable avec le gaz prévu');
+    expect(page()).toContain(`Plongée de ${plan.dureeTotale} min, limitée par ta durée max de 30 min`);
 
     const lignes = within(screen.getByRole('table')).getAllByRole('row').slice(1);
     expect(lignes).toHaveLength(plan.etapes.length);
@@ -187,18 +188,18 @@ describe('plan', () => {
 
   it('montre l’essentiel, les alertes et chaque problème sans rien déplier', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Durée totale': '30' });
-    await titre('42 m, 30 min');
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Durée max': '30' });
     const plan = planOuEchec({ profondeur: 42, duree: 30 });
+    await titre(`42 m, ${plan.dureeTotale} min`);
     // Ce qui reste à l'écran quand tout est replié.
     for (const repli of document.querySelectorAll('details')) {
       expect(repli.open).toBe(false);
       for (const enfant of repli.querySelectorAll(':scope > :not(summary)')) enfant.remove();
     }
     const paliers = screen.getAllByRole('listitem').filter((li) => li.closest('.paliers'));
-    expect(paliers.map((li) => li.querySelector('span')!.textContent)).toEqual(plan.paliers.map((p) => `${p.duree} min`));
+    expect(paliers.map((li) => li.querySelector('span')!.textContent)).toEqual(plan.paliers.map(detailPalier));
     for (const texte of [
-      `il manque ${plan.gaz.barsManquants} bar`,
+      'limitée par ton gaz',
       `ou ${plan.gaz.pressionQuitterFond} bar`,
       `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       MENTION_PERMANENTE,
@@ -210,12 +211,19 @@ describe('plan', () => {
     }
   });
 
-  it('marque un plan non réalisable, avec les bars manquants', async () => {
+  it('n’affiche aucun plan si même la plongée la plus courte manque de gaz', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '10' });
-    await titre('20 m, 27 min');
-    const { gaz } = planOuEchec({ volumeBloc: 10 });
-    expect(page()).toContain(`Non réalisable : il manque ${gaz.barsManquants} bar au départ`);
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée max': '60' });
+    expect(page()).toContain(motif({ profondeur: 60, duree: 60 }));
+    expect(page()).toContain('Pas assez de gaz : même la plongée la plus courte');
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('La plongée');
+  });
+
+  it('dit quand c’est la durée max qui limite', async () => {
+    const utilisateur = ouvrir();
+    await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '30' });
+    expect(page()).toContain('Plongée de 27 min, limitée par ta durée max de 27 min');
   });
 
   it('n’affiche ni alertes vides ni plans de secours', async () => {
@@ -232,10 +240,10 @@ describe('plan', () => {
     await titre('20 m, 27 min');
     await utilisateur.click(bouton('Modifier la saisie'));
     await titre('La plongée');
-    await remplir(utilisateur, { 'Profondeur max': '60', 'Durée totale': '60' });
+    await remplir(utilisateur, { 'Profondeur max': '60', 'Durée max': '60', 'Volume du bloc': '30' });
     await utilisateur.click(bouton('Calculer le plan'));
-    await titre('60 m, 60 min');
-    expect(page()).toContain('Non réalisable : il manque');
+    const plan = planOuEchec({ profondeur: 60, duree: 60, volumeBloc: 30 });
+    await titre(`60 m, ${plan.dureeTotale} min`);
   });
 
   it('dit quand le plan n’a pas pu être enregistré', async () => {
@@ -326,13 +334,19 @@ describe('mes plans', () => {
   });
 
   it('garde tel quel un plan d’une ancienne version, et le signale', async () => {
-    const actuel = planEnregistre({}, { volumeBloc: 10 });
+    const actuel = planEnregistre();
     // Avant la version 0.3.0, un plan avait aussi des plans de secours et leurs alertes.
     const alerte = { code: 'secours-gaz', message: 'Pas assez de gaz pour le plan de secours.' };
     const secours = { secours: [{ nom: '5 min plus long' }], alertes: [...actuel.plan.alertes, alerte] };
+    const { limite: _limite, ...plan } = actuel.plan;
     const ancien = {
       ...actuel,
-      plan: { ...actuel.plan, ...secours, dtr: 99, dureeTotale: 119, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
+      plan: {
+        ...plan,
+        ...secours,
+        statut: 'non-realisable' as const,
+        gaz: { ...plan.gaz, barsManquants: 387, pressionQuitterFond: 587 },
+        dtr: 99, dureeTotale: 119, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
     };
     // Avant la version 0.3.0, on saisissait un temps au fond.
     const { duree: _, ...saisie } = ancien.saisie;
@@ -346,6 +360,8 @@ describe('mes plans', () => {
     await utilisateur.click(screen.getByRole('link', { name: /Donator/ }));
     await titre(/Donator/);
     expect(page()).toContain('Plan fait avec la version 0.0.1');
+    expect(page()).toContain('Non réalisable : il manque 387 bar au départ');
+    expect(page()).not.toContain('587 bar');
     expect(page()).toContain('Remontée (DTR) 99 min');
     expect(page()).toContain('La durée compte maintenant toute la plongée');
     expect(depotReel().lister().plans[0]!.plan).toEqual({ ...ancien.plan, alertes: actuel.plan.alertes });
@@ -354,7 +370,7 @@ describe('mes plans', () => {
     // Dupliqué, il repart de sa durée totale, de l'immersion à la sortie de l'eau.
     await utilisateur.click(bouton('Dupliquer'));
     await allerASaisie(utilisateur);
-    expect(screen.getByLabelText('Durée totale')).toHaveProperty('value', '119');
+    expect(screen.getByLabelText('Durée max')).toHaveProperty('value', '119');
   });
 
   it('signale les plans abîmés et le stockage refusé', async () => {

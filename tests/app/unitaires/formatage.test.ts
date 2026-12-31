@@ -58,7 +58,7 @@ describe('horaires', () => {
   });
 
   it('garde la durée exacte de chaque palier', () => {
-    const { etapes, paliers } = planOuEchec({ profondeur: 47, duree: 35, limitePersonnelle: 60 });
+    const { etapes, paliers } = planOuEchec({ profondeur: 47, duree: 35, volumeBloc: 30, limitePersonnelle: 60 });
     const secondes = (h: string) => Number(h.split(':')[0]) * 60 + Number(h.split(':')[1]);
     const temps = horaires(etapes);
     const durees = etapes.flatMap(({ type }, i) =>

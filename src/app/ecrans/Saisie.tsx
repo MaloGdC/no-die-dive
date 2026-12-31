@@ -5,7 +5,7 @@ import { nombre } from '../formatage.ts';
 import { TempsSansPalier, resumeSansPalier } from './TempsSansPalier.tsx';
 
 const AIDES: Partial<Record<NomChamp, string>> = {
-  duree: 'De l’immersion à la sortie de l’eau, paliers compris. L’appli calcule quand quitter le fond.',
+  duree: 'De l’immersion à la sortie de l’eau. L’appli cherche la plongée la plus longue qui y tient, avec ton gaz.',
   limitePersonnelle: 'Selon ton niveau et ton entraînement. L’appli t’alerte au-delà.',
   consommation: '20 L/min est une moyenne. Remplace-la par la tienne dès que tu l’as mesurée.',
   gfBas: 'Plus il est bas, plus les paliers commencent profond.',

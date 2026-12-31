@@ -4,7 +4,7 @@ Le moteur est dans `src/moteur`. Il ne dépend de rien d'autre que TypeScript. L
 
 ## Modèle
 
-- On saisit la durée totale, de l'immersion à la sortie de l'eau. Le moteur cherche la dernière minute entière où quitter le fond pour sortir dans cette durée, paliers et palier de sécurité compris. Le plan peut donc finir un peu avant la durée demandée, jamais après.
+- On saisit une durée max, de l'immersion à la sortie de l'eau. Le moteur cherche la plongée la plus longue qui tient à la fois dans cette durée et dans le gaz : il repousse le départ du fond minute par minute et s'arrête au premier dépassement. Le plan dit lequel des deux limite. Si même la plongée la plus courte à cette profondeur manque de gaz, il n'y a pas de plan.
 - Dans les comparaisons ci-dessous, le temps au fond va de l'arrivée au fond au départ du fond. La descente, à 20 m/min, s'y ajoute.
 - Bühlmann ZHL-16C, 16 compartiments, le premier en variante « 1b » (5 min).
 - Mer à 1,03 kg/L, 1,01325 bar en surface, vapeur d'eau 0,0627 bar, air à 79,1 % d'azote et d'argon.
@@ -62,7 +62,7 @@ Un plan est accepté d'après ces valeurs arrondies. Les heures de début et de 
 ## Choix qui complètent le cahier des charges
 
 - **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire. Validé le 22 décembre 2026.
-- **60 min de DTR au plus :** la durée totale s'arrête à 60 min, donc la remontée reste dans le domaine testé.
+- **60 min de DTR au plus :** la durée max s'arrête à 60 min, donc la remontée reste dans le domaine testé.
 - **Gaz minimum à deux :** les paliers sont ceux d'une plongée allongée des 2 min passées à régler le problème.
 - **Minutes de palier en plus :** comptées à la profondeur du premier palier, réserve intacte.
 

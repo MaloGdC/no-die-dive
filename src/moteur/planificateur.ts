@@ -32,7 +32,10 @@ export interface Alerte {
  * Les écrans affichent ces valeurs telles quelles. Seules les heures des étapes restent exactes.
  */
 export interface Plan {
+  /** « non-realisable » n'existe plus que dans les plans enregistrés avant la version 0.3.0. */
   readonly statut: 'realisable' | 'non-realisable';
+  /** Ce qui empêche une plongée plus longue. Absent des plans enregistrés avant la version 0.3.0. */
+  readonly limite?: 'duree' | 'gaz' | undefined;
   readonly paliers: readonly Palier[];
   readonly etapes: readonly Etape[];
   /** Minutes entières. */
@@ -113,26 +116,9 @@ function verifierDuree(saisie: Saisie): MotifRefus[] {
     {
       code: 'duree',
       champ: 'duree',
-      message: `Durée totale trop courte : à cette profondeur, compte au moins ${minimum} min, remontée et paliers compris.`,
+      message: `Durée max trop courte : à cette profondeur, compte au moins ${minimum} min, remontée et paliers compris.`,
     },
   ];
-}
-
-/**
- * Dernière minute entière où quitter le fond pour être sorti de l'eau dans la durée demandée. Un
- * départ plus tardif fait toujours sortir plus tard (voir les tests de cohérence), d'où la recherche
- * par moitiés.
- */
-function departDuFond(saisie: Saisie): number {
-  const { profondeur, duree } = saisie;
-  let possible = premierDepart(profondeur);
-  let impossible = Math.floor(duree) + 1;
-  while (impossible - possible > 1) {
-    const milieu = Math.floor((possible + impossible) / 2);
-    if (sortie(saisie, profondeur, milieu) <= duree + BRUIT) possible = milieu;
-    else impossible = milieu;
-  }
-  return possible;
 }
 
 function suivreLeBloc(saisie: Saisie, segments: readonly Segment[], consommation: number): Etape[] {
@@ -197,9 +183,9 @@ export function planifier(brute: Readonly<Partial<Record<keyof Saisie, unknown>>
   return construirePlan(saisie);
 }
 
-function construirePlan(saisie: Saisie): Plan {
+/** Une plongée qui quitte le fond à la minute `depart`, avec son gaz. */
+function calculerPlongee(saisie: Saisie, depart: number) {
   const { volumeBloc, pressionDepart, reserve, consommation } = saisie;
-  const depart = departDuFond(saisie);
   const remontee = remonter(saisie, saisie.profondeur, depart);
   const etapes = suivreLeBloc(saisie, remontee.segments, consommation);
 
@@ -218,7 +204,6 @@ function construirePlan(saisie: Saisie): Plan {
   const airEnPlus = contenu(pressionDepart, volumeBloc) - airTotalRespire - airReserve;
 
   return {
-    statut: barsManquants === 0 ? 'realisable' : 'non-realisable',
     paliers: remontee.paliers,
     etapes,
     dtr: versLeHaut(remontee.dtr),
@@ -231,6 +216,38 @@ function construirePlan(saisie: Saisie): Plan {
       barsManquants,
       minutesPalierEnPlus: Math.max(0, versLeBas(airEnPlus / (consommation * pressionPalierProfond))),
     },
+  };
+}
+
+/**
+ * La plongée la plus longue qui tient à la fois dans la durée max et dans le gaz. Le départ du fond
+ * est repoussé minute par minute, et le premier dépassement arrête la recherche.
+ */
+function construirePlan(saisie: Saisie): Plan | Refus {
+  const { profondeur, duree } = saisie;
+  let depart = premierDepart(profondeur);
+  let plongee = calculerPlongee(saisie, depart);
+  const { barsManquants } = plongee.gaz;
+  if (barsManquants > 0) {
+    const message =
+      `Pas assez de gaz : même la plongée la plus courte à cette profondeur, ${plongee.dureeTotale} min, ` +
+      `demande ${barsManquants} bar de plus au départ. Change de bloc ou plonge moins profond.`;
+    return { statut: 'refus', motifs: [{ code: 'gaz', champ: 'pressionDepart', message }] };
+  }
+
+  let limite: Plan['limite'];
+  while (limite === undefined) {
+    depart++;
+    const suivante = calculerPlongee(saisie, depart);
+    if (suivante.etapes.at(-1)!.fin > duree + BRUIT) limite = 'duree';
+    else if (suivante.gaz.barsManquants > 0) limite = 'gaz';
+    else plongee = suivante;
+  }
+
+  return {
+    statut: 'realisable',
+    limite,
+    ...plongee,
     alertes: listerAlertes(saisie),
     reglages: {
       algorithme: 'Bühlmann ZHL-16C',

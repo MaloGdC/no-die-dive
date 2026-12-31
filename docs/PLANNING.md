@@ -30,7 +30,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 | N° | Constat | Suite |
 | --- | --- | --- |
 | C1 | La liste s'appelle « Tests à réussir **avant** de plonger avec » et compte 7 étapes, mais l'avertissement « Ne pas utiliser pour plonger » disparaît après la 4e. La comparaison avec le Raffaello et la relecture par un moniteur ne le retiennent pas. | Décision D3 |
-| C2 | La relecture demande un plan à 60 m. Avec un bloc de 20 L à 200 bar ou moins, 22 min à 60 m, dont 5 au fond, est « non réalisable » : il manque 30 bar à 20 L, 130 bar à 15 L. Plus la plongée est longue, plus il manque de gaz. | Décision D4 |
+| C2 | La relecture demande un plan à 60 m. Avec 15 L à 200 bar, l'appli n'en propose aucun : la plongée la plus courte, 14 min, demande 4 bar de plus. Avec 18 L, elle propose 15 min, et avec 24 L, 22 min, dont 5 au fond. | Décision D4 |
 | C3 | Le « RGBM approché » équivaut à GF 100/100 pour une première plongée. Il serait donc **moins prudent** que le réglage par défaut : à 40 m pendant 20 min, 15 min de remontée au lieu de 26. Cela contredit la règle « dans le doute, le plus sécuritaire » et la borne de 85 du GF haut. | Décision D6 |
 | C4 | « Plus profond ou plus long ne donne jamais une DTR plus courte », mais les tests admettent un recul de 8 s. L'écart est expliqué dans `verification.md`, sans avoir été validé. | Décision D5 |
 | C5 | L'alerte à 1,4 bar est annoncée vers 57 m. Le moteur la déclenche dès 56,4 m, du côté prudent. | Texte à corriger, le moteur est bon |
@@ -203,7 +203,7 @@ D1 (qui fusionne), D2 (adresse d'essai) et D9 (place de la révision) sont tranc
 | N° | Question | Conseil | À trancher avant |
 | --- | --- | --- | --- |
 | D3 | Quand retirer « Ne pas utiliser pour plonger » ? | Après la relecture du moniteur, pas après l'étape « téléphone ». | Fin de l'étape 2 |
-| D4 | Quel plan à 60 m montrer au moniteur ? | 22 min au total, dont 5 au fond, avec 24 L à 200 bar, plus un plan non réalisable, pour qu'il juge aussi les règles de gaz. | Session 6 |
+| D4 | Quel plan à 60 m montrer au moniteur ? | 22 min au total, dont 5 au fond, le maximum avec 24 L à 200 bar, plus le refus avec 15 L, pour qu'il juge aussi les règles de gaz. | Session 6 |
 | D5 | Accepter le recul de 8 s de la DTR ? | Oui : même durée de palier, seul le trajet change. | Session 6 |
 | D6 | Que faire si le RGBM approché est moins prudent que Bühlmann à tes GF ? | Appliquer ses facteurs à tes GF, au lieu de 100/100. | Session 17 |
 | D7 | D'où vient la plongée précédente ? | Une saisie à la main, comptée en profil carré, donc du côté prudent. Le carnet plus tard. | Session 18 |

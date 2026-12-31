@@ -1,5 +1,5 @@
 import type { Alerte, Plan, Saisie } from '../../moteur/index.ts';
-import { detailPalier, finDuFond, horaires, nomEtape, nombre } from '../formatage.ts';
+import { detailPalier, finDuFond, horaires, limiteDuPlan, nomEtape, nombre } from '../formatage.ts';
 import { Repli } from '../Repli.tsx';
 import { Profil } from './Profil.tsx';
 
@@ -88,7 +88,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
   return (
     <>
       {plan.statut === 'realisable' ? (
-        <p className="statut">Réalisable avec le gaz prévu</p>
+        <p className="statut">{limiteDuPlan(plan, saisie)}</p>
       ) : (
         <div className="statut manque">
           <p>Non réalisable : il manque {gaz.barsManquants} bar au départ</p>
@@ -99,8 +99,15 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
       <section className="carte essentiel">
         <h2>Quitter le fond, depuis l’immersion</h2>
         <p className="consigne">
-          <strong>{finDuFond(plan.etapes)}</strong> ou <strong>{gaz.pressionQuitterFond} bar</strong>
-          <small>au premier des deux</small>
+          <strong>{finDuFond(plan.etapes)}</strong>
+          {/* Un ancien plan sans assez de gaz pouvait demander plus de bars qu'au départ. */}
+          {plan.statut === 'realisable' && (
+            <>
+              {' '}
+              ou <strong>{gaz.pressionQuitterFond} bar</strong>
+              <small>au premier des deux</small>
+            </>
+          )}
         </p>
         <h2>Paliers</h2>
         <Paliers plan={plan} />

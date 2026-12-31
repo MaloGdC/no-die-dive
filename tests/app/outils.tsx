@@ -60,7 +60,7 @@ export async function allerASaisie(utilisateur: Utilisateur) {
 
 export const PLONGEE = {
   'Profondeur max': '20',
-  'Durée totale': '27',
+  'Durée max': '27',
   'Volume du bloc': '15',
   'Pression de départ': '200',
   'Limite de profondeur personnelle': '40',

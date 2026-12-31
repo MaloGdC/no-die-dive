@@ -3,8 +3,8 @@ import paquet from '../../package.json' with { type: 'json' };
 import { calculerRemontee } from '../../src/moteur/decompression.ts';
 import { airTotal, contenu, pressionBloc } from '../../src/moteur/gaz.ts';
 import { BORNES, MENTION_PERMANENTE, VERSION } from '../../src/moteur/index.ts';
-import { ppO2, verifierPpO2 } from '../../src/moteur/planificateur.ts';
-import { planOuEchec, refusOuEchec } from '../saisieType.ts';
+import { planifier, ppO2, verifierPpO2 } from '../../src/moteur/planificateur.ts';
+import { SAISIE, planOuEchec, refusOuEchec } from '../saisieType.ts';
 
 const codes = (modifs: Parameters<typeof planOuEchec>[0]) => planOuEchec(modifs).alertes.map((a) => a.code);
 
@@ -37,7 +37,7 @@ describe('contenu du plan', () => {
         let precedent = 0;
         for (const duree of [15, 20, 28.5, 33, 36]) {
           const cas = `${profondeur} m, ${duree} min, GF ${gfBas}/${gfHaut}`;
-          const { etapes, dureeTotale } = planOuEchec({ profondeur, duree, gfBas, gfHaut });
+          const { etapes, dureeTotale } = planOuEchec({ profondeur, duree, gfBas, gfHaut, volumeBloc: 30, pressionDepart: 300 });
           const depart = etapes[1]!.fin;
           expect(depart, cas).toBeCloseTo(Math.round(depart), 9);
           expect(etapes.at(-1)!.fin, cas).toBeLessThanOrEqual(duree + 1e-9);
@@ -90,35 +90,48 @@ describe('gaz', () => {
     expect(reserve.pressionQuitterFond).toBeGreaterThan(100);
   });
 
-  it('devient réalisable avec les bars manquants annoncés, et pas avec un de moins', () => {
-    for (const volumeBloc of [12, 15, 18]) {
-      const { statut, gaz } = planOuEchec({ volumeBloc, pressionDepart: 110 });
-      expect(statut).toBe('non-realisable');
-      const necessaire = 110 + gaz.barsManquants;
-      expect(planOuEchec({ volumeBloc, pressionDepart: necessaire - 1 }).statut).toBe('non-realisable');
-      const juste = planOuEchec({ volumeBloc, pressionDepart: necessaire });
-      expect(juste.statut).toBe('realisable');
-      expect(juste.gaz.barsManquants).toBe(0);
+  it('devient possible avec les bars manquants annoncés, et pas avec un de moins', () => {
+    for (const volumeBloc of [8, 10, 12]) {
+      const court = { profondeur: 30, volumeBloc, pressionDepart: 100 };
+      const motif = refusOuEchec(court).motifs[0]!;
+      expect(motif).toMatchObject({ code: 'gaz', champ: 'pressionDepart' });
+      const necessaire = 100 + Number(/demande (\d+) bar/.exec(motif.message)![1]);
+      const minimum = Number(/profondeur, (\d+) min/.exec(motif.message)![1]);
+      expect(refusOuEchec({ ...court, pressionDepart: necessaire - 1 }).motifs[0]!.code).toBe('gaz');
+      const juste = planOuEchec({ ...court, pressionDepart: necessaire });
+      expect(juste.dureeTotale).toBeGreaterThanOrEqual(minimum);
+      expect(juste.limite).toBe('gaz');
     }
   });
 
-  it('n’accepte jamais un plan dont les chiffres affichés disent le contraire', () => {
-    for (let pressionDepart = 100; pressionDepart <= 230; pressionDepart++) {
-      const { statut, gaz } = planOuEchec({ pressionDepart });
-      if (statut === 'realisable') {
+  it('ne demande jamais plus de bars que le bloc n’en contient, et garde la réserve', () => {
+    for (let pressionDepart = 100; pressionDepart <= 300; pressionDepart += 3) {
+      for (const profondeur of [10, 20, 40, 60]) {
+        const plan = planifier({ ...SAISIE, profondeur, limitePersonnelle: 60, duree: 60, pressionDepart });
+        if (plan.statut === 'refus') continue;
+        const { gaz } = plan;
         expect(gaz.pressionFinFond).toBeGreaterThanOrEqual(gaz.pressionQuitterFond);
+        expect(gaz.pressionFinFond).toBeLessThan(pressionDepart);
         expect(gaz.pressionSurface).toBeGreaterThanOrEqual(50);
-      } else {
-        expect(gaz.barsManquants).toBeGreaterThan(0);
       }
     }
   });
 
-  it('refuse aussi un plan qui entame seulement la réserve', () => {
-    const plan = planOuEchec({ volumeBloc: 30, reserve: 100, pressionDepart: 140 });
-    expect(plan.gaz.pressionFinFond).toBeGreaterThan(plan.gaz.minimumPartage);
-    expect(plan.gaz.pressionSurface).toBeLessThan(100);
-    expect(plan.statut).toBe('non-realisable');
+  it('s’arrête à la durée max ou au gaz, au premier des deux, et le dit', () => {
+    const base = { profondeur: 40, duree: 60, limitePersonnelle: 60 };
+    const limites = new Set<unknown>();
+    for (const volumeBloc of [12, 18, 24, 30]) {
+      for (const duree of [20, 60]) {
+        const plan = planOuEchec({ ...base, volumeBloc, duree });
+        limites.add(plan.limite);
+        expect(plan.dureeTotale).toBeLessThanOrEqual(duree);
+        // Avec beaucoup plus de gaz, seule une plongée limitée par le gaz s'allonge.
+        const large = planOuEchec({ ...base, volumeBloc: 30, pressionDepart: 300, consommation: 10, duree });
+        const allongee = large.dureeTotale > plan.dureeTotale;
+        expect(allongee, `${volumeBloc} L, ${duree} min`).toBe(plan.limite === 'gaz');
+      }
+    }
+    expect(limites).toEqual(new Set(['gaz', 'duree']));
   });
 
   it('donne les minutes de palier en plus sans entamer la réserve', () => {
@@ -127,7 +140,7 @@ describe('gaz', () => {
     const enPlus = contenu(200, 24) - airTotal(etapes, 20) - contenu(50, 24);
     expect(gaz.minutesPalierEnPlus).toBeGreaterThan(0);
     expect(gaz.minutesPalierEnPlus).toBe(Math.floor(enPlus / parMinute));
-    expect(planOuEchec({ pressionDepart: 100 }).gaz.minutesPalierEnPlus).toBe(0);
+    expect(planOuEchec({ pressionDepart: 100, reserve: 72 }).gaz.minutesPalierEnPlus).toBe(0);
   });
 });
 
@@ -208,14 +221,14 @@ describe('refus', () => {
       expect(motif).toMatchObject({ code: 'duree', champ: 'duree' });
       const minimum = Number(/au moins (\d+) min/.exec(motif.message)![1]);
       expect(refusOuEchec({ profondeur, duree: minimum - 0.1 }).motifs[0]!.code).toBe('duree');
-      expect(planOuEchec({ profondeur, duree: minimum }).dureeTotale).toBe(minimum);
+      expect(planOuEchec({ profondeur, duree: minimum, volumeBloc: 30, pressionDepart: 300 }).dureeTotale).toBe(minimum);
     }
   });
 
   it('garde la remontée dans le domaine testé, 60 min au plus, jusqu’à la plus longue plongée', () => {
     for (const reglages of [{}, { gfBas: 20, gfHaut: 70 }]) {
       for (const profondeur of [10, 30, 45, 60]) {
-        const plan = planOuEchec({ profondeur, limitePersonnelle: 60, duree: BORNES.duree.max, ...reglages });
+        const plan = planOuEchec({ profondeur, limitePersonnelle: 60, duree: BORNES.duree.max, volumeBloc: 30, pressionDepart: 300, ...reglages });
         expect(plan.dtr).toBeLessThanOrEqual(60);
         expect(plan.dureeTotale).toBeLessThanOrEqual(60);
       }
