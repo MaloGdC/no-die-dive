@@ -18,7 +18,7 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
       className="profil"
       viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`}
       role="img"
-      aria-label={`Profil : ${nombre(saisie.profondeur)} m pendant ${nombre(saisie.duree)} min, paliers ${resumePaliers(plan.paliers)}`}
+      aria-label={`Profil : ${nombre(saisie.profondeur)} m, ${nombre(saisie.duree)} min au total, paliers ${resumePaliers(plan.paliers)}`}
     >
       <path className="eau" d={`${trace}Z`} />
       <path className="niveau" d={`M0 ${y(0)}H${LARGEUR}`} />
@@ -29,7 +29,7 @@ export function Profil({ saisie, plan }: { readonly saisie: Saisie; readonly pla
           <path className="arret" key={e.debut} d={`M${x(e.debut)} ${y(e.profondeurFin)}H${x(e.fin)}`} />
         ))}
       <text x={x(plan.etapes[0]!.fin)} y={HAUTEUR - 6}>
-        {nombre(saisie.profondeur)} m, {nombre(saisie.duree)} min
+        {nombre(saisie.profondeur)} m
       </text>
     </svg>
   );
