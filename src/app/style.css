@@ -684,6 +684,8 @@ dd {
 
 .etapes thead th {
   border: 0;
+  /* Les titres passent à la ligne sur un petit écran, plutôt que de dépasser. */
+  white-space: normal;
   color: var(--discret);
   font-size: 14px;
   font-weight: 400;
