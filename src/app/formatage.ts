@@ -39,8 +39,7 @@ export function horaires(etapes: readonly Etape[]): { debut: string; fin: string
 
 /**
  * Moment de quitter le fond, en minutes entières depuis l'immersion, plutôt trop tôt. Tiré des
- * étapes et non de la saisie : la descente s'ajoute au temps au fond, et c'était l'inverse dans
- * les plans enregistrés avec la version 0.1.0.
+ * étapes, qui ont le même sens dans toutes les versions.
  */
 export function finDuFond(etapes: readonly Etape[]): string {
   return `${Math.floor(etapes[1]!.fin + BRUIT)} min`;
@@ -69,8 +68,8 @@ export function resumePaliers(paliers: readonly Palier[]): string {
     .join(', ');
 }
 
-export function titreSecours({ nom, profondeur, tempsFond }: PlanSecours): string {
-  return `${nom} : ${nombre(profondeur)} m, ${nombre(tempsFond)} min`;
+export function titreSecours({ nom, profondeur, etapes }: PlanSecours): string {
+  return `${nom} : ${nombre(profondeur)} m, fond quitté à ${finDuFond(etapes)}`;
 }
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });

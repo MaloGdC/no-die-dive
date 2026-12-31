@@ -12,7 +12,7 @@ export interface ProfilDeReference {
 }
 
 function reference(
-  [profondeur, tempsFond, gfBas, gfHaut, volumeBloc]: [number, number, number, number, number],
+  [profondeur, duree, gfBas, gfHaut, volumeBloc]: [number, number, number, number, number],
   paliers: ProfilDeReference['paliers'],
   dtr: number,
   pressionSurface: number,
@@ -22,7 +22,7 @@ function reference(
       plongeeRecente: false,
       enMer: true,
       profondeur,
-      tempsFond,
+      duree,
       volumeBloc,
       pressionDepart: 230,
       limitePersonnelle: 60,
@@ -41,16 +41,16 @@ function reference(
 
 /** Résultats du moteur validé contre Subsurface (voir docs/verification.md). */
 export const PROFILS_DE_REFERENCE: readonly ProfilDeReference[] = [
-  reference([12, 60, 80, 80, 24], [[5, 3]], 272, 99),
-  reference([20, 40, 80, 80, 15], [[3, 4]], 372, 40),
-  reference([20, 50, 80, 80, 24], [[3, 12]], 852, 72),
-  reference([25, 30, 40, 80, 15], [[6, 2], [3, 6]], 654, 49),
-  reference([30, 20, 80, 80, 15], [[3, 6]], 552, 83),
-  reference([35, 20, 30, 85, 15], [[12, 1], [9, 2], [6, 3], [3, 5]], 918, 52),
-  reference([40, 15, 80, 80, 15], [[6, 3], [3, 7]], 864, 72),
-  reference([45, 10, 20, 70, 18], [[18, 1], [12, 2], [9, 1], [6, 3], [3, 6]], 1122, 104),
-  reference([50, 10, 85, 85, 18], [[6, 3], [3, 6]], 864, 106),
-  reference([60, 8, 80, 80, 30], [[9, 2], [6, 4], [3, 9]], 1296, 141),
+  reference([12, 60, 80, 80, 24], [[5, 3]], 272, 110),
+  reference([20, 50, 80, 80, 15], [[3, 5]], 432, 35),
+  reference([20, 60, 80, 80, 24], [[3, 9]], 672, 83),
+  reference([25, 42, 40, 80, 15], [[6, 2], [3, 5]], 594, 52),
+  reference([30, 30, 80, 80, 15], [[3, 5]], 492, 88),
+  reference([35, 37, 30, 85, 15], [[12, 1], [9, 2], [6, 2], [3, 5]], 858, 58),
+  reference([40, 32, 80, 80, 15], [[6, 3], [3, 7]], 864, 72),
+  reference([45, 32, 20, 70, 18], [[18, 1], [12, 1], [9, 2], [6, 3], [3, 5]], 1062, 107),
+  reference([50, 28, 85, 85, 18], [[6, 2], [3, 6]], 804, 111),
+  reference([60, 33, 80, 80, 30], [[9, 2], [6, 4], [3, 9]], 1296, 141),
 ];
 
 /**
@@ -59,7 +59,7 @@ export const PROFILS_DE_REFERENCE: readonly ProfilDeReference[] = [
  */
 export function autotest(profils: readonly ProfilDeReference[] = PROFILS_DE_REFERENCE): string[] {
   return profils.flatMap(({ saisie, paliers, dtr, pressionSurface }) => {
-    const nom = `${saisie.profondeur} m, ${saisie.tempsFond} min, GF ${saisie.gfBas}/${saisie.gfHaut}`;
+    const nom = `${saisie.profondeur} m, ${saisie.duree} min, GF ${saisie.gfBas}/${saisie.gfHaut}`;
     const plan = planifier(saisie);
     if (plan.statut === 'refus') return [`${nom} : plan refusé`];
     const obtenus = plan.paliers.map(({ profondeur, duree }) => [profondeur, duree]);

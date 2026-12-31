@@ -16,12 +16,20 @@ import {
   VITESSE_ENTRE_PALIERS,
   pressionAmbiante,
 } from './constantes.ts';
-import { type Palier, type Remontee, type Segment, calculerRemontee } from './decompression.ts';
+import { type Palier, type Remontee, type Segment, calculerRemontee, dureeDescente } from './decompression.ts';
 import { airRespire, airTotal, contenu, pressionBloc } from './gaz.ts';
 import { type MotifRefus, type Saisie, verifierSaisie } from './saisie.ts';
 
-/** La DTR dépasse le maximum testé : il ne faut afficher aucun plan. */
-class DtrTropLongue extends Error {}
+/** Il ne faut afficher aucun plan. */
+class PlanImpossible extends Error {
+  readonly code: 'duree' | 'dtr';
+  constructor(code: 'duree' | 'dtr', message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+export type ReglagesRemontee = Pick<Saisie, 'gfBas' | 'gfHaut' | 'vitesseRemontee'>;
 
 export interface Etape extends Segment {
   /** Pression attendue dans le bloc à la fin de l'étape, en bars entiers, arrondie vers le bas. */
@@ -36,7 +44,6 @@ export interface Alerte {
 export interface PlanSecours {
   readonly nom: string;
   readonly profondeur: number;
-  readonly tempsFond: number;
   readonly paliers: readonly Palier[];
   readonly etapes: readonly Etape[];
   /** Minutes entières. */
@@ -118,16 +125,44 @@ export function verifierPpO2(profondeur: number): MotifRefus[] {
   return [{ code: 'ppo2', champ: 'profondeur', message: 'ppO2 supérieure à 1,6 bar au fond.' }];
 }
 
-/** Avec un `nom`, refuse une DTR trop longue en disant de quelle plongée il s'agit. */
-function remonter(saisie: Saisie, profondeur: number, tempsFond: number, nom?: string): Remontee {
-  const remontee = calculerRemontee({
+/** `depart` : minute où l'on quitte le fond, comptée depuis l'immersion. */
+function remonter(saisie: ReglagesRemontee, profondeur: number, depart: number): Remontee {
+  return calculerRemontee({
     profondeur,
-    tempsFond,
+    tempsFond: depart - dureeDescente(profondeur),
     gradients: { bas: saisie.gfBas / 100, haut: saisie.gfHaut / 100 },
     vitesseRemontee: saisie.vitesseRemontee,
   });
-  if (nom !== undefined && remontee.dtr > DTR_MAX) throw new DtrTropLongue(nom);
-  return remontee;
+}
+
+/** Heure de sortie, en minutes depuis l'immersion. */
+export function sortie(saisie: ReglagesRemontee, profondeur: number, depart: number): number {
+  return depart + remonter(saisie, profondeur, depart).dtr;
+}
+
+/**
+ * Dernière minute entière où quitter le fond pour être sorti de l'eau dans la durée demandée. Un
+ * départ plus tardif fait toujours sortir plus tard (voir les tests de cohérence), d'où la recherche
+ * par moitiés. Le premier départ possible laisse le temps d'atteindre le fond, même 3 m plus bas,
+ * pour les plans de secours.
+ */
+function departDuFond(saisie: Saisie): number {
+  const { profondeur, duree } = saisie;
+  let possible = Math.floor(dureeDescente(profondeur + SECOURS_PROFONDEUR)) + 1;
+  const minimum = versLeHaut(sortie(saisie, profondeur, possible));
+  if (duree < minimum) {
+    throw new PlanImpossible(
+      'duree',
+      `Durée totale trop courte : à cette profondeur, compte au moins ${minimum} min, remontée et paliers compris.`,
+    );
+  }
+  let impossible = Math.floor(duree) + 1;
+  while (impossible - possible > 1) {
+    const milieu = Math.floor((possible + impossible) / 2);
+    if (sortie(saisie, profondeur, milieu) <= duree + BRUIT) possible = milieu;
+    else impossible = milieu;
+  }
+  return possible;
 }
 
 function suivreLeBloc(saisie: Saisie, segments: readonly Segment[], consommation: number): Etape[] {
@@ -147,28 +182,33 @@ function partieRemontee({ segments }: Remontee): readonly Segment[] {
  * Air pour régler un problème pendant 2 min puis remonter à deux sur un bloc. Les paliers sont
  * ceux d'une plongée allongée de ces 2 min.
  */
-function airPartage(saisie: Saisie): number {
-  const { profondeur, tempsFond } = saisie;
+function airPartage(saisie: Saisie, depart: number): number {
+  const { profondeur } = saisie;
   const consommation = saisie.consommation * saisie.facteurPartage;
   const attente = airRespire(
     { type: 'fond', profondeurDebut: profondeur, profondeurFin: profondeur, debut: 0, fin: DUREE_RESOLUTION_PROBLEME },
     consommation,
   );
-  const remontee = remonter(saisie, profondeur, tempsFond + DUREE_RESOLUTION_PROBLEME);
+  const remontee = remonter(saisie, profondeur, depart + DUREE_RESOLUTION_PROBLEME);
   return attente + airTotal(partieRemontee(remontee), consommation);
 }
 
-function calculerSecours(saisie: Saisie): PlanSecours[] {
+function calculerSecours(saisie: Saisie, depart: number): PlanSecours[] {
   return VARIANTES.map((variante) => {
     const profondeur = saisie.profondeur + variante.profondeur;
-    const tempsFond = saisie.tempsFond + variante.duree;
-    const remontee = remonter(saisie, profondeur, tempsFond, `le plan de secours « ${variante.nom} »`);
+    const remontee = remonter(saisie, profondeur, depart + variante.duree);
+    // La plongée prévue ne peut pas dépasser ce maximum : sa durée totale s'arrête à 60 min.
+    if (remontee.dtr > DTR_MAX) {
+      throw new PlanImpossible(
+        'dtr',
+        `Remontée de plus de ${DTR_MAX} min pour le plan de secours « ${variante.nom} » : l’appli n’est pas testée au-delà.`,
+      );
+    }
     const etapes = suivreLeBloc(saisie, remontee.segments, saisie.consommation * SECOURS_CONSOMMATION);
     const pressionSurface = etapes.at(-1)!.pressionFin;
     return {
       nom: variante.nom,
       profondeur,
-      tempsFond,
       paliers: remontee.paliers,
       etapes,
       dtr: versLeHaut(remontee.dtr),
@@ -220,30 +260,22 @@ export function planifier(brute: Readonly<Partial<Record<keyof Saisie, unknown>>
   try {
     return construirePlan(saisie);
   } catch (erreur) {
-    if (!(erreur instanceof DtrTropLongue)) throw erreur;
-    return {
-      statut: 'refus',
-      motifs: [
-        {
-          code: 'dtr',
-          champ: 'tempsFond',
-          message: `Remontée de plus de ${DTR_MAX} min pour ${erreur.message} : l’appli n’est pas testée au-delà.`,
-        },
-      ],
-    };
+    if (!(erreur instanceof PlanImpossible)) throw erreur;
+    return { statut: 'refus', motifs: [{ code: erreur.code, champ: 'duree', message: erreur.message }] };
   }
 }
 
 function construirePlan(saisie: Saisie): Plan {
   const { volumeBloc, pressionDepart, reserve, consommation } = saisie;
-  const remontee = remonter(saisie, saisie.profondeur, saisie.tempsFond, 'la plongée prévue');
-  const secours = calculerSecours(saisie);
+  const depart = departDuFond(saisie);
+  const remontee = remonter(saisie, saisie.profondeur, depart);
+  const secours = calculerSecours(saisie, depart);
   const etapes = suivreLeBloc(saisie, remontee.segments, consommation);
 
   const airReserve = contenu(reserve, volumeBloc);
   const airTotalRespire = airTotal(remontee.segments, consommation);
   const airRemontee = airTotal(partieRemontee(remontee), consommation);
-  const minimumPartage = airPartage(saisie);
+  const minimumPartage = airPartage(saisie, depart);
   const pressionQuitterFond = versLeHaut(
     pressionBloc(Math.max(minimumPartage, airRemontee + airReserve), volumeBloc),
   );

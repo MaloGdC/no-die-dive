@@ -5,7 +5,7 @@ import { type Exercice, auHasard } from './exercice.ts';
 
 /** Des plongées de la zone 25 à 40 m, avec assez de gaz pour la plupart. */
 const PLONGEES = [25, 30, 35, 40].flatMap((profondeur) =>
-  [10, 15, 20, 25].flatMap((tempsFond) => [200, 230].map((pressionDepart) => ({ profondeur, tempsFond, pressionDepart }))),
+  [10, 15, 20, 25].flatMap((duree) => [200, 230].map((pressionDepart) => ({ profondeur, duree, pressionDepart }))),
 );
 
 /** Un plan calculé par le moteur, réalisable et avec au moins un palier obligatoire. */

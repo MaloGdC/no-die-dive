@@ -110,7 +110,7 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
         <h2>Paliers</h2>
         <Paliers plan={plan} />
         <p className="durees">
-          Remontée (DTR) <strong>{plan.dtr} min</strong>, plongée <strong>{plan.dureeTotale} min</strong>
+          Remontée (DTR) <strong>{plan.dtr} min</strong>, retour en surface à <strong>{plan.dureeTotale} min</strong>
         </p>
       </section>
 

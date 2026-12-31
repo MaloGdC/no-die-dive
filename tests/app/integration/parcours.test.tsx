@@ -89,25 +89,25 @@ describe('saisie', () => {
     // Au clavier seul, comme sur le téléphone : la frappe suit le curseur.
     await utilisateur.keyboard('42');
     expect(screen.getByLabelText('Profondeur max')).toHaveProperty('value', '42');
-    expect(screen.getByLabelText('Temps au fond')).toHaveProperty('value', '');
+    expect(screen.getByLabelText('Durée totale')).toHaveProperty('value', '');
   });
 
   it('retire un refus dès que son champ change', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Temps au fond': '4' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '61', 'Durée totale': '4' });
     expect(page()).toContain('De 10 à 60 m');
     expect(page()).toContain('De 5 à 60 min');
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
     expect(page()).not.toContain('De 10 à 60 m');
     expect(page()).toContain('De 5 à 60 min');
     // Le dernier refus restant est écrit en entier au-dessus du bouton.
-    expect(page()).toContain(motif({ tempsFond: 4 }));
+    expect(page()).toContain(motif({ duree: 4 }));
   });
 
   it('ne demande la limite personnelle qu’une fois, puis la range avec les réglages', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur);
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     document.body.innerHTML = '';
     window.location.hash = '';
     const ensuite = ouvrir();
@@ -134,12 +134,12 @@ describe('saisie', () => {
     expect(screen.getByLabelText('GF haut')).toHaveProperty('value', '80');
     expect(screen.getByLabelText('Limite de profondeur personnelle')).toHaveProperty('value', '40');
     await utilisateur.click(bouton('Calculer le plan'));
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
   });
 
   it('refuse une remontée trop longue sans rien afficher du plan', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '40', 'Temps au fond': '60' });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée totale': '60' });
     expect(page()).toContain('Remontée de plus de 60 min');
     expect(screen.queryByRole('table')).toBeNull();
     // Changer la profondeur suffit à rendre ce refus périmé.
@@ -154,12 +154,12 @@ describe('plan', () => {
     await calculer(utilisateur, {
       ...PLONGEE,
       'Profondeur max': '42,5',
-      'Temps au fond': '15',
+      'Durée totale': '30',
       'Volume du bloc': '24',
       'Pression de départ': '230',
     });
-    await titre('42,5 m, 15 min');
-    const plan = planOuEchec({ profondeur: 42.5, tempsFond: 15, volumeBloc: 24, pressionDepart: 230 });
+    await titre('42,5 m, 30 min');
+    const plan = planOuEchec({ profondeur: 42.5, duree: 30, volumeBloc: 24, pressionDepart: 230 });
     expect(plan.statut).toBe('realisable');
     expect(page()).toContain('Réalisable avec le gaz prévu');
 
@@ -170,9 +170,8 @@ describe('plan', () => {
     expect(paliers).toEqual(plan.paliers.map((p) => `Palier à ${p.profondeur}\u00a0m${p.duree} min`));
 
     for (const texte of [
-      // 42,5 m à 20 m/min, soit 2 min 7 s de descente, puis 15 min au fond.
-      `Quitter le fond, depuis l’immersion17 min ou ${plan.gaz.pressionQuitterFond} bar`,
-      `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
+      `Quitter le fond, depuis l’immersion${Math.round(plan.etapes[1]!.fin)} min ou ${plan.gaz.pressionQuitterFond} bar`,
+      `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       `En quittant le fond${plan.gaz.pressionFinFond} bar`,
       `Pour remonter à deux sur ce bloc${plan.gaz.minimumPartage} bar`,
       `Palier en plus possible, réserve intacte${plan.gaz.minutesPalierEnPlus} min`,
@@ -189,9 +188,9 @@ describe('plan', () => {
 
   it('montre l’essentiel, les alertes et chaque problème sans rien déplier', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Temps au fond': '15' });
-    await titre('42 m, 15 min');
-    const plan = planOuEchec({ profondeur: 42, tempsFond: 15 });
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '42', 'Durée totale': '30' });
+    await titre('42 m, 30 min');
+    const plan = planOuEchec({ profondeur: 42, duree: 30 });
     // Ce qui reste à l'écran quand tout est replié.
     for (const repli of document.querySelectorAll('details')) {
       expect(repli.open).toBe(false);
@@ -202,7 +201,7 @@ describe('plan', () => {
     for (const texte of [
       `il manque ${plan.gaz.barsManquants} bar`,
       `ou ${plan.gaz.pressionQuitterFond} bar`,
-      `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
+      `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       MENTION_PERMANENTE,
       ...plan.alertes.filter((a) => a.code !== 'secours-gaz').map((a) => a.message),
       'Pas assez de gaz pour tous les plans de secours.',
@@ -221,7 +220,7 @@ describe('plan', () => {
     expect([1, 2]).toContain(sansGaz.length);
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '18' });
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     for (const { message } of sansGaz) expect(page()).toContain(message);
     expect(page()).toContain(`Gaz insuffisant pour ${sansGaz.length} sur 3`);
   });
@@ -229,7 +228,7 @@ describe('plan', () => {
   it('marque un plan non réalisable, avec les bars manquants', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '10' });
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     const { gaz } = planOuEchec({ volumeBloc: 10 });
     expect(page()).toContain(`Non réalisable : il manque ${gaz.barsManquants} bar au départ`);
     expect(page()).toContain('Gaz insuffisant.');
@@ -238,20 +237,20 @@ describe('plan', () => {
   it('marque un dépassement accidentel, et n’affiche pas d’alertes vides', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '30' });
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     expect(page()).not.toContain('Alertes');
     await utilisateur.click(bouton('Modifier la saisie'));
     await titre('La plongée');
-    await remplir(utilisateur, { 'Profondeur max': '60', 'Temps au fond': '5' });
+    await remplir(utilisateur, { 'Profondeur max': '60', 'Durée totale': '15' });
     await utilisateur.click(bouton('Calculer le plan'));
-    await titre('60 m, 5 min');
+    await titre('60 m, 15 min');
     expect(screen.getAllByText('Dépassement accidentel')).toHaveLength(2);
   });
 
   it('dit quand le plan n’a pas pu être enregistré', async () => {
     const utilisateur = ouvrir({ ...depotReel(), enregistrer: () => false });
     await calculer(utilisateur);
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     await utilisateur.click(bouton('Enregistrer'));
     expect(page()).toContain('Le plan n’est pas enregistré');
   });
@@ -263,7 +262,7 @@ describe('mes plans', () => {
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { storage: { persist } }));
     let utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Consommation en surface': '17,5' });
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     await utilisateur.type(screen.getByLabelText('Nom du plan'), 'Donator');
     await utilisateur.click(bouton('Enregistrer'));
     await titre('Donator');
@@ -287,10 +286,10 @@ describe('mes plans', () => {
   it('nomme le plan d’après la plongée si le nom est vide', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur);
-    await titre('20 m, 20 min');
+    await titre('20 m, 27 min');
     await utilisateur.click(bouton('Enregistrer'));
     await vi.waitFor(() => expect(window.location.hash).toMatch(/^#\/plans\//));
-    expect(depotReel().lister().plans[0]!.nom).toBe('20 m, 20 min');
+    expect(depotReel().lister().plans[0]!.nom).toBe('20 m, 27 min');
   });
 
   it('duplique les valeurs mais repose les questions', async () => {
@@ -339,18 +338,28 @@ describe('mes plans', () => {
     const actuel = planEnregistre({}, { volumeBloc: 10 });
     const ancien = {
       ...actuel,
-      plan: { ...actuel.plan, dtr: 99, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
+      plan: { ...actuel.plan, dtr: 99, dureeTotale: 119, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
     };
-    depotReel().enregistrer(ancien);
+    // Avant la version 0.3.0, on saisissait un temps au fond.
+    const { duree: _, ...saisie } = ancien.saisie;
+    const texte = JSON.stringify({ ...ancien, saisie: { ...saisie, tempsFond: 20 } });
+    window.localStorage.setItem('no-die-dive:plan:abc', texte);
     window.location.hash = '#/plans';
     const utilisateur = ouvrir();
     expect(page()).toContain('Fait avec une ancienne version');
+    expect(page()).toContain('20 m, 119 min');
     expect(page()).toContain('Non réalisable');
     await utilisateur.click(screen.getByRole('link', { name: /Donator/ }));
     await titre(/Donator/);
     expect(page()).toContain('Plan fait avec la version 0.0.1');
     expect(page()).toContain('Remontée (DTR) 99 min');
-    expect(depotReel().lister().plans).toEqual([ancien]);
+    expect(page()).toContain('La durée compte maintenant toute la plongée');
+    expect(depotReel().lister().plans[0]!.plan).toEqual(ancien.plan);
+    expect(window.localStorage.getItem('no-die-dive:plan:abc')).toBe(texte);
+    // Dupliqué, il repart de sa durée totale, de l'immersion à la sortie de l'eau.
+    await utilisateur.click(bouton('Dupliquer'));
+    await allerASaisie(utilisateur);
+    expect(screen.getByLabelText('Durée totale')).toHaveProperty('value', '119');
   });
 
   it('signale les plans abîmés et le stockage refusé', async () => {

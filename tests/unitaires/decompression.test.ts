@@ -115,11 +115,12 @@ describe('respecteLesLimites', () => {
 });
 
 describe('limiteSansPalier', () => {
-  it('est le dernier temps sans palier obligatoire', () => {
+  it('est la dernière minute de départ sans palier obligatoire, descente comprise', () => {
     const { tempsFond: _, ...sansTemps } = profil({ profondeur: 30 });
     const limite = limiteSansPalier(sansTemps);
-    expect(paliersObligatoires({ ...sansTemps, tempsFond: limite })).toEqual([]);
-    expect(paliersObligatoires({ ...sansTemps, tempsFond: limite + 1 })).not.toEqual([]);
+    // La limite compte 1 min 30 de descente à 30 m.
+    expect(paliersObligatoires({ ...sansTemps, tempsFond: limite - 1.5 })).toEqual([]);
+    expect(paliersObligatoires({ ...sansTemps, tempsFond: limite - 0.5 })).not.toEqual([]);
   });
 
   it('s’arrête au maximum demandé', () => {

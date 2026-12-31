@@ -3,7 +3,7 @@ import paquet from '../../package.json' with { type: 'json' };
 import { calculerRemontee } from '../../src/moteur/decompression.ts';
 import { airTotal, contenu, pressionBloc } from '../../src/moteur/gaz.ts';
 import { MENTION_PERMANENTE, VERSION } from '../../src/moteur/index.ts';
-import { ppO2, verifierPpO2 } from '../../src/moteur/planificateur.ts';
+import { planifier, ppO2, verifierPpO2 } from '../../src/moteur/planificateur.ts';
 import { SAISIE, planOuEchec, refusOuEchec } from '../saisieType.ts';
 
 const codes = (modifs: Parameters<typeof planOuEchec>[0]) => planOuEchec(modifs).alertes.map((a) => a.code);
@@ -27,9 +27,33 @@ describe('contenu du plan', () => {
   it('donne une durée totale égale à la fin de la dernière étape', () => {
     const plan = planOuEchec({ profondeur: 40 });
     expect(plan.dureeTotale).toBe(Math.ceil(plan.etapes.at(-1)!.fin));
-    // 2 min de descente à 40 m, 20 min au fond.
-    expect(plan.etapes[1]!.fin).toBeCloseTo(22, 10);
-    expect(plan.dureeTotale).toBe(22 + plan.dtr);
+    expect(plan.dureeTotale).toBe(plan.etapes[1]!.fin + plan.dtr);
+  });
+
+  it('quitte le fond à la dernière minute entière qui fait sortir dans la durée demandée', () => {
+    for (const [gfBas, gfHaut] of [[80, 80], [30, 85]] as const) {
+      const gradients = { bas: gfBas / 100, haut: gfHaut / 100 };
+      for (const profondeur of [10, 18, 27, 42.5, 50]) {
+        let precedent = 0;
+        for (const duree of [15, 20, 28.5, 33, 36]) {
+          const cas = `${profondeur} m, ${duree} min, GF ${gfBas}/${gfHaut}`;
+          const { etapes, dureeTotale } = planOuEchec({ profondeur, duree, gfBas, gfHaut });
+          const depart = etapes[1]!.fin;
+          expect(depart, cas).toBeCloseTo(Math.round(depart), 9);
+          expect(etapes.at(-1)!.fin, cas).toBeLessThanOrEqual(duree + 1e-9);
+          expect(dureeTotale, cas).toBeLessThanOrEqual(Math.ceil(duree));
+          const { dtr } = calculerRemontee({
+            profondeur,
+            tempsFond: depart + 1 - profondeur / 20,
+            gradients,
+            vitesseRemontee: 10,
+          });
+          expect(depart + 1 + dtr, cas).toBeGreaterThan(duree);
+          expect(depart, cas).toBeGreaterThanOrEqual(precedent);
+          precedent = depart;
+        }
+      }
+    }
   });
 
   it('ne fait jamais remonter la pression du bloc', () => {
@@ -46,15 +70,16 @@ describe('contenu du plan', () => {
 
 describe('gaz', () => {
   it('compte la remontée à deux : 3 fois la consommation, après 2 min de plus au fond', () => {
+    const plan = planOuEchec();
     const { segments } = calculerRemontee({
       profondeur: 20,
-      tempsFond: 22,
+      tempsFond: plan.etapes[1]!.fin - 1 + 2,
       gradients: { bas: 0.8, haut: 0.8 },
       vitesseRemontee: 10,
     });
     const attente = 60 * (1.01325 + 20 * 0.1010085) * 2;
     const attendu = pressionBloc(attente + airTotal(segments.slice(2), 60), 15);
-    expect(planOuEchec().gaz.minimumPartage).toBe(Math.ceil(attendu));
+    expect(plan.gaz.minimumPartage).toBe(Math.ceil(attendu));
   });
 
   it('retient la règle la plus exigeante pour quitter le fond', () => {
@@ -109,11 +134,11 @@ describe('gaz', () => {
 describe('arrondis', () => {
   it('vont toujours du côté prudent', () => {
     for (const profondeur of [12, 25, 38, 47]) {
-      const modifs = { profondeur, tempsFond: 12, volumeBloc: 18, limitePersonnelle: 60 };
+      const modifs = { profondeur, duree: 30, volumeBloc: 18, limitePersonnelle: 60 };
       const plan = planOuEchec(modifs);
       const exacte = calculerRemontee({
         profondeur,
-        tempsFond: 12,
+        tempsFond: plan.etapes[1]!.fin - profondeur / 20,
         gradients: { bas: 0.8, haut: 0.8 },
         vitesseRemontee: 10,
       });
@@ -132,22 +157,26 @@ describe('arrondis', () => {
 
   it('n’ajoutent pas une minute pour un bruit de calcul', () => {
     // 42 m à 6 m/min partout, soit 7 min de trajet : la DTR tombe sur une minute entière dès qu'il y a un palier à 3 m.
-    const { dtr, etapes } = planOuEchec({ profondeur: 42, tempsFond: 12, vitesseRemontee: 6 });
+    const { dtr, etapes } = planOuEchec({ profondeur: 42, duree: 30, vitesseRemontee: 6 });
     expect(dtr).toBe(Math.round(etapes.at(-1)!.fin - etapes[1]!.fin));
   });
 });
 
 describe('plans de secours', () => {
   it('calcule les trois variantes, avec 50 % de consommation en plus', () => {
-    const { secours } = planOuEchec({ profondeur: 30, tempsFond: 15 });
-    expect(secours.map((s) => [s.profondeur, s.tempsFond])).toEqual([
-      [33, 15],
-      [30, 20],
-      [33, 20],
+    const { secours, etapes } = planOuEchec({ profondeur: 30, duree: 30 });
+    const depart = etapes[1]!.fin;
+    expect(secours.map((s) => [s.profondeur, Math.round(s.etapes[1]!.fin * 1e6) / 1e6])).toEqual([
+      [33, depart],
+      [30, depart + 5],
+      [33, depart + 5],
     ]);
-    const direct = planOuEchec({ profondeur: 33, tempsFond: 15, consommation: 30 });
+    // Une plongée prévue à 33 m, sortie à la même heure que le plan de secours, est la même.
+    const sortie = Math.ceil(secours[0]!.etapes.at(-1)!.fin);
+    const direct = planOuEchec({ profondeur: 33, duree: sortie, consommation: 30 });
+    expect(direct.etapes[1]!.fin).toBeCloseTo(depart, 9);
     expect(secours[0]!.paliers).toEqual(direct.paliers);
-    expect(secours[0]!.pressionSurface).toBeCloseTo(direct.gaz.pressionSurface, 8);
+    expect(secours[0]!.pressionSurface).toBe(direct.gaz.pressionSurface);
   });
 
   it('alerte quand la réserve ne tient pas', () => {
@@ -162,15 +191,17 @@ describe('plans de secours', () => {
 
   it('marque un dépassement accidentel au-delà de 60 m seulement', () => {
     const marques = (profondeur: number) =>
-      planOuEchec({ profondeur, tempsFond: 5 }).secours.map((s) => s.depassementAccidentel);
+      planOuEchec({ profondeur, duree: 15 }).secours.map((s) => s.depassementAccidentel);
     expect(marques(60)).toEqual([true, false, true]);
+    // À 59 m, le premier départ possible laisse encore le temps de descendre à 62 m.
+    expect(marques(59)).toEqual([true, false, true]);
     expect(marques(57)).toEqual([false, false, false]);
   });
 });
 
 describe('alertes', () => {
   const sansGaz = (modifs: object) =>
-    codes({ limitePersonnelle: 60, tempsFond: 5, ...modifs }).filter((c) => c !== 'secours-gaz');
+    codes({ limitePersonnelle: 60, duree: 15, ...modifs }).filter((c) => c !== 'secours-gaz');
 
   it('narcose au-delà de 30 m, essoufflement au-delà de 39 m', () => {
     expect(sansGaz({ profondeur: 30 })).toEqual([]);
@@ -211,22 +242,25 @@ describe('refus', () => {
     expect(verifierPpO2(63)).toEqual([]);
   });
 
-  it('refuse une DTR de plus de 60 min, en disant pour quelle plongée', () => {
-    const base = { ...SAISIE, profondeur: 40, limitePersonnelle: 60 };
-    const dtr = (tempsFond: number) =>
-      calculerRemontee({
-        profondeur: 40,
-        tempsFond,
-        gradients: { bas: 0.8, haut: 0.8 },
-        vitesseRemontee: 10,
-      }).dtr;
-    let temps = 5;
-    while (dtr(temps + 1) <= 60) temps++;
-    expect(refusOuEchec({ ...base, tempsFond: temps + 1 }).motifs).toMatchObject([
-      { code: 'dtr', message: expect.stringContaining('la plongée prévue') },
+  it('refuse une durée trop courte pour descendre et remonter, en donnant la plus courte possible', () => {
+    for (const profondeur of [10, 30, 59, 60]) {
+      const motif = refusOuEchec({ profondeur, duree: 5 }).motifs[0]!;
+      expect(motif).toMatchObject({ code: 'duree', champ: 'duree' });
+      const minimum = Number(/au moins (\d+) min/.exec(motif.message)![1]);
+      expect(refusOuEchec({ profondeur, duree: minimum - 0.1 }).motifs[0]!.code).toBe('duree');
+      expect(planOuEchec({ profondeur, duree: minimum }).dureeTotale).toBe(minimum);
+    }
+  });
+
+  it('refuse un plan de secours dont la DTR dépasse 60 min, en disant lequel', () => {
+    const longue = { profondeur: 60, limitePersonnelle: 60, duree: 60 };
+    expect(refusOuEchec(longue).motifs).toMatchObject([
+      { code: 'dtr', champ: 'duree', message: expect.stringContaining('plan de secours « ') },
     ]);
-    expect(refusOuEchec({ ...base, tempsFond: temps }).motifs).toMatchObject([
-      { code: 'dtr', message: expect.stringContaining('plan de secours') },
-    ]);
+    // À la dernière durée acceptée, tous les plans de secours restent dans le domaine testé.
+    let duree = 15;
+    while (planifier({ ...SAISIE, ...longue, duree: duree + 1 }).statut !== 'refus') duree++;
+    expect(duree).toBeGreaterThan(25);
+    for (const { dtr } of planOuEchec({ ...longue, duree }).secours) expect(dtr).toBeLessThanOrEqual(60);
   });
 });

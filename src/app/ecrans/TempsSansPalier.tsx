@@ -15,12 +15,12 @@ export function resumeSansPalier(champs: Champs): string | undefined {
   if (profondeur === undefined || profondeur < BORNES.profondeur.min) return undefined;
   const temps = tempsSansPalier(profondeur, lireReglages(champs));
   if (temps === undefined) return undefined;
-  if (temps === 0) return 'Palier obligatoire dès la première minute au fond.';
-  const { min, max } = BORNES.tempsFond;
-  const limite = `Sans palier obligatoire : ${temps} min au fond au plus.`;
-  if (temps < min) return `${limite} Un plan compte au moins ${min} min.`;
-  if (temps > max) return `${limite} Un plan s’arrête à ${max} min.`;
-  return limite;
+  if (temps.duree === 0) return 'Palier obligatoire, même pour la plongée la plus courte.';
+  const { max } = BORNES.duree;
+  const limite =
+    `Sans palier obligatoire : ${temps.duree} min de plongée au plus, ` +
+    `en quittant le fond à ${temps.depart} min au plus tard.`;
+  return temps.duree > max ? `${limite} Un plan s’arrête à ${max} min.` : limite;
 }
 
 export function TempsSansPalier({ champs }: { readonly champs: Champs }) {
@@ -42,21 +42,22 @@ export function TempsSansPalier({ champs }: { readonly champs: Champs }) {
       {!ouvert ? null : calculable ? (
         <>
           <p className="aide">
-            Temps au fond, à partir de l’arrivée au fond : la descente s’y ajoute. À l’air, en mer, sans autre plongée
-            dans les 12 h. GF {gfBas}/{gfHaut}, remontée à {vitesseRemontee} m/min. Le palier de sécurité reste à faire.
+            Minutes depuis l’immersion. À l’air, en mer, sans autre plongée dans les 12 h. GF {gfBas}/{gfHaut}, remontée à {vitesseRemontee} m/min. Le palier de sécurité reste à faire.
           </p>
           <table className="etapes">
             <thead>
               <tr>
                 <th scope="col">Profondeur</th>
-                <th scope="col">Temps max</th>
+                <th scope="col">Quitter le fond</th>
+                <th scope="col">Durée totale</th>
               </tr>
             </thead>
             <tbody>
               {lignes.map(([profondeur, temps]) => (
                 <tr key={profondeur}>
                   <th scope="row">{profondeur} m</th>
-                  <td>{temps} min</td>
+                  <td>{temps!.depart} min</td>
+                  <td>{temps!.duree} min</td>
                 </tr>
               ))}
             </tbody>

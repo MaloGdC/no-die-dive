@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function PlanCalcule({ saisie, plan, modifier, enregistrer }: Props) {
-  const titre = `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min`;
+  const titre = `${nombre(saisie.profondeur)} m, ${nombre(saisie.duree)} min`;
   const [nom, setNom] = useState('');
   const [echec, setEchec] = useState(false);
   return (

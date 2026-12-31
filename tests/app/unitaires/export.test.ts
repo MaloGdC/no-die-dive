@@ -6,7 +6,7 @@ import { planEnregistre } from '../outils.tsx';
 
 describe('texte exporté', () => {
   it('contient tout le plan', () => {
-    const enregistre = planEnregistre({}, { profondeur: 42, tempsFond: 15, limitePersonnelle: 40 });
+    const enregistre = planEnregistre({}, { profondeur: 42, duree: 30, limitePersonnelle: 40 });
     const { plan } = enregistre;
     const texte = texteDuPlan(enregistre);
     expect(plan.statut).toBe('non-realisable');
@@ -15,9 +15,9 @@ describe('texte exporté', () => {
       'Épave du Donator',
       plan.mention,
       `NON RÉALISABLE : il manque ${plan.gaz.barsManquants} bar`,
-      '42 m, 15 min au fond',
-      `Quitter le fond à 17 min de plongée ou à ${plan.gaz.pressionQuitterFond} bar`,
-      `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
+      '42 m, 30 min au total',
+      `Quitter le fond à ${Math.round(plan.etapes[1]!.fin)} min de plongée ou à ${plan.gaz.pressionQuitterFond} bar`,
+      `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       `Pour remonter à deux sur ce bloc : ${plan.gaz.minimumPartage} bar`,
       `réserve intacte : ${plan.gaz.minutesPalierEnPlus} min`,
       ...plan.paliers.map((p) => `- Palier à ${p.profondeur} m, ${p.duree} min`),
@@ -39,7 +39,7 @@ describe('texte exporté', () => {
   });
 
   it('marque un dépassement accidentel', () => {
-    expect(texteDuPlan(planEnregistre({}, { profondeur: 60, tempsFond: 5 }))).toContain('Dépassement accidentel. ');
+    expect(texteDuPlan(planEnregistre({}, { profondeur: 60, duree: 15 }))).toContain('Dépassement accidentel. ');
   });
 });
 

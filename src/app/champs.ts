@@ -10,7 +10,7 @@ export interface Reponses {
   readonly enMer?: boolean;
 }
 
-export const CHAMPS_PLONGEE = ['profondeur', 'tempsFond', 'volumeBloc', 'pressionDepart'] as const;
+export const CHAMPS_PLONGEE = ['profondeur', 'duree', 'volumeBloc', 'pressionDepart'] as const;
 /** Retenus d'une plongée à l'autre. */
 export const CHAMPS_RETENUS = [
   'limitePersonnelle',
@@ -24,7 +24,7 @@ export const CHAMPS_RETENUS = [
 
 export type ChampsRetenus = Pick<Champs, (typeof CHAMPS_RETENUS)[number]>;
 
-const PLONGEE_VIDE = { profondeur: '', tempsFond: '', volumeBloc: '', pressionDepart: '' };
+const PLONGEE_VIDE = { profondeur: '', duree: '', volumeBloc: '', pressionDepart: '' };
 
 export const RETENUS_PAR_DEFAUT: ChampsRetenus = {
   limitePersonnelle: '',

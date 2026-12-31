@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PROFONDEURS_TABLEAU, planifier, tempsSansPalier } from '../../src/moteur/index.ts';
-import { SAISIE } from '../saisieType.ts';
+import { PROFONDEURS_TABLEAU, tempsSansPalier } from '../../src/moteur/index.ts';
+import { planOuEchec } from '../saisieType.ts';
 
 const REGLAGES = { gfBas: 80, gfHaut: 80, vitesseRemontee: 10 };
 
@@ -8,24 +8,29 @@ describe('tempsSansPalier', () => {
   it('couvre les 14 profondeurs du Raffaello, toujours plus court en descendant', () => {
     expect(PROFONDEURS_TABLEAU).toEqual([9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48]);
     const temps = PROFONDEURS_TABLEAU.map((p) => tempsSansPalier(p, REGLAGES)!);
-    expect(temps).toEqual([...temps].sort((a, b) => b - a));
+    for (const nom of ['duree', 'depart'] as const) {
+      const colonne = temps.map((t) => t[nom]);
+      expect(colonne).toEqual([...colonne].sort((a, b) => b - a));
+    }
   });
 
-  it('dit la même chose qu’un plan : aucun palier obligatoire à ce temps, un palier 1 min après', () => {
-    for (const profondeur of [15.5, 18, 21, 30, 40]) {
-      const temps = tempsSansPalier(profondeur, REGLAGES)!;
-      const premierPalier = (tempsFond: number) => {
-        const plan = planifier({ ...SAISIE, ...REGLAGES, profondeur, tempsFond, volumeBloc: 30, pressionDepart: 300 });
-        if (plan.statut === 'refus') throw new Error('Un plan était attendu');
-        return plan.paliers[0]!.type;
-      };
-      expect(premierPalier(temps), `${profondeur} m, ${temps} min`).toBe('securite');
-      expect(premierPalier(temps + 1), `${profondeur} m, ${temps + 1} min`).toBe('obligatoire');
+  it('dit la même chose qu’un plan : aucun palier obligatoire à cette durée, un palier 1 min après', () => {
+    for (const profondeur of [18, 20.5, 21, 27, 30, 40, 48, 60]) {
+      const { duree, depart } = tempsSansPalier(profondeur, REGLAGES)!;
+      const plan = (demandee: number) =>
+        planOuEchec({ ...REGLAGES, profondeur, duree: demandee, volumeBloc: 30, pressionDepart: 300 });
+      const juste = plan(duree);
+      expect(juste.paliers[0]!.type, `${profondeur} m, ${duree} min`).toBe('securite');
+      // Parfois une minute plus tôt : sortir à 45 min 08 s ne tient pas dans 45 min.
+      expect(depart - Math.round(juste.etapes[1]!.fin), `${profondeur} m`).toBeOneOf([0, 1]);
+      const trop = plan(duree + 1);
+      expect(trop.paliers[0]!.type, `${profondeur} m, ${duree + 1} min`).toBe('obligatoire');
+      expect(trop.etapes[1]!.fin).toBeCloseTo(depart + 1, 9);
     }
   });
 
   it('peut valoir 0 au fond de la plage', () => {
-    expect(tempsSansPalier(60, { ...REGLAGES, gfBas: 70, gfHaut: 70 })).toBe(0);
+    expect(tempsSansPalier(60, { ...REGLAGES, gfBas: 70, gfHaut: 70 })).toEqual({ duree: 0, depart: 0 });
   });
 
   it('ne rend rien si une valeur manque ou sort des bornes', () => {

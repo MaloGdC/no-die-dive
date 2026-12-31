@@ -13,7 +13,8 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 ### 2026-12-30, session 3 : temps max sans palier
 
 - Fait : le temps max sans palier sous la profondeur, dès qu'elle est saisie, et un tableau de 9 à 48 m. Les deux suivent les GF et la vitesse de remontée.
-- Résultat mesuré : 310 temps comparés à Subsurface, dont les 14 du tableau : jusqu'à 65 min, 1 min de moins au plus ; au-delà, jusqu'à 4 min de moins. Jamais plus long que lui. En passant, corrigé : l'appli d'essai se rechargeait une fois pour rien à sa première ouverture.
+- Ajouté le 31, à la demande : on saisit la durée totale de la plongée, et l'appli calcule quand quitter le fond. Les plans déjà enregistrés ne changent pas.
+- Résultat mesuré : 310 temps comparés à Subsurface, dont les 14 du tableau : jusqu'à 65 min, 1 min d'écart au plus ; au-delà, jusqu'à 4 min de moins. Un seul est plus long, de 1 min, à 57 m et 12 m/min. Avec 880 plongées courtes ajoutées à la comparaison, un deuxième palier manque, de 6 s, compensé par un arrêt plus long à 12 m ([détail](verification.md)). En passant, corrigé : l'appli d'essai se rechargeait une fois pour rien à sa première ouverture.
 - Objectif rempli : à dire après l'essai de 5 profondeurs
 - Prochaine action : essayer, puis fusionner
 
@@ -57,6 +58,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 | 2026-12-30 | Planning validé | Relu |
 | 2026-12-30 | [Version 2 du cahier des charges](https://claude.ai/artifact/9i1PnpfuAvnURJAsPgecf6) validée. Elle remplace la première | Carnet, révision et interface manquaient |
 | 2026-12-30 | D2 : une adresse d'essai, conseil suivi à la validation de la version 2 | Voir une nouveauté avant de l'accepter |
+| 2026-12-31 | On saisit la durée totale de plongée, de l'immersion à la sortie de l'eau. Remplace le temps au fond du 23 décembre | C'est la seule information dont on est sûr avant de plonger |
 
 ## Décisions à prendre
 
