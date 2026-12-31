@@ -9,7 +9,10 @@ import subprocess
 import sys
 
 PROFONDEURS = (10, 12, 15, 17, 20, 22, 25, 28, 30, 33, 35, 38, 40, 43, 45, 47, 50, 53, 55, 57, 60, 63)
-TEMPS = range(5, 66, 5)
+# Le tableau des temps sans palier de l'appli, comme celui du Raffaello.
+PROFONDEURS_TABLEAU = range(9, 49, 3)
+# 1 à 4 min : à 60 m, une plongée courte ne laisse que quelques minutes au fond.
+TEMPS = (1, 2, 3, 4, *range(5, 66, 5))
 GRADIENTS = ((80, 80), (85, 85), (70, 70), (60, 80), (40, 80), (30, 85), (20, 70))
 DTR_MAX_S = 60 * 60
 
@@ -36,7 +39,7 @@ def main():
         for demande, exact, minute in zip(demandes, exacts, minutes)
         if exact["ok"] and exact["dtr"] <= DTR_MAX_S
     ]
-    demandes = [(p, 0, *r) for r in reglages for p in PROFONDEURS]
+    demandes = [(p, 0, *r) for r in reglages for p in sorted({*PROFONDEURS, *PROFONDEURS_TABLEAU})]
     limites = [
         [p, bas, haut, vitesse, reponse["limite"]]
         for (p, _, bas, haut, vitesse), reponse in zip(demandes, interroger(programme, [(*d, 60) for d in demandes]))

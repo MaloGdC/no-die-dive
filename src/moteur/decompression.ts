@@ -147,8 +147,13 @@ function quitterLeFond(tensions: Tensions, { bas }: Gradients): Etat {
 
 function etatEnFinDeFond({ profondeur, tempsFond, gradients }: Profil, tissus: Tensions): Etat {
   if (!(tempsFond > 0)) throw new RangeError('Temps au fond nul ou invalide');
-  const enBas = exposer(tissus, 0, profondeur, profondeur / VITESSE_DESCENTE);
+  const enBas = exposer(tissus, 0, profondeur, dureeDescente(profondeur));
   return quitterLeFond(exposer(enBas, profondeur, profondeur, tempsFond), gradients);
+}
+
+/** Minutes. */
+export function dureeDescente(profondeur: number): number {
+  return profondeur / VITESSE_DESCENTE;
 }
 
 /** Note les segments de la plongée au fil de la remontée. */
@@ -169,7 +174,7 @@ class Journal {
 
 function commencer({ profondeur, tempsFond }: Profil): Journal {
   const journal = new Journal();
-  journal.ajouter('descente', 0, profondeur, profondeur / VITESSE_DESCENTE);
+  journal.ajouter('descente', 0, profondeur, dureeDescente(profondeur));
   journal.ajouter('fond', profondeur, profondeur, tempsFond);
   return journal;
 }
@@ -287,11 +292,16 @@ export function tissusApres(segments: readonly Segment[], tissus: Tensions = tis
   );
 }
 
-/** Temps au fond maximal sans palier obligatoire, en minutes entières et plafonné à `max`. */
+/**
+ * Dernière minute, comptée depuis l'immersion, où l'on peut quitter le fond sans palier obligatoire.
+ * Plafonnée à `max`. 0 si la plus courte plongée qui atteint le fond impose déjà un palier.
+ */
 export function limiteSansPalier(profil: Omit<Profil, 'tempsFond'>, max = 400): number {
   let limite = 0;
-  while (limite < max && paliersObligatoires({ ...profil, tempsFond: limite + 1 }).length === 0) {
-    limite++;
+  const descente = dureeDescente(profil.profondeur);
+  for (let depart = Math.floor(descente) + 1; depart <= max; depart++) {
+    if (paliersObligatoires({ ...profil, tempsFond: depart - descente }).length > 0) break;
+    limite = depart;
   }
   return limite;
 }

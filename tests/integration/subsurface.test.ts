@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { limiteSansPalier, paliersObligatoires } from '../../src/moteur/decompression.ts';
+import { PROFONDEURS_TABLEAU } from '../../src/moteur/sansPalier.ts';
 import reference from '../references/subsurface.json' with { type: 'json' };
 
 type Palier = [profondeur: number, secondes: number];
@@ -66,7 +67,7 @@ describe('comparaison avec Subsurface', () => {
     expect(profils.length).toBeGreaterThanOrEqual(200);
     const colonne = (i: 0 | 1) => profils.map((ligne) => ligne[i]);
     expect([Math.min(...colonne(0)), Math.max(...colonne(0))]).toEqual([10, 63]);
-    expect([Math.min(...colonne(1)), Math.max(...colonne(1))]).toEqual([5, 65]);
+    expect([Math.min(...colonne(1)), Math.max(...colonne(1))]).toEqual([1, 65]);
   });
 
   it('à la seconde près : mêmes paliers, à 1 min près au plus, et DTR à 2 min près', () => {
@@ -76,11 +77,22 @@ describe('comparaison avec Subsurface', () => {
       (ligne) => [ligne[5], ligne[6]],
     );
     console.log('Écarts à la seconde (moteur - Subsurface, en s) :', bilan);
-    // Seule exception : le moteur s'arrête 4 s à 12 m, un cran plus profond, là où Subsurface
-    // s'arrête 2 s à 9 m, son propre pas de calcul.
-    expect(bilan.manquants).toEqual(['50 m, 5 min, GF 30/85, 10 m/min : 9 m, 2 s']);
-    const [exception] = profils.filter(([p, t, bas, , v]) => p === 50 && t === 5 && bas === 30 && v === 10);
-    expect(calculer(exception!, 1).paliers[0]).toEqual([12, 4]);
+    // Deux exceptions, de quelques secondes à 9 m : le moteur attend plus longtemps à 12 m, un cran
+    // plus profond, et n'a plus besoin de s'arrêter à 9 m. Son total de paliers reste plus long.
+    expect(bilan.manquants).toEqual([
+      '50 m, 5 min, GF 30/85, 10 m/min : 9 m, 2 s',
+      '55 m, 4 min, GF 30/85, 10 m/min : 9 m, 6 s',
+    ]);
+    const total = (paliers: Palier[]) => paliers.reduce((somme, [, secondes]) => somme + secondes, 0);
+    const exceptions = profils.filter((ligne) => bilan.manquants.some((m) => m.startsWith(`${nom(ligne)} :`)));
+    expect(exceptions).toHaveLength(2);
+    for (const ligne of exceptions) {
+      const { paliers } = calculer(ligne, 1);
+      const a12m = new Map(ligne[6]).get(12) ?? 0;
+      expect(paliers[0]![0]).toBe(12);
+      expect(paliers[0]![1]).toBeGreaterThan(a12m);
+      expect(total(paliers)).toBeGreaterThan(total(ligne[6]));
+    }
     expect(bilan.palierMax).toBeLessThanOrEqual(60);
     expect(bilan.dtrMax).toBeLessThanOrEqual(120);
     // Plus strict que le cahier des charges du côté dangereux : jamais 15 s de moins.
@@ -124,6 +136,9 @@ describe('comparaison avec Subsurface', () => {
   });
 
   it('limites sans palier à 1 min près, et jamais optimistes au-delà du domaine', () => {
+    // Le tableau de l'appli est comparé en entier, à chaque réglage.
+    const comparees = new Set(limites.map(([p, ...reglages]) => [p, ...reglages.slice(0, 3)].join()));
+    for (const p of PROFONDEURS_TABLEAU) expect(comparees).toContain([p, 80, 80, 10].join());
     let dansLeDomaine = 0;
     for (const [profondeur, gfBas, gfHaut, vitesseRemontee, limite] of limites) {
       const cas = `${profondeur} m, GF ${gfBas}/${gfHaut}, ${vitesseRemontee} m/min`;

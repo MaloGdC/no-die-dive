@@ -5,7 +5,7 @@
 //
 // Entrée : une ligne par profil « profondeur(m) tempsFond(min) gfBas gfHaut vitesse(m/min) pas(s) ».
 // Le temps au fond commence à l'arrivée au fond : la descente s'y ajoute.
-// Un temps de 0 demande la limite sans palier, en minutes entières.
+// Un temps de 0 demande la limite sans palier, en minutes entières depuis l'immersion : descente comprise.
 // Sortie : une ligne JSON par profil, dans le même ordre.
 #include "core/deco.h"
 #include "core/dive.h"
@@ -37,7 +37,7 @@ struct resultat {
 	int dtr_s;
 };
 
-static resultat une_passe(int prof_m, int fond_min, int gf_bas, int gf_haut, int pas_s)
+static resultat une_passe(int prof_m, int fond_s, int gf_bas, int gf_haut, int pas_s)
 {
 	struct dive d;
 	d.surface_pressure = 1_atm;
@@ -57,7 +57,7 @@ static resultat une_passe(int prof_m, int fond_min, int gf_bas, int gf_haut, int
 	int descente = prof_m * DESCENTE_S_PAR_M;
 	depth_t prof { .mm = prof_m * 1000 };
 	plan_add_segment(p, descente, prof, 0, 0, true, OC);
-	plan_add_segment(p, fond_min * 60, prof, 0, 0, true, OC);
+	plan_add_segment(p, fond_s, prof, 0, 0, true, OC);
 
 	struct deco_state etat;
 	deco_state_cache cache;
@@ -67,18 +67,18 @@ static resultat une_passe(int prof_m, int fond_min, int gf_bas, int gf_haut, int
 	for (auto &s: table)
 		if (s.time > 0)
 			r.paliers.push_back(s);
-	r.dtr_s = p.dp.back().time - descente - fond_min * 60;
+	r.dtr_s = p.dp.back().time - descente - fond_s;
 	return r;
 }
 
-static resultat calcule(int prof_m, int fond_min, int gf_bas, int gf_haut, int pas_s)
+static resultat calcule(int prof_m, int fond_s, int gf_bas, int gf_haut, int pas_s)
 {
 	premier_palier_mm = DERNIER_PALIER_MM;
-	resultat r = une_passe(prof_m, fond_min, gf_bas, gf_haut, pas_s);
+	resultat r = une_passe(prof_m, fond_s, gf_bas, gf_haut, pas_s);
 	if (r.paliers.empty())
 		return r;
 	premier_palier_mm = r.paliers.front().depth;
-	return une_passe(prof_m, fond_min, gf_bas, gf_haut, pas_s);
+	return une_passe(prof_m, fond_s, gf_bas, gf_haut, pas_s);
 }
 
 int main()
@@ -95,12 +95,16 @@ int main()
 		vitesse_mm_s = (vitesse * 1000 + 59) / 60;
 		if (fond == 0) {
 			int t = 0;
-			while (t < 400 && calcule(prof, t + 1, bas, haut, pas).paliers.empty())
-				t++;
+			int descente = prof * DESCENTE_S_PAR_M;
+			for (int d = descente / 60 + 1; d <= 400; d++) {
+				if (!calcule(prof, d * 60 - descente, bas, haut, pas).paliers.empty())
+					break;
+				t = d;
+			}
 			printf("{\"limite\":%d}\n", t);
 			continue;
 		}
-		resultat r = calcule(prof, fond, bas, haut, pas);
+		resultat r = calcule(prof, fond * 60, bas, haut, pas);
 		printf("{\"ok\":%s,\"dtr\":%d,\"paliers\":[", r.erreur == PLAN_OK ? "true" : "false", r.dtr_s);
 		const char *sep = "";
 		for (auto &s: r.paliers) {

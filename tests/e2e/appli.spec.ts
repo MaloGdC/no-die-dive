@@ -16,14 +16,14 @@ const test = base.extend<{ site: Awaited<ReturnType<typeof servir>> }>({
   },
 });
 
-const PLAN = planifier({ ...SAISIE, profondeur: 42.5, tempsFond: 15, volumeBloc: 24, pressionDepart: 230 });
+const PLAN = planifier({ ...SAISIE, profondeur: 42.5, duree: 30, volumeBloc: 24, pressionDepart: 230 });
 
 async function saisir(page: Page) {
   await page.getByRole('group', { name: /12 h/ }).getByText('Non', { exact: true }).click();
   await page.getByRole('group', { name: /en mer/ }).getByText('Oui', { exact: true }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByLabel('Profondeur max').fill('42,5');
-  await page.getByLabel('Temps au fond').fill('15');
+  await page.getByLabel('Durée max').fill('30');
   await page.getByLabel('Volume du bloc').fill('24');
   await page.getByLabel('Pression de départ').fill('230');
   await page.getByLabel('Limite de profondeur personnelle').fill('40');
@@ -32,8 +32,8 @@ async function saisir(page: Page) {
 async function calculer(page: Page) {
   await saisir(page);
   await page.getByRole('button', { name: 'Calculer le plan' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('42,5 m, 15 min');
   if (PLAN.statut === 'refus') throw new Error('Un plan était attendu');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`42,5 m, ${PLAN.dureeTotale} min`);
   const paliers = page.getByRole('list', { name: 'Paliers' }).getByRole('listitem');
   await expect(paliers).toContainText(PLAN.paliers.map((p) => `${p.profondeur} m${p.duree} min`));
 }
@@ -185,11 +185,15 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto(site.adresse);
     await controler();
     await saisir(page);
-    await page.getByLabel('Temps au fond').fill('90');
+    await page.getByRole('heading', { name: 'Temps max sans palier' }).click();
+    await expect(page.getByRole('row')).toHaveCount(15);
+    await controler();
+    await page.getByRole('heading', { name: 'Temps max sans palier' }).click();
+    await page.getByLabel('Durée max').fill('90');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByText('De 5 à 60 min', { exact: true })).toBeVisible();
     await controler();
-    await page.getByLabel('Temps au fond').fill('15');
+    await page.getByLabel('Durée max').fill('30');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await expect(page.getByRole('list', { name: 'Paliers' })).toBeVisible();
     await controler();
@@ -199,7 +203,7 @@ for (const theme of ['light', 'dark'] as const) {
     // Le libellé de palier le plus long.
     await page.goto(`${site.adresse}#/saisie`);
     await page.getByLabel('Profondeur max').fill('25');
-    await page.getByLabel('Temps au fond').fill('20');
+    await page.getByLabel('Durée max').fill('27');
     await page.getByRole('button', { name: 'Calculer le plan' }).click();
     await page.getByRole('heading', { name: 'Étapes' }).click();
     await expect(page.getByRole('table')).toContainText('ajoutées par prudence');

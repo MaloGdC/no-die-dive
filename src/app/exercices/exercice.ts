@@ -3,8 +3,6 @@ import type { Plan } from '../../moteur/index.ts';
 
 interface Commun {
   readonly enonce: string;
-  /** Ce qu'il faut lire avant de répondre, une ligne par point. */
-  readonly donnees?: readonly string[];
   /** Le calcul, une étape par ligne. */
   readonly correction: readonly string[];
   /** Plan inventé à lire pour répondre. */

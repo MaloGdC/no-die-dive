@@ -19,7 +19,7 @@ export function MesPlans({ contenu: { plans, illisibles, accessible } }: { reado
       <ul className="plans">
         {plans.map((enregistre) => {
           const { id, nom, creeLe, saisie, plan } = enregistre;
-          const plongee = `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min`;
+          const plongee = `${nombre(saisie.profondeur)} m, ${plan.dureeTotale} min`;
           return (
             <li key={id} className="carte">
               <a href={`#/plans/${id}`}>
@@ -58,7 +58,7 @@ export function PlanOuvert({ enregistre, dupliquer, supprimer }: DetailProps) {
       {ancien(enregistre) && (
         <p className="refus">
           Plan fait avec la version {plan.reglages.version}, l’appli est en version {VERSION}. Duplique-le pour le
-          recalculer.
+          recalculer. La durée compte maintenant toute la plongée, de l’immersion à la sortie de l’eau, et c’est un maximum.
         </p>
       )}
       <VuePlan saisie={saisie} plan={plan} />

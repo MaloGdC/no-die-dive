@@ -6,7 +6,7 @@ export const SAISIE: Saisie = {
   plongeeRecente: false,
   enMer: true,
   profondeur: 20,
-  tempsFond: 20,
+  duree: 27,
   volumeBloc: 15,
   pressionDepart: 200,
   limitePersonnelle: 40,

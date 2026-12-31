@@ -1,5 +1,5 @@
 import type { Alerte, Plan, Saisie } from '../../moteur/index.ts';
-import { detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from '../formatage.ts';
+import { detailPalier, finDuFond, horaires, limiteDuPlan, nomEtape, nombre } from '../formatage.ts';
 import { Repli } from '../Repli.tsx';
 import { Profil } from './Profil.tsx';
 
@@ -67,18 +67,14 @@ function Paliers({ plan }: { readonly plan: Plan }) {
   );
 }
 
-/** Toutes les alertes, sans rien à déplier. Celles qui répètent la même phrase sont réunies. */
-function Alertes({ alertes, secours }: { readonly alertes: readonly Alerte[]; readonly secours: Plan['secours'] }) {
+/** Toutes les alertes, sans rien à déplier. */
+function Alertes({ alertes }: { readonly alertes: readonly Alerte[] }) {
   if (alertes.length === 0) return null;
-  const gaz = alertes.filter(({ code }) => code === 'secours-gaz');
-  const messages = alertes.filter((alerte) => !gaz.includes(alerte)).map(({ message }) => message);
-  if (gaz.length === secours.length) messages.push('Pas assez de gaz pour tous les plans de secours.');
-  else messages.push(...gaz.map(({ message }) => message));
   return (
     <section className="carte alertes">
       <h2>Alertes</h2>
       <ul>
-        {messages.map((message) => (
+        {alertes.map(({ message }) => (
           <li key={message}>{message}</li>
         ))}
       </ul>
@@ -88,12 +84,11 @@ function Alertes({ alertes, secours }: { readonly alertes: readonly Alerte[]; re
 
 /** L'essentiel d'abord. Ce qui se déplie garde toujours son résumé visible. */
 export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly plan: Plan }) {
-  const { gaz, reglages, secours } = plan;
-  const sansGaz = secours.filter(({ gazSuffisant }) => !gazSuffisant).length;
+  const { gaz, reglages } = plan;
   return (
     <>
       {plan.statut === 'realisable' ? (
-        <p className="statut">Réalisable avec le gaz prévu</p>
+        <p className="statut">{limiteDuPlan(plan, saisie)}</p>
       ) : (
         <div className="statut manque">
           <p>Non réalisable : il manque {gaz.barsManquants} bar au départ</p>
@@ -104,39 +99,25 @@ export function VuePlan({ saisie, plan }: { readonly saisie: Saisie; readonly pl
       <section className="carte essentiel">
         <h2>Quitter le fond, depuis l’immersion</h2>
         <p className="consigne">
-          <strong>{finDuFond(plan.etapes)}</strong> ou <strong>{gaz.pressionQuitterFond} bar</strong>
-          <small>au premier des deux</small>
+          <strong>{finDuFond(plan.etapes)}</strong>
+          {/* Un ancien plan sans assez de gaz pouvait demander plus de bars qu'au départ. */}
+          {plan.statut === 'realisable' && (
+            <>
+              {' '}
+              ou <strong>{gaz.pressionQuitterFond} bar</strong>
+              <small>au premier des deux</small>
+            </>
+          )}
         </p>
         <h2>Paliers</h2>
         <Paliers plan={plan} />
         <p className="durees">
-          Remontée (DTR) <strong>{plan.dtr} min</strong>, plongée <strong>{plan.dureeTotale} min</strong>
+          Remontée (DTR) <strong>{plan.dtr} min</strong>, retour en surface à <strong>{plan.dureeTotale} min</strong>
         </p>
       </section>
 
-      <Alertes alertes={plan.alertes} secours={secours} />
+      <Alertes alertes={plan.alertes} />
       <p className="mention">{plan.mention}</p>
-
-      <Repli
-        titre="Plans de secours"
-        resume={sansGaz === 0 ? 'Gaz suffisant pour tous' : `Gaz insuffisant pour ${sansGaz} sur ${secours.length}`}
-        alerte={sansGaz > 0}
-      >
-        <p className="aide">Avec 50 % de consommation en plus.</p>
-        <ul className="secours">
-          {secours.map((variante) => (
-            <li key={variante.nom}>
-              <h3>{insecable(titreSecours(variante))}</h3>
-              {variante.depassementAccidentel && <p className="manque">Dépassement accidentel</p>}
-              <p>{insecable(resumePaliers(variante.paliers))}</p>
-              <p>
-                DTR {variante.dtr} min, sortie à {variante.pressionSurface} bar.{' '}
-                {variante.gazSuffisant ? 'Gaz suffisant.' : <strong className="manque">Gaz insuffisant.</strong>}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Repli>
 
       <Repli titre="Gaz" resume={`${gaz.pressionSurface} bar en surface, ${gaz.minutesPalierEnPlus} min de palier en plus`}>
         <dl className="lignes">

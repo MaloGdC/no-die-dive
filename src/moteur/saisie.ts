@@ -5,8 +5,8 @@ export interface Saisie {
   readonly enMer: boolean;
   /** Mètres. */
   readonly profondeur: number;
-  /** Minutes, à partir de l'arrivée au fond : la descente s'y ajoute. */
-  readonly tempsFond: number;
+  /** Minutes, de l'immersion à la sortie de l'eau. Un maximum : la plongée peut être plus courte. */
+  readonly duree: number;
   /** Litres. */
   readonly volumeBloc: number;
   /** Bar. */
@@ -41,7 +41,8 @@ export const BORNES: Readonly<
   Record<ChampNumerique, { readonly nom: string; readonly min: number; readonly max: number; readonly unite: string }>
 > = {
   profondeur: { nom: 'Profondeur max', min: 10, max: 60, unite: 'm' },
-  tempsFond: { nom: 'Temps au fond', min: 5, max: 60, unite: 'min' },
+  // La remontée, forcément plus courte, reste dans le domaine testé : 60 min au plus.
+  duree: { nom: 'Durée max', min: 5, max: 60, unite: 'min' },
   volumeBloc: { nom: 'Volume du bloc', min: 6, max: 30, unite: 'L' },
   pressionDepart: { nom: 'Pression de départ', min: 100, max: 300, unite: 'bar' },
   limitePersonnelle: { nom: 'Limite de profondeur personnelle', min: 10, max: 60, unite: 'm' },
@@ -54,7 +55,7 @@ export const BORNES: Readonly<
 };
 
 export interface MotifRefus {
-  readonly code: 'plongee-recente' | 'hors-mer' | 'saisie' | 'ppo2' | 'dtr';
+  readonly code: 'plongee-recente' | 'hors-mer' | 'saisie' | 'ppo2' | 'duree' | 'gaz';
   /** Champ en cause, quand il y en a un. */
   readonly champ?: keyof Saisie;
   readonly message: string;

@@ -34,10 +34,16 @@ test('la version d’essai et la vraie appli ne se mélangent pas, même sans r�
 
   // La vraie appli est installée : elle ne doit pas s'afficher à la place de l'essai.
   await page.setViewportSize({ width: 320, height: 568 });
+  let chargements = 0;
+  page.on('load', () => void chargements++);
   await page.goto(`${site.adresse}essai/`);
   await expect(page).toHaveTitle('Essai No-die-dive');
   await expect(page.getByText(bandeau)).toBeInViewport();
   await expect(page.getByText(pret)).toBeVisible();
+  // Le service worker de l'essai remplace celui de la vraie appli : ce n'est pas une nouvelle version.
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/essai/sw.js'));
+  await page.waitForTimeout(300);
+  expect(chargements).toBe(1);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByRole('link', { name: 'Carnet' }).click();

@@ -75,13 +75,6 @@ export function Exercices({ titre, aide, generateurs }: Props) {
           <h2 tabIndex={-1} ref={enonce}>
             {exercice.enonce}
           </h2>
-          {exercice.donnees && (
-            <ul>
-              {exercice.donnees.map((ligne) => (
-                <li key={ligne}>{ligne}</li>
-              ))}
-            </ul>
-          )}
           {exercice.plan && <Etapes plan={exercice.plan} />}
           <fieldset disabled={verdict !== undefined} aria-label="Ta réponse">
             {exercice.type === 'nombre' ? (

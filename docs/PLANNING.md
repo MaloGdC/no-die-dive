@@ -13,7 +13,7 @@ Tout ceci est en ligne et couvert par la CI : tests, 100 % de couverture, naviga
 | Partie | Ce qui est mesuré | Ce qui reste à vérifier |
 | --- | --- | --- |
 | Session 0 : dépôt, cloud, tests | Une modification passe la CI et arrive sur l'iPhone. **Validée** | Rien |
-| Moteur Bühlmann à l'air | 1 698 profils comparés à Subsurface, 700 à decotengu ([détail](verification.md)) | Raffaello et moniteur : sessions 4 et 6 |
+| Moteur Bühlmann à l'air | 2 578 profils comparés à Subsurface, 700 à decotengu ([détail](verification.md)) | Raffaello et moniteur : sessions 4 et 6 |
 | Écrans du plan, mode sans réseau | Parcours complet dans WebKit et Chromium | Vrai iPhone : session 5 |
 | Carnet de plongée | Saisie, consommation, sauvegarde et réimport testés | Vrai iPhone : session 5 |
 | Cours, QCM et jeu de reconnaissance | Format contrôlé automatiquement | Relecture humaine : session 12 |
@@ -30,7 +30,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 | N° | Constat | Suite |
 | --- | --- | --- |
 | C1 | La liste s'appelle « Tests à réussir **avant** de plonger avec » et compte 7 étapes, mais l'avertissement « Ne pas utiliser pour plonger » disparaît après la 4e. La comparaison avec le Raffaello et la relecture par un moniteur ne le retiennent pas. | Décision D3 |
-| C2 | La relecture demande un plan à 60 m. Avec un bloc de 20 L à 200 bar ou moins, 5 min à 60 m est « non réalisable » : il manque 30 bar à 20 L, 130 bar à 15 L. À 10 min, le plan est refusé quel que soit le bloc, car un plan de secours dépasse 60 min de remontée. | Décision D4 |
+| C2 | La relecture demande un plan à 60 m. Avec 15 L à 200 bar, l'appli n'en propose aucun : la plongée la plus courte, 14 min, demande 4 bar de plus. Avec 18 L, elle propose 15 min, et avec 24 L, 22 min, dont 5 au fond. | Décision D4 |
 | C3 | Le « RGBM approché » équivaut à GF 100/100 pour une première plongée. Il serait donc **moins prudent** que le réglage par défaut : à 40 m pendant 20 min, 15 min de remontée au lieu de 26. Cela contredit la règle « dans le doute, le plus sécuritaire » et la borne de 85 du GF haut. | Décision D6 |
 | C4 | « Plus profond ou plus long ne donne jamais une DTR plus courte », mais les tests admettent un recul de 8 s. L'écart est expliqué dans `verification.md`, sans avoir été validé. | Décision D5 |
 | C5 | L'alerte à 1,4 bar est annoncée vers 57 m. Le moteur la déclenche dès 56,4 m, du côté prudent. | Texte à corriger, le moteur est bon |
@@ -40,7 +40,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 | N° | Constat | Suite |
 | --- | --- | --- |
 | I1 | La période d'essai, « avant de plonger avec », demande 10 plongées. | Elle devient un suivi après l'étape 2 : session 27 |
-| I2 | La comparaison avec le Raffaello porte sur des temps sans palier que l'appli n'affiche nulle part. Elle refuse aussi 9 m, et plus de 60 min au fond alors que la limite est de 108 min à 12 m. | Session 3 avant la session 4 |
+| I2 | La comparaison avec le Raffaello porte sur des temps sans palier que l'appli n'affiche nulle part. Elle refuse aussi 9 m, et plus de 60 min alors qu'à 12 m on peut quitter le fond à 109 min. | Session 3 avant la session 4 |
 | I3 | Les essais se font le soir sur iPhone, mais seule la branche `main` y arrive. Une PR ne peut donc pas être essayée avant sa fusion. | Session 1, décision D2 |
 | I4 | L'essai « deux semaines sans ouverture » ne tient pas dans une session. | Commence le jour où la session 1 est validée |
 
@@ -51,7 +51,7 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 | T1 | Successives : rien ne dit d'où vient la plongée précédente, ni l'intervalle minimal, ni le nombre de plongées. Le carnet note une profondeur max et une durée, pas un profil. | Décision D7 |
 | T2 | RGBM : certaines constantes de Wienke ne sont données que par plages, et une équation a été lue de deux façons. | Session 17 |
 | T3 | Nitrox : pas de mélanges admis, ni de ppO2 maximale choisie, ni de seuil d'exposition à l'oxygène. | Décision D8 |
-| T4 | Raffaello : ses temps comptent sans doute la descente, ceux de l'appli non. Et son mode PLAN demande une durée absente des manuels lus. | Session 4 |
+| T4 | Raffaello : ses temps comptent sans doute la descente mais pas la remontée, comme la colonne « Quitter le fond » du tableau de l'appli. Et son mode PLAN demande une durée absente des manuels lus. | Session 4 |
 | T5 | Le refus à 1,6 bar ne peut pas se déclencher à l'air jusqu'à 60 m. Il ne sera vraiment éprouvé qu'avec le nitrox. | Session 23 |
 | T6 | « Lisible en plein soleil » n'a pas de critère. | Fixé en session 5 : lire les paliers à bout de bras, dehors |
 | T7 | Le carnet, les cours et les jeux ne sont pas dans le cahier des charges. Ils ont leur propre [plan](https://claude.ai/artifact/5mVgLDeuqzBt3AP23th5Av), dont la partie « clé dans l'appli » est dépassée. | Suivis ici |
@@ -78,8 +78,8 @@ Les chiffres viennent du moteur actuel, avec les réglages par défaut (GF 80/80
 
 | Session | Travail de Claude | Objectif à valider | Ta soirée | Heures | Statut |
 | --- | --- | --- | --- | --- | --- |
-| 3. Temps max sans palier | L'afficher dès la profondeur saisie, et un tableau de 9 à 48 m | Jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min | Essayer 5 profondeurs et dire si l'affichage est clair | 2 à 3 | À faire |
-| 4. Comparaison avec le Raffaello | Une fiche de relevé, puis le calcul des écarts, descente comprise | 14 temps relevés sur 14, de 9 à 48 m, à l'air en SF0, et la liste des profondeurs où l'ordinateur est plus strict | Relever les 14 temps, photographier la durée demandée par PLAN | 2 à 3 | À faire |
+| 3. Temps max sans palier | L'afficher dès la profondeur saisie, et un tableau de 9 à 48 m | Jusqu'à 65 min, 1 min d'écart au plus avec Subsurface ; au-delà, jamais plus long que lui de plus de 1 min | Essayer 5 profondeurs et dire si l'affichage est clair | 2 à 3 | En cours |
+| 4. Comparaison avec le Raffaello | Une fiche de relevé, puis le calcul des écarts avec la colonne « Quitter le fond » | 14 temps relevés sur 14, de 9 à 48 m, à l'air en SF0, et la liste des profondeurs où l'ordinateur est plus strict | Relever les 14 temps, photographier la durée demandée par PLAN | 2 à 3 | À faire |
 | 5. Essai sur iPhone | Une fiche de 8 essais, puis les corrections | 8 essais réussis sur 8 : mode avion, redémarrage, 14 jours sans ouverture, lecture au soleil, plan enregistré, date du carnet, sauvegarde du carnet, réimport | Remplir la fiche, dehors pour la lecture au soleil | 2 à 3 | À faire |
 | 6. Relecture par un moniteur | 5 plans types imprimables, dont 40 m et 60 m, avec une fiche d'avis | 1 moniteur, 5 plans relus sur 5, aucun point jugé dangereux sans correction | Lui montrer les plans et noter ses remarques | 2 à 4 | À faire |
 
@@ -176,6 +176,7 @@ La méthode interdit de commencer une session avant la validation de la précéd
 ## Reporté
 
 - **Dans le cahier des charges, « selon le besoin » :** altitude, profils à plusieurs niveaux, comparaison avec les tables MN90.
+- **Session possible, sans date :** remettre les plans de secours (3 m plus profond, 5 min plus long, les deux), enlevés le 31 décembre à la demande, avec leur exercice. Leur remontée peut dépasser les 60 min testées : dire alors quoi faire au lieu de refuser tout le plan.
 - **Hors v1, sans date :** eau douce, gaz de déco, trimix, suivi pendant la plongée.
 - **Proposé, sans réponse :** curseur « et si ? », fiche épurée à recopier, sauvegarde et réimport de tous les plans (aujourd'hui, un plan s'exporte en texte mais ne se réimporte pas).
 - **Écarté pour l'instant :** le lien entre le carnet et la planification, sauf si la décision D7 le demande.
@@ -202,7 +203,7 @@ D1 (qui fusionne), D2 (adresse d'essai) et D9 (place de la révision) sont tranc
 | N° | Question | Conseil | À trancher avant |
 | --- | --- | --- | --- |
 | D3 | Quand retirer « Ne pas utiliser pour plonger » ? | Après la relecture du moniteur, pas après l'étape « téléphone ». | Fin de l'étape 2 |
-| D4 | Quel plan à 60 m montrer au moniteur ? | 5 min avec 24 L à 200 bar, plus un plan refusé, pour qu'il juge aussi les règles de gaz. | Session 6 |
+| D4 | Quel plan à 60 m montrer au moniteur ? | 22 min au total, dont 5 au fond, le maximum avec 24 L à 200 bar, plus le refus avec 15 L, pour qu'il juge aussi les règles de gaz. | Session 6 |
 | D5 | Accepter le recul de 8 s de la DTR ? | Oui : même durée de palier, seul le trajet change. | Session 6 |
 | D6 | Que faire si le RGBM approché est moins prudent que Bühlmann à tes GF ? | Appliquer ses facteurs à tes GF, au lieu de 100/100. | Session 17 |
 | D7 | D'où vient la plongée précédente ? | Une saisie à la main, comptée en profil carré, donc du côté prudent. Le carnet plus tard. | Session 18 |

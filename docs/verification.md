@@ -4,7 +4,8 @@ Le moteur est dans `src/moteur`. Il ne dépend de rien d'autre que TypeScript. L
 
 ## Modèle
 
-- Le temps au fond va de l'arrivée au fond au départ du fond. La descente, à 20 m/min, s'y ajoute, dans tous les calculs et toutes les comparaisons.
+- On saisit une durée max, de l'immersion à la sortie de l'eau. Le moteur cherche la plongée la plus longue qui tient à la fois dans cette durée et dans le gaz : il repousse le départ du fond minute par minute et s'arrête au premier dépassement. Le plan dit lequel des deux limite. Si même la plongée la plus courte à cette profondeur manque de gaz, il n'y a pas de plan.
+- Dans les comparaisons ci-dessous, le temps au fond va de l'arrivée au fond au départ du fond. La descente, à 20 m/min, s'y ajoute.
 - Bühlmann ZHL-16C, 16 compartiments, le premier en variante « 1b » (5 min).
 - Mer à 1,03 kg/L, 1,01325 bar en surface, vapeur d'eau 0,0627 bar, air à 79,1 % d'azote et d'argon.
 - Équation de Schreiner pour les déplacements, avec un contrôle des 16 compartiments toutes les 2 s de la remontée. L'azote éliminé pendant ces 2 s ne compte qu'au contrôle suivant, du côté prudent.
@@ -14,24 +15,24 @@ Le moteur est dans `src/moteur`. Il ne dépend de rien d'autre que TypeScript. L
 
 Subsurface est compilé depuis ses sources (commit `e6ebf3c`), et son vrai planificateur est interrogé. Une seule ligne est modifiée : la règle de vitesse de remontée, pour appliquer celle du cahier des charges. Aucune ligne de son code n'est reprise dans l'appli.
 
-1 698 profils de 10 à 63 m et de 5 à 65 min, avec 7 réglages de GF, 4 vitesses et une DTR de 60 min au plus. Écarts « moteur moins Subsurface » :
+2 578 profils de 10 à 63 m et de 1 à 65 min au fond, avec 7 réglages de GF, 4 vitesses et une DTR de 60 min au plus. Écarts « moteur moins Subsurface » :
 
 | Comparaison | Paliers | DTR | Paliers manquants |
 | --- | --- | --- | --- |
-| Paliers calculés à la seconde, 6 à 10 m/min | −9 à +42 s | −3 à +56 s | un, de 2 s |
-| Paliers calculés à la seconde, 12 m/min | −8 à +44 s | −35 à +28 s | aucun |
-| Chacun avec son arrondi à la minute | −90 à +90 s | −69 à +117 s | 29, compensés |
+| Paliers calculés à la seconde, 6 à 10 m/min | −11 à +42 s | −4 à +56 s | deux, de 2 et 6 s |
+| Paliers calculés à la seconde, 12 m/min | −9 à +44 s | −35 à +28 s | aucun |
+| Chacun avec son arrondi à la minute | −90 à +90 s | −59 à +117 s | 54, compensés |
 
-La première ligne est celle qui compare les modèles à hypothèses égales. Elle respecte les écarts de durée du cahier des charges. Elle respecte aussi le critère « mêmes paliers », sauf pour un profil, expliqué ci-dessous.
+La première ligne est celle qui compare les modèles à hypothèses égales. Elle respecte les écarts de durée du cahier des charges. Elle respecte aussi le critère « mêmes paliers », sauf pour deux profils, expliqués ci-dessous.
 
 Écarts expliqués :
 
-- **Palier manquant :** à 50 m, 5 min, GF 30/85, Subsurface s'arrête 2 s à 9 m, soit un seul de ses pas de calcul. Le moteur s'arrête 4 s à 12 m, un cran plus profond. Les paliers suivants sont les mêmes à 1 s près.
+- **Paliers manquants :** à GF 30/85, Subsurface s'arrête 2 s à 9 m pour 50 m et 5 min, et 6 s à 9 m pour 55 m et 4 min. Le moteur s'arrête plus longtemps à 12 m, un cran plus profond : 4 s au lieu de 0, et 26 s au lieu de 19. Les paliers suivants sont les mêmes à 2 s près, et le total du moteur reste plus long.
 - **Plus long que Subsurface :** le moteur suppose 79,1 % d'azote dans les tissus au départ, comme dans l'air respiré. Subsurface suppose 78,1 %.
 - **12 m/min :** Subsurface avance par pas de 2 s et met 16 s au lieu de 15 pour monter de 3 m. Sa remontée depuis 57 m dure 19 s de plus, d'où une DTR plus longue que celle du moteur.
 - **Arrondis :** le moteur arrondit chaque palier à la minute supérieure. Subsurface termine chaque palier sur une minute entière depuis le début de la plongée. Un palier profond allongé par l'arrondi peut raccourcir ou supprimer le suivant. La DTR arrondie du moteur n'est jamais inférieure de plus de 2 s à la DTR exacte de Subsurface, ou de 14 s à 12 m/min, à cause du temps de trajet.
 
-Les limites sans palier concordent à 1 min près jusqu'à 65 min. À 10 m, au-delà de 200 min, le moteur est jusqu'à 2 min plus prudent.
+Le dernier moment où quitter le fond sans palier obligatoire, compté depuis l'immersion, est comparé pour 310 cas de 9 à 63 m, dont les 14 profondeurs du tableau à chaque réglage. Jusqu'à 65 min, l'écart est de 1 min au plus ; au-delà, le moteur est plus court de 4 min au plus. Il n'est plus long que Subsurface que dans un cas, de 1 min : 57 m, GF 80/80, à 12 m/min, vitesse à laquelle Subsurface remonte un peu plus lentement. L'appli affiche aussi la durée totale correspondante, celle qu'on saisit : un plan de cette durée n'a pas de palier obligatoire, un plan 1 min plus long en a un.
 
 Pour régénérer les références : `outils/subsurface/generer.sh <dossier de travail>`.
 
@@ -60,11 +61,8 @@ Un plan est accepté d'après ces valeurs arrondies. Les heures de début et de 
 
 ## Choix qui complètent le cahier des charges
 
-Les deux premiers ont été validés le 22 décembre 2026.
-
-- **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire.
-- **Plan de secours au-delà de 60 min de DTR :** tout le plan est refusé, puisque l'appli n'affiche jamais un plan partiel.
-- **Gaz suffisant dans un plan de secours :** la réserve doit être intacte à la sortie, même avec 50 % de consommation en plus.
+- **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire. Validé le 22 décembre 2026.
+- **60 min de DTR au plus :** la durée max s'arrête à 60 min, donc la remontée reste dans le domaine testé.
 - **Gaz minimum à deux :** les paliers sont ceux d'une plongée allongée des 2 min passées à régler le problème.
 - **Minutes de palier en plus :** comptées à la profondeur du premier palier, réserve intacte.
 

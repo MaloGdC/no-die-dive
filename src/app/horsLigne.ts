@@ -25,8 +25,9 @@ export async function preparerHorsLigne(conteneur: ServiceWorkerContainer | unde
  */
 export function surveillerVersion(conteneur: ServiceWorkerContainer | undefined, prevenir: () => void): void {
   if (!conteneur) return;
-  // À la toute première installation, la page est déjà à jour.
-  let dejaInstallee = Boolean(conteneur.controller);
+  // À la toute première installation, la page est déjà à jour. À l'adresse d'essai, c'est d'abord le
+  // service worker de la vraie appli qui contrôle la page : il ne compte pas.
+  let dejaInstallee = conteneur.controller?.scriptURL === new URL('./sw.js', window.location.href).href;
   conteneur.addEventListener('controllerchange', () => {
     if (dejaInstallee) prevenir();
     dejaInstallee = true;

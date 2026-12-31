@@ -58,7 +58,7 @@ describe('horaires', () => {
   });
 
   it('garde la durée exacte de chaque palier', () => {
-    const { etapes, paliers } = planOuEchec({ profondeur: 47, tempsFond: 15, limitePersonnelle: 60 });
+    const { etapes, paliers } = planOuEchec({ profondeur: 47, duree: 35, volumeBloc: 30, limitePersonnelle: 60 });
     const secondes = (h: string) => Number(h.split(':')[0]) * 60 + Number(h.split(':')[1]);
     const temps = horaires(etapes);
     const durees = etapes.flatMap(({ type }, i) =>
@@ -70,9 +70,9 @@ describe('horaires', () => {
 });
 
 describe('finDuFond', () => {
-  it('ajoute la descente au temps au fond', () => {
-    // 40 m à 20 m/min, puis 15 min au fond.
-    expect(finDuFond(planOuEchec({ profondeur: 40, tempsFond: 15 }).etapes)).toBe('17 min');
+  it('compte depuis l’immersion, comme la fin de l’étape', () => {
+    // 6 min 26 s de remontée depuis 20 m, palier de sécurité compris : 21 min est le dernier départ possible.
+    expect(finDuFond(planOuEchec({ profondeur: 20, duree: 27 }).etapes)).toBe('21 min');
   });
 
   it('arrondit plutôt trop tôt, sans perdre une minute pour un bruit de calcul', () => {

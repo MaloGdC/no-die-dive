@@ -684,6 +684,8 @@ dd {
 
 .etapes thead th {
   border: 0;
+  /* Les titres passent à la ligne sur un petit écran, plutôt que de dépasser. */
+  white-space: normal;
   color: var(--discret);
   font-size: 14px;
   font-weight: 400;
@@ -755,24 +757,10 @@ main > .mention {
   text-align: right;
 }
 
-.secours,
 .plans {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.secours li {
-  padding: 12px 0;
-  border-top: 1px solid var(--filet);
-}
-
-.secours li:last-child {
-  padding-bottom: 0;
-}
-
-.secours p {
-  margin: 4px 0 0;
 }
 
 .actions {

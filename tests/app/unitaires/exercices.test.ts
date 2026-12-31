@@ -88,18 +88,6 @@ describe('lecture de plan', () => {
     expect(bonnes.size).toBe(2);
   });
 
-  it('attend les paliers du bon plan de secours', () => {
-    for (const e of plusieurs(plan.planDeSecours)) {
-      if (e.type !== 'choix') throw new Error('Un choix était attendu');
-      const profond = e.enonce.includes('3 m');
-      const long = e.enonce.includes('5 min');
-      const nom = [profond && '3 m plus profond', long && '5 min plus long'].filter(Boolean).join(' et ');
-      const ligne = e.donnees!.find((d) => d.startsWith(`Secours, ${nom} : `))!;
-      expect(e.choix.filter(({ juste }) => juste).map(({ texte }) => `Secours, ${nom} : ${texte}`)).toEqual([ligne]);
-      expect(e.choix.length).toBeGreaterThan(1);
-    }
-  });
-
   it('fait suivre l’ordinateur quand il demande plus', () => {
     for (const e of plusieurs(plan.ordinateurPlusExigeant)) {
       if (e.type !== 'choix') throw new Error('Un choix était attendu');

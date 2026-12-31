@@ -2,9 +2,10 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { BORNES, type MotifRefus } from '../../moteur/index.ts';
 import { CHAMPS_PLONGEE, type Champs, type NomChamp, RETENUS_PAR_DEFAUT } from '../champs.ts';
 import { nombre } from '../formatage.ts';
+import { TempsSansPalier, resumeSansPalier } from './TempsSansPalier.tsx';
 
 const AIDES: Partial<Record<NomChamp, string>> = {
-  tempsFond: 'À partir de l’arrivée au fond. La descente s’y ajoute.',
+  duree: 'De l’immersion à la sortie de l’eau. L’appli cherche la plongée la plus longue qui y tient, avec ton gaz.',
   limitePersonnelle: 'Selon ton niveau et ton entraînement. L’appli t’alerte au-delà.',
   consommation: '20 L/min est une moyenne. Remplace-la par la tienne dès que tu l’as mesurée.',
   gfBas: 'Plus il est bas, plus les paliers commencent profond.',
@@ -53,7 +54,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
   function champ(nom: NomChamp) {
     const { nom: libelle, min, max, unite } = BORNES[nom];
     const motif = motifs.find((m) => m.champ === nom);
-    const aide = AIDES[nom];
+    const aide = nom === 'profondeur' ? resumeSansPalier(champs) : AIDES[nom];
     return (
       <div className="champ" key={nom}>
         <label htmlFor={nom}>{libelle}</label>
@@ -107,6 +108,7 @@ export function Saisie({ champs, changer, calculer }: Props) {
             Remettre les valeurs par défaut
           </button>
         </details>
+        <TempsSansPalier champs={champs} />
         <div role="alert">
           {motifs.length > 0 && (
             <p className="refus">

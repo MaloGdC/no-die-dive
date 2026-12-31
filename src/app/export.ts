@@ -1,5 +1,5 @@
 import type { PlanEnregistre } from './depot.ts';
-import { dateLisible, detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from './formatage.ts';
+import { dateLisible, detailPalier, finDuFond, horaires, limiteDuPlan, nomEtape, nombre } from './formatage.ts';
 import { AVERTISSEMENT } from './textes.ts';
 
 /** Le plan complet en texte simple : lisible partout, même sans l'appli. */
@@ -14,7 +14,7 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
   });
   const statut =
     plan.statut === 'realisable'
-      ? 'Réalisable avec le gaz prévu.'
+      ? `${limiteDuPlan(plan, saisie)}.`
       : `NON RÉALISABLE : il manque ${gaz.barsManquants} bar au départ.`;
 
   return [
@@ -27,12 +27,13 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
     plan.mention,
     '',
     'PLONGÉE',
-    `${nombre(saisie.profondeur)} m, ${nombre(saisie.tempsFond)} min au fond, à l’air, en mer`,
+    `${nombre(saisie.profondeur)} m, ${plan.dureeTotale} min au total, à l’air, en mer`,
     'Valable seulement sans autre plongée dans les 12 h qui précèdent.',
     `Bloc de ${nombre(saisie.volumeBloc)} L à ${nombre(saisie.pressionDepart)} bar`,
     `Consommation ${nombre(saisie.consommation)} L/min, réserve ${nombre(saisie.reserve)} bar`,
-    `Quitter le fond à ${finDuFond(plan.etapes)} de plongée ou à ${gaz.pressionQuitterFond} bar, au premier des deux`,
-    `Remontée (DTR) ${plan.dtr} min, plongée ${plan.dureeTotale} min`,
+    `Quitter le fond à ${finDuFond(plan.etapes)} de plongée` +
+      (plan.statut === 'realisable' ? ` ou à ${gaz.pressionQuitterFond} bar, au premier des deux` : ''),
+    `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
     '',
     'ÉTAPES (minutes:secondes)',
     ...etapes,
@@ -45,14 +46,6 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
     '',
     'ALERTES',
     ...(plan.alertes.length > 0 ? plan.alertes.map(({ message }) => `- ${message}`) : ['Aucune']),
-    '',
-    'PLANS DE SECOURS (consommation augmentée de 50 %)',
-    ...plan.secours.map(
-      (s) =>
-        `- ${titreSecours(s)}. ${s.depassementAccidentel ? 'Dépassement accidentel. ' : ''}` +
-        `Paliers : ${resumePaliers(s.paliers)}. DTR ${s.dtr} min. Sortie à ${s.pressionSurface} bar, ` +
-        `gaz ${s.gazSuffisant ? 'suffisant' : 'INSUFFISANT'}.`,
-    ),
     '',
     'RÉGLAGES',
     `${reglages.algorithme}, GF ${nombre(reglages.gfBas)}/${nombre(reglages.gfHaut)}`,
