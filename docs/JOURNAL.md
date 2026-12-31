@@ -15,6 +15,7 @@ Ce répo est public : ni nom, ni lieu de plongée, ni contenu de cours ici.
 - Fait : le temps max sans palier sous la profondeur, dès qu'elle est saisie, et un tableau de 9 à 48 m. Les deux suivent les GF et la vitesse de remontée.
 - Ajouté le 31, à la demande : on saisit la durée totale de la plongée, et l'appli calcule quand quitter le fond. Les plans déjà enregistrés ne changent pas.
 - Résultat mesuré : 310 temps comparés à Subsurface, dont les 14 du tableau : jusqu'à 65 min, 1 min d'écart au plus ; au-delà, jusqu'à 4 min de moins. Un seul est plus long, de 1 min, à 57 m et 12 m/min. Avec 880 plongées courtes ajoutées à la comparaison, un deuxième palier manque, de 6 s, compensé par un arrêt plus long à 12 m ([détail](verification.md)). En passant, corrigé : l'appli d'essai se rechargeait une fois pour rien à sa première ouverture.
+- Premier essai : à 60 m et 60 min, le refus se lisait comme une erreur de calcul. Il vient du plan de secours « 5 min plus long », et le texte le dit maintenant.
 - Objectif rempli : à dire après l'essai de 5 profondeurs
 - Prochaine action : essayer, puis fusionner
 

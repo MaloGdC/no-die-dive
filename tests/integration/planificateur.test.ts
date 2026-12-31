@@ -255,7 +255,7 @@ describe('refus', () => {
   it('refuse un plan de secours dont la DTR dépasse 60 min, en disant lequel', () => {
     const longue = { profondeur: 60, limitePersonnelle: 60, duree: 60 };
     expect(refusOuEchec(longue).motifs).toMatchObject([
-      { code: 'dtr', champ: 'duree', message: expect.stringContaining('plan de secours « ') },
+      { code: 'dtr', champ: 'duree', message: expect.stringContaining('tient dans la durée demandée, mais pas son plan de secours « 5 min plus long »') },
     ]);
     // À la dernière durée acceptée, tous les plans de secours restent dans le domaine testé.
     let duree = 15;

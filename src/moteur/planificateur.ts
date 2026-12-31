@@ -201,7 +201,8 @@ function calculerSecours(saisie: Saisie, depart: number): PlanSecours[] {
     if (remontee.dtr > DTR_MAX) {
       throw new PlanImpossible(
         'dtr',
-        `Remontée de plus de ${DTR_MAX} min pour le plan de secours « ${variante.nom} » : l’appli n’est pas testée au-delà.`,
+        `Ta plongée tient dans la durée demandée, mais pas son plan de secours « ${variante.nom} » : ` +
+          `sa remontée seule dépasse ${DTR_MAX} min, et l’appli n’est pas testée au-delà. Raccourcis la plongée.`,
       );
     }
     const etapes = suivreLeBloc(saisie, remontee.segments, saisie.consommation * SECOURS_CONSOMMATION);

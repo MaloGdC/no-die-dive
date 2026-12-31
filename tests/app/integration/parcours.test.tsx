@@ -140,11 +140,11 @@ describe('saisie', () => {
   it('refuse une remontée trop longue sans rien afficher du plan', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée totale': '60' });
-    expect(page()).toContain('Remontée de plus de 60 min');
+    expect(page()).toContain('sa remontée seule dépasse 60 min');
     expect(screen.queryByRole('table')).toBeNull();
     // Changer la profondeur suffit à rendre ce refus périmé.
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
-    expect(page()).not.toContain('Remontée de plus de 60 min');
+    expect(page()).not.toContain('sa remontée seule dépasse 60 min');
   });
 });
 
