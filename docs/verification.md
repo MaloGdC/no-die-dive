@@ -61,11 +61,8 @@ Un plan est accepté d'après ces valeurs arrondies. Les heures de début et de 
 
 ## Choix qui complètent le cahier des charges
 
-Les deux premiers ont été validés le 22 décembre 2026.
-
-- **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire.
-- **Plan de secours au-delà de 60 min de DTR :** tout le plan est refusé, puisque l'appli n'affiche jamais un plan partiel.
-- **Gaz suffisant dans un plan de secours :** la réserve doit être intacte à la sortie, même avec 50 % de consommation en plus.
+- **Moins de 3 min de palier obligatoire :** le dernier palier est complété à 3 min au total. Sinon, une plongée qui demande 1 min à 3 m aurait moins de palier qu'une plongée sans palier obligatoire. Validé le 22 décembre 2026.
+- **60 min de DTR au plus :** la durée totale s'arrête à 60 min, donc la remontée reste dans le domaine testé.
 - **Gaz minimum à deux :** les paliers sont ceux d'une plongée allongée des 2 min passées à régler le problème.
 - **Minutes de palier en plus :** comptées à la profondeur du premier palier, réserve intacte.
 

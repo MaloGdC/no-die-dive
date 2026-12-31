@@ -23,7 +23,6 @@ describe('texte exporté', () => {
       ...plan.paliers.map((p) => `- Palier à ${p.profondeur} m, ${p.duree} min`),
       ...plan.etapes.map((e) => `bloc à ${e.pressionFin} bar`),
       ...plan.alertes.map((a) => `- ${a.message}`),
-      ...plan.secours.map((s) => `DTR ${s.dtr} min. Sortie à ${s.pressionSurface} bar, gaz INSUFFISANT`),
       'Bühlmann ZHL-16C, GF 80/80',
       `version ${plan.reglages.version}`,
     ];
@@ -35,12 +34,9 @@ describe('texte exporté', () => {
     const texte = texteDuPlan(planEnregistre({}, { volumeBloc: 30 }));
     expect(texte).toContain('Réalisable avec le gaz prévu.');
     expect(texte).toContain('ALERTES\nAucune');
-    expect(texte).toContain('gaz suffisant');
+    expect(texte).not.toMatch(/secours/i);
   });
 
-  it('marque un dépassement accidentel', () => {
-    expect(texteDuPlan(planEnregistre({}, { profondeur: 60, duree: 15 }))).toContain('Dépassement accidentel. ');
-  });
 });
 
 describe('envoi du fichier', () => {

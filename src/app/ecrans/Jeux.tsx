@@ -91,7 +91,7 @@ export function Jeux({ bibliotheque, moteurFiable, chemin }: Props) {
             <li className="carte">
               <a href="#/jeux/plan">
                 <strong>Lire un plan</strong>
-                <span>Paliers, DTR, imprévus</span>
+                <span>Paliers, DTR, ordinateur</span>
               </a>
             </li>
           )}

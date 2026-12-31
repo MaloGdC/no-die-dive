@@ -52,7 +52,10 @@ export function lireJson(texte: string | null): Record<string, unknown> {
  */
 function lirePlan(cle: string, texte: string | null): PlanEnregistre | undefined {
   const brut = lireJson(texte);
-  const plan = objet(brut.plan);
+  const lu = objet(brut.plan);
+  // Les plans de secours n'existent plus depuis la version 0.3.0 : leurs alertes non plus.
+  const alertes = Array.isArray(lu.alertes) ? lu.alertes.filter((a) => objet(a).code !== 'secours-gaz') : undefined;
+  const plan: Record<string, unknown> = { ...lu, alertes };
   const ancienne = objet(brut.saisie);
   // Avant la version 0.3.0, on saisissait un temps au fond. Le plan donne la durée totale. Le texte
   // enregistré, lui, ne change pas.
@@ -65,10 +68,10 @@ function lirePlan(cle: string, texte: string | null): PlanEnregistre | undefined
     !Number.isNaN(Date.parse(brut.creeLe)) &&
     Object.keys(BORNES).every((champ) => typeof objet(saisie)[champ] === 'number') &&
     (plan.statut === 'realisable' || plan.statut === 'non-realisable') &&
-    [plan.paliers, plan.etapes, plan.alertes, plan.secours].every(Array.isArray) &&
+    [plan.paliers, plan.etapes, plan.alertes].every(Array.isArray) &&
     typeof objet(plan.gaz).pressionQuitterFond === 'number' &&
     typeof objet(plan.reglages).version === 'string';
-  return valide ? ({ ...brut, saisie } as unknown as PlanEnregistre) : undefined;
+  return valide ? ({ ...brut, saisie, plan } as unknown as PlanEnregistre) : undefined;
 }
 
 /** `ouvrir` peut lever une erreur : Safari refuse le stockage quand les cookies sont bloqués. */

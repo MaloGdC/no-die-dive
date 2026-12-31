@@ -137,14 +137,14 @@ describe('saisie', () => {
     await titre('20 m, 27 min');
   });
 
-  it('refuse une remontée trop longue sans rien afficher du plan', async () => {
+  it('refuse une durée trop courte sans rien afficher du plan', async () => {
     const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée totale': '60' });
-    expect(page()).toContain('sa remontée seule dépasse 60 min');
+    await calculer(utilisateur, { ...PLONGEE, 'Profondeur max': '60', 'Durée totale': '10' });
+    expect(page()).toContain('Durée totale trop courte');
     expect(screen.queryByRole('table')).toBeNull();
     // Changer la profondeur suffit à rendre ce refus périmé.
     await utilisateur.type(screen.getByLabelText('Profondeur max'), '{Backspace}');
-    expect(page()).not.toContain('sa remontée seule dépasse 60 min');
+    expect(page()).not.toContain('Durée totale trop courte');
   });
 });
 
@@ -180,7 +180,6 @@ describe('plan', () => {
       `version ${plan.reglages.version}`,
       MENTION_PERMANENTE,
       ...plan.alertes.map((a) => a.message),
-      ...plan.secours.map((s) => `DTR ${s.dtr} min, sortie à ${s.pressionSurface} bar.`),
     ]) {
       expect(page()).toContain(texte);
     }
@@ -203,26 +202,12 @@ describe('plan', () => {
       `ou ${plan.gaz.pressionQuitterFond} bar`,
       `Remontée (DTR) ${plan.dtr} min, retour en surface à ${plan.dureeTotale} min`,
       MENTION_PERMANENTE,
-      ...plan.alertes.filter((a) => a.code !== 'secours-gaz').map((a) => a.message),
-      'Pas assez de gaz pour tous les plans de secours.',
-      'Gaz insuffisant pour 3 sur 3',
+      ...plan.alertes.map((a) => a.message),
       `${plan.gaz.minutesPalierEnPlus} min de palier en plus`,
       `Bühlmann ZHL-16C, GF 80/80, 10 m/min, version ${plan.reglages.version}`,
     ]) {
       expect(page()).toContain(texte);
     }
-  });
-
-  it('nomme les plans de secours sans assez de gaz quand ce ne sont pas tous', async () => {
-    const saisie = { volumeBloc: 18, pressionDepart: 200 };
-    const plan = planOuEchec(saisie);
-    const sansGaz = plan.alertes.filter((a) => a.code === 'secours-gaz');
-    expect([1, 2]).toContain(sansGaz.length);
-    const utilisateur = ouvrir();
-    await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '18' });
-    await titre('20 m, 27 min');
-    for (const { message } of sansGaz) expect(page()).toContain(message);
-    expect(page()).toContain(`Gaz insuffisant pour ${sansGaz.length} sur 3`);
   });
 
   it('marque un plan non réalisable, avec les bars manquants', async () => {
@@ -231,20 +216,26 @@ describe('plan', () => {
     await titre('20 m, 27 min');
     const { gaz } = planOuEchec({ volumeBloc: 10 });
     expect(page()).toContain(`Non réalisable : il manque ${gaz.barsManquants} bar au départ`);
-    expect(page()).toContain('Gaz insuffisant.');
   });
 
-  it('marque un dépassement accidentel, et n’affiche pas d’alertes vides', async () => {
+  it('n’affiche ni alertes vides ni plans de secours', async () => {
     const utilisateur = ouvrir();
     await calculer(utilisateur, { ...PLONGEE, 'Volume du bloc': '30' });
     await titre('20 m, 27 min');
     expect(page()).not.toContain('Alertes');
+    expect(page()).not.toMatch(/secours/i);
+  });
+
+  it('modifie une saisie, jusqu’à la plus profonde et la plus longue des plongées admises', async () => {
+    const utilisateur = ouvrir();
+    await calculer(utilisateur);
+    await titre('20 m, 27 min');
     await utilisateur.click(bouton('Modifier la saisie'));
     await titre('La plongée');
-    await remplir(utilisateur, { 'Profondeur max': '60', 'Durée totale': '15' });
+    await remplir(utilisateur, { 'Profondeur max': '60', 'Durée totale': '60' });
     await utilisateur.click(bouton('Calculer le plan'));
-    await titre('60 m, 15 min');
-    expect(screen.getAllByText('Dépassement accidentel')).toHaveLength(2);
+    await titre('60 m, 60 min');
+    expect(page()).toContain('Non réalisable : il manque');
   });
 
   it('dit quand le plan n’a pas pu être enregistré', async () => {
@@ -336,9 +327,12 @@ describe('mes plans', () => {
 
   it('garde tel quel un plan d’une ancienne version, et le signale', async () => {
     const actuel = planEnregistre({}, { volumeBloc: 10 });
+    // Avant la version 0.3.0, un plan avait aussi des plans de secours et leurs alertes.
+    const alerte = { code: 'secours-gaz', message: 'Pas assez de gaz pour le plan de secours.' };
+    const secours = { secours: [{ nom: '5 min plus long' }], alertes: [...actuel.plan.alertes, alerte] };
     const ancien = {
       ...actuel,
-      plan: { ...actuel.plan, dtr: 99, dureeTotale: 119, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
+      plan: { ...actuel.plan, ...secours, dtr: 99, dureeTotale: 119, reglages: { ...actuel.plan.reglages, version: '0.0.1' } },
     };
     // Avant la version 0.3.0, on saisissait un temps au fond.
     const { duree: _, ...saisie } = ancien.saisie;
@@ -354,7 +348,8 @@ describe('mes plans', () => {
     expect(page()).toContain('Plan fait avec la version 0.0.1');
     expect(page()).toContain('Remontée (DTR) 99 min');
     expect(page()).toContain('La durée compte maintenant toute la plongée');
-    expect(depotReel().lister().plans[0]!.plan).toEqual(ancien.plan);
+    expect(depotReel().lister().plans[0]!.plan).toEqual({ ...ancien.plan, alertes: actuel.plan.alertes });
+    expect(page()).not.toMatch(/secours/i);
     expect(window.localStorage.getItem('no-die-dive:plan:abc')).toBe(texte);
     // Dupliqué, il repart de sa durée totale, de l'immersion à la sortie de l'eau.
     await utilisateur.click(bouton('Dupliquer'));

@@ -12,7 +12,6 @@ const page = () => document.body.textContent!.replaceAll('\u00a0', ' ');
 const NOMBRE: Exercice = {
   type: 'nombre',
   enonce: 'Quelle autonomie ?',
-  donnees: ['Une donnée'],
   correction: ['Le calcul'],
   exact: 28.4,
   unite: 'min',
@@ -27,7 +26,6 @@ function montrer(...generateurs: (() => Exercice)[]) {
 
 it('corrige un nombre, distingue l’arrondi imprudent, et compte les réponses justes', async () => {
   const utilisateur = montrer(() => NOMBRE);
-  expect(page()).toContain('Une donnée');
   expect(page()).toContain('0 juste sur 0');
   for (const [reponse, verdict, score] of [
     ['28', 'Juste', '1 juste sur 1'],

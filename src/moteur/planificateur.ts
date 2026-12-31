@@ -1,5 +1,4 @@
 import {
-  DTR_MAX,
   DUREE_RESOLUTION_PROBLEME,
   FRACTION_O2_AIR,
   MENTION_PERMANENTE,
@@ -7,10 +6,6 @@ import {
   PPO2_REFUS,
   PROFONDEUR_ALERTE_ESSOUFFLEMENT,
   PROFONDEUR_ALERTE_NARCOSE,
-  PROFONDEUR_MAX,
-  SECOURS_CONSOMMATION,
-  SECOURS_DUREE,
-  SECOURS_PROFONDEUR,
   VERSION,
   VITESSE_DESCENTE,
   VITESSE_ENTRE_PALIERS,
@@ -20,15 +15,6 @@ import { type Palier, type Remontee, type Segment, calculerRemontee, dureeDescen
 import { airRespire, airTotal, contenu, pressionBloc } from './gaz.ts';
 import { type MotifRefus, type Saisie, verifierSaisie } from './saisie.ts';
 
-/** Il ne faut afficher aucun plan. */
-class PlanImpossible extends Error {
-  readonly code: 'duree' | 'dtr';
-  constructor(code: 'duree' | 'dtr', message: string) {
-    super(message);
-    this.code = code;
-  }
-}
-
 export type ReglagesRemontee = Pick<Saisie, 'gfBas' | 'gfHaut' | 'vitesseRemontee'>;
 
 export interface Etape extends Segment {
@@ -37,22 +23,8 @@ export interface Etape extends Segment {
 }
 
 export interface Alerte {
-  readonly code: 'ppo2' | 'limite-personnelle' | 'narcose' | 'essoufflement' | 'secours-gaz';
+  readonly code: 'ppo2' | 'limite-personnelle' | 'narcose' | 'essoufflement';
   readonly message: string;
-}
-
-export interface PlanSecours {
-  readonly nom: string;
-  readonly profondeur: number;
-  readonly paliers: readonly Palier[];
-  readonly etapes: readonly Etape[];
-  /** Minutes entières. */
-  readonly dtr: number;
-  readonly pressionSurface: number;
-  /** Vrai si la réserve est encore intacte à la sortie, avec 50 % de consommation en plus. */
-  readonly gazSuffisant: boolean;
-  /** Vrai au-delà de 60 m. */
-  readonly depassementAccidentel: boolean;
 }
 
 /**
@@ -80,7 +52,6 @@ export interface Plan {
     readonly minutesPalierEnPlus: number;
   };
   readonly alertes: readonly Alerte[];
-  readonly secours: readonly PlanSecours[];
   readonly reglages: {
     readonly algorithme: string;
     readonly gfBas: number;
@@ -97,16 +68,6 @@ export interface Refus {
   readonly statut: 'refus';
   readonly motifs: readonly MotifRefus[];
 }
-
-const VARIANTES = [
-  { nom: `${SECOURS_PROFONDEUR} m plus profond`, profondeur: SECOURS_PROFONDEUR, duree: 0 },
-  { nom: `${SECOURS_DUREE} min plus long`, profondeur: 0, duree: SECOURS_DUREE },
-  {
-    nom: `${SECOURS_PROFONDEUR} m plus profond et ${SECOURS_DUREE} min plus long`,
-    profondeur: SECOURS_PROFONDEUR,
-    duree: SECOURS_DUREE,
-  },
-] as const;
 
 /** Évite qu'un bruit de calcul (10,000000000000002) ajoute ou retire une unité. */
 const BRUIT = 1e-9;
@@ -140,22 +101,31 @@ export function sortie(saisie: ReglagesRemontee, profondeur: number, depart: num
   return depart + remonter(saisie, profondeur, depart).dtr;
 }
 
+/** Première minute entière où quitter le fond, une fois arrivé en bas. */
+const premierDepart = (profondeur: number) => Math.floor(dureeDescente(profondeur)) + 1;
+
+/** Refuse une durée qui ne laisse pas le temps de descendre puis de remonter. */
+function verifierDuree(saisie: Saisie): MotifRefus[] {
+  const { profondeur, duree } = saisie;
+  const minimum = versLeHaut(sortie(saisie, profondeur, premierDepart(profondeur)));
+  if (duree >= minimum) return [];
+  return [
+    {
+      code: 'duree',
+      champ: 'duree',
+      message: `Durée totale trop courte : à cette profondeur, compte au moins ${minimum} min, remontée et paliers compris.`,
+    },
+  ];
+}
+
 /**
  * Dernière minute entière où quitter le fond pour être sorti de l'eau dans la durée demandée. Un
  * départ plus tardif fait toujours sortir plus tard (voir les tests de cohérence), d'où la recherche
- * par moitiés. Le premier départ possible laisse le temps d'atteindre le fond, même 3 m plus bas,
- * pour les plans de secours.
+ * par moitiés.
  */
 function departDuFond(saisie: Saisie): number {
   const { profondeur, duree } = saisie;
-  let possible = Math.floor(dureeDescente(profondeur + SECOURS_PROFONDEUR)) + 1;
-  const minimum = versLeHaut(sortie(saisie, profondeur, possible));
-  if (duree < minimum) {
-    throw new PlanImpossible(
-      'duree',
-      `Durée totale trop courte : à cette profondeur, compte au moins ${minimum} min, remontée et paliers compris.`,
-    );
-  }
+  let possible = premierDepart(profondeur);
   let impossible = Math.floor(duree) + 1;
   while (impossible - possible > 1) {
     const milieu = Math.floor((possible + impossible) / 2);
@@ -193,34 +163,7 @@ function airPartage(saisie: Saisie, depart: number): number {
   return attente + airTotal(partieRemontee(remontee), consommation);
 }
 
-function calculerSecours(saisie: Saisie, depart: number): PlanSecours[] {
-  return VARIANTES.map((variante) => {
-    const profondeur = saisie.profondeur + variante.profondeur;
-    const remontee = remonter(saisie, profondeur, depart + variante.duree);
-    // La plongée prévue ne peut pas dépasser ce maximum : sa durée totale s'arrête à 60 min.
-    if (remontee.dtr > DTR_MAX) {
-      throw new PlanImpossible(
-        'dtr',
-        `Ta plongée tient dans la durée demandée, mais pas son plan de secours « ${variante.nom} » : ` +
-          `sa remontée seule dépasse ${DTR_MAX} min, et l’appli n’est pas testée au-delà. Raccourcis la plongée.`,
-      );
-    }
-    const etapes = suivreLeBloc(saisie, remontee.segments, saisie.consommation * SECOURS_CONSOMMATION);
-    const pressionSurface = etapes.at(-1)!.pressionFin;
-    return {
-      nom: variante.nom,
-      profondeur,
-      paliers: remontee.paliers,
-      etapes,
-      dtr: versLeHaut(remontee.dtr),
-      pressionSurface,
-      gazSuffisant: pressionSurface >= saisie.reserve,
-      depassementAccidentel: profondeur > PROFONDEUR_MAX,
-    };
-  });
-}
-
-function listerAlertes(saisie: Saisie, secours: readonly PlanSecours[]): Alerte[] {
+function listerAlertes(saisie: Saisie): Alerte[] {
   const { profondeur, limitePersonnelle } = saisie;
   const alertes: Alerte[] = [];
   if (ppO2(profondeur) > PPO2_ALERTE) {
@@ -240,14 +183,6 @@ function listerAlertes(saisie: Saisie, secours: readonly PlanSecours[]): Alerte[
   } else if (profondeur > PROFONDEUR_ALERTE_NARCOSE) {
     alertes.push({ code: 'narcose', message: 'Risque de narcose, et air dense à respirer.' });
   }
-  for (const { nom, gazSuffisant } of secours) {
-    if (!gazSuffisant) {
-      alertes.push({
-        code: 'secours-gaz',
-        message: `Pas assez de gaz pour le plan de secours « ${nom} ».`,
-      });
-    }
-  }
   return alertes;
 }
 
@@ -256,21 +191,16 @@ export function planifier(brute: Readonly<Partial<Record<keyof Saisie, unknown>>
   const saisie = brute as Saisie;
   const motifs = verifierSaisie(brute);
   if (motifs.length === 0) motifs.push(...verifierPpO2(saisie.profondeur));
+  if (motifs.length === 0) motifs.push(...verifierDuree(saisie));
   if (motifs.length > 0) return { statut: 'refus', motifs };
 
-  try {
-    return construirePlan(saisie);
-  } catch (erreur) {
-    if (!(erreur instanceof PlanImpossible)) throw erreur;
-    return { statut: 'refus', motifs: [{ code: erreur.code, champ: 'duree', message: erreur.message }] };
-  }
+  return construirePlan(saisie);
 }
 
 function construirePlan(saisie: Saisie): Plan {
   const { volumeBloc, pressionDepart, reserve, consommation } = saisie;
   const depart = departDuFond(saisie);
   const remontee = remonter(saisie, saisie.profondeur, depart);
-  const secours = calculerSecours(saisie, depart);
   const etapes = suivreLeBloc(saisie, remontee.segments, consommation);
 
   const airReserve = contenu(reserve, volumeBloc);
@@ -301,8 +231,7 @@ function construirePlan(saisie: Saisie): Plan {
       barsManquants,
       minutesPalierEnPlus: Math.max(0, versLeBas(airEnPlus / (consommation * pressionPalierProfond))),
     },
-    alertes: listerAlertes(saisie, secours),
-    secours,
+    alertes: listerAlertes(saisie),
     reglages: {
       algorithme: 'Bühlmann ZHL-16C',
       gfBas: saisie.gfBas,

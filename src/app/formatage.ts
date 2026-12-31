@@ -1,4 +1,4 @@
-import type { Etape, Palier, PlanSecours } from '../moteur/index.ts';
+import type { Etape, Palier } from '../moteur/index.ts';
 
 const FORMAT = new Intl.NumberFormat('fr-FR', { useGrouping: false, maximumFractionDigits: 6 });
 /** Une microseconde, en secondes : absorbe le bruit de calcul avant un arrondi. */
@@ -66,10 +66,6 @@ export function resumePaliers(paliers: readonly Palier[]): string {
       return type === 'securite' ? `${texte} (sécurité)` : texte;
     })
     .join(', ');
-}
-
-export function titreSecours({ nom, profondeur, etapes }: PlanSecours): string {
-  return `${nom} : ${nombre(profondeur)} m, fond quitté à ${finDuFond(etapes)}`;
 }
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });

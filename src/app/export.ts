@@ -1,5 +1,5 @@
 import type { PlanEnregistre } from './depot.ts';
-import { dateLisible, detailPalier, finDuFond, horaires, nomEtape, nombre, resumePaliers, titreSecours } from './formatage.ts';
+import { dateLisible, detailPalier, finDuFond, horaires, nomEtape, nombre } from './formatage.ts';
 import { AVERTISSEMENT } from './textes.ts';
 
 /** Le plan complet en texte simple : lisible partout, même sans l'appli. */
@@ -45,14 +45,6 @@ export function texteDuPlan({ nom, creeLe, saisie, plan }: PlanEnregistre): stri
     '',
     'ALERTES',
     ...(plan.alertes.length > 0 ? plan.alertes.map(({ message }) => `- ${message}`) : ['Aucune']),
-    '',
-    'PLANS DE SECOURS (consommation augmentée de 50 %)',
-    ...plan.secours.map(
-      (s) =>
-        `- ${titreSecours(s)}. ${s.depassementAccidentel ? 'Dépassement accidentel. ' : ''}` +
-        `Paliers : ${resumePaliers(s.paliers)}. DTR ${s.dtr} min. Sortie à ${s.pressionSurface} bar, ` +
-        `gaz ${s.gazSuffisant ? 'suffisant' : 'INSUFFISANT'}.`,
-    ),
     '',
     'RÉGLAGES',
     `${reglages.algorithme}, GF ${nombre(reglages.gfBas)}/${nombre(reglages.gfHaut)}`,

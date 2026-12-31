@@ -24,13 +24,6 @@ function planAuHasard(): Plan {
   throw new Error('Aucune plongée réalisable');
 }
 
-/** Dans l'ordre des plans de secours du moteur. */
-const IMPREVUS = [
-  'Finalement, tu as dépassé la profondeur prévue de 3 m.',
-  'Finalement, tu es au fond depuis 5 min de trop.',
-  'Finalement, tu as dépassé la profondeur de 3 m et le temps de 5 min.',
-];
-
 const minutesDuFond = (plan: Plan) => Number.parseInt(finDuFond(plan.etapes), 10);
 
 export function totalPaliers(): Exercice {
@@ -90,24 +83,6 @@ export function limiteDuFond(): Exercice {
   };
 }
 
-export function planDeSecours(): Exercice {
-  const plan = planAuHasard();
-  const imprevu = auHasard([0, 1, 2]);
-  const secours = plan.secours[imprevu]!;
-  const bonne = resumePaliers(secours.paliers);
-  const propositions = new Set([plan, ...plan.secours].map(({ paliers }) => resumePaliers(paliers)));
-  return {
-    type: 'choix',
-    donnees: [
-      `Plan prévu : ${resumePaliers(plan.paliers)}`,
-      ...plan.secours.map(({ nom, paliers }) => `Secours, ${nom} : ${resumePaliers(paliers)}`),
-    ],
-    enonce: `${IMPREVUS[imprevu]} Quels paliers fais-tu, si ton ordinateur n’en demande pas plus ?`,
-    choix: melanger([...propositions]).map((texte) => ({ texte, juste: texte === bonne })),
-    correction: [`C’est le plan de secours « ${secours.nom} » : ${bonne}.`],
-  };
-}
-
 export function ordinateurPlusExigeant(): Exercice {
   const { profondeur, duree } = planAuHasard().paliers.at(-1)!;
   const demande = duree + auHasard([2, 3, 4, 5]);
@@ -131,6 +106,5 @@ export const EXERCICES_PLAN: readonly (() => Exercice)[] = [
   totalPaliers,
   dureeRemontee,
   limiteDuFond,
-  planDeSecours,
   ordinateurPlusExigeant,
 ];

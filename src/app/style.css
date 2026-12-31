@@ -757,24 +757,10 @@ main > .mention {
   text-align: right;
 }
 
-.secours,
 .plans {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.secours li {
-  padding: 12px 0;
-  border-top: 1px solid var(--filet);
-}
-
-.secours li:last-child {
-  padding-bottom: 0;
-}
-
-.secours p {
-  margin: 4px 0 0;
 }
 
 .actions {

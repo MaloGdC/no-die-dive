@@ -20,14 +20,7 @@ export const PROFONDEUR_PALIER_SECURITE = 5;
 export const DUREE_PALIER_SECURITE = 3;
 export const DUREE_RESOLUTION_PROBLEME = 2;
 
-/** Écarts des plans de secours. */
-export const SECOURS_PROFONDEUR = 3;
-export const SECOURS_DUREE = 5;
-export const SECOURS_CONSOMMATION = 1.5;
-
 /** Seuils de refus et d'alerte. */
-export const PROFONDEUR_MAX = 60;
-export const DTR_MAX = 60;
 export const PPO2_REFUS = 1.6;
 export const PPO2_ALERTE = 1.4;
 export const PROFONDEUR_ALERTE_NARCOSE = 30;
